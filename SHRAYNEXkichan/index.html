@@ -1,0 +1,1888 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <meta name="theme-color" content="#E23744" id="metaThemeColor" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="SHRAYNEX KICHAN" />
+  <title>SHRAYNEX KICHAN | Fresh Food Delivery & Online Ordering</title>
+  <meta name="description" content="SHRAYNEX KICHAN - घर जैसा शुद्ध और स्वादिष्ट खाना। कूपन कोड लगाएं और सीधे WhatsApp पर तुरंत ऑर्डर करें।" />
+
+  <!-- Dynamic PWA Manifest & Apple Touch Icon placeholders (populated via JS) -->
+  <link rel="manifest" id="pwaManifestLink" />
+  <link rel="apple-touch-icon" id="appleTouchIcon" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Plus Jakarta Sans & Noto Sans Devanagari for crisp Zomato/Swiggy style typography -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --brand: #E23744;
+      --brand-dark: #c02330;
+      --brand-soft: #fff1f2;
+      --accent: #24963F;
+      --surface: #f8f9fa;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      font-family: 'Plus Jakarta Sans', 'Noto Sans Devanagari', sans-serif;
+    }
+
+    body {
+      background-color: var(--surface);
+      color: #1c1c1c;
+      overflow-x: hidden;
+    }
+
+    /* Hide scrollbars cleanly for horizontal category & coupon carousels */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    /* Custom Brand Utilities */
+    .bg-brand { background-color: var(--brand); }
+    .bg-brand-dark { background-color: var(--brand-dark); }
+    .bg-brand-soft { background-color: var(--brand-soft); }
+    .text-brand { color: var(--brand); }
+    .border-brand { border-color: var(--brand); }
+
+    /* Zomato / Swiggy Card Hover & Tap Feedback */
+    .food-card {
+      transition: transform 0.22s ease, box-shadow 0.22s ease;
+    }
+    .food-card:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 14px 30px -8px rgba(0, 0, 0, 0.12);
+    }
+
+    /* Pure Veg Indian FSSAI Style Icon */
+    .veg-badge {
+      width: 16px;
+      height: 16px;
+      border: 1.8px solid #24963F;
+      border-radius: 4px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: #fff;
+      flex-shrink: 0;
+    }
+    .veg-badge::after {
+      content: '';
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background-color: #24963F;
+    }
+
+    /* Floating Bottom Cart Slide Animation */
+    @keyframes slideUp {
+      from { transform: translateY(100%); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+    .animate-slide-up {
+      animation: slideUp 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    /* Toast Notification Animation */
+    @keyframes toastIn {
+      from { transform: translate(-50%, -20px); opacity: 0; }
+      to { transform: translate(-50%, 0); opacity: 1; }
+    }
+    .toast-animate {
+      animation: toastIn 0.25s ease forwards;
+    }
+  </style>
+</head>
+<body class="pb-24 sm:pb-12">
+
+  <!-- ==================== GLOBAL TOAST NOTIFICATION ==================== -->
+  <div id="toastContainer" class="fixed top-4 left-1/2 -translate-x-1/2 z-[100] pointer-events-none w-[92%] max-w-md flex flex-col gap-2"></div>
+
+  <!-- ==================== STICKY APP HEADER ==================== -->
+  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-gray-100 shadow-sm">
+    <div class="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
+      <!-- Brand Identity -->
+      <a href="#top" class="flex items-center gap-2.5 min-w-0">
+        <div id="headerLogoIcon" class="w-10 h-10 rounded-xl bg-brand flex items-center justify-center text-white shadow-md flex-shrink-0">
+          <!-- Custom Kitchen Emblem SVG -->
+          <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 17h18M5 17a7 7 0 0 1 14 0M12 7v3M9 4h6" />
+            <path d="M4 20h16" />
+          </svg>
+        </div>
+        <div class="truncate">
+          <div class="flex items-center gap-1.5">
+            <h1 id="headerBrandName" class="font-extrabold text-base sm:text-xl tracking-tight text-gray-900 truncate">SHRAYNEX KICHAN</h1>
+            <span id="storeStatusBadge" class="inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
+              <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span> OPEN
+            </span>
+          </div>
+          <p id="headerTagline" class="text-[11px] sm:text-xs text-gray-500 truncate">घर जैसा स्वाद • फ़ास्ट डिलीवरी</p>
+        </div>
+      </a>
+
+      <!-- Right Action Buttons: Install App + Cart -->
+      <div class="flex items-center gap-2 flex-shrink-0">
+        <button onclick="triggerAppInstall()" id="installAppBtn" class="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-gray-900 hover:bg-gray-800 text-white text-xs sm:text-sm font-bold shadow-sm transition active:scale-95">
+          <svg class="w-4 h-4 text-amber-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+            <polyline points="7 10 12 15 17 10" />
+            <line x1="12" y1="15" x2="12" y2="3" />
+          </svg>
+          <span>Install App</span>
+        </button>
+
+        <a href="#cartSection" class="relative flex items-center gap-1.5 px-3 py-2 rounded-xl bg-brand-soft text-brand hover:opacity-90 font-bold text-xs sm:text-sm transition">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <circle cx="9" cy="21" r="1" /><circle cx="20" cy="21" r="1" />
+            <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6" />
+          </svg>
+          <span class="hidden sm:inline">Cart</span>
+          <span id="headerCartCount" class="px-1.5 py-0.2 rounded-full bg-brand text-white text-[11px] font-extrabold">0</span>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== HERO & SEARCH SECTION (ZOMATO/SWIGGY STYLE) ==================== -->
+  <section id="top" class="bg-white border-b border-gray-100">
+    <div class="max-w-6xl mx-auto px-4 pt-5 pb-6">
+      <!-- Promotional Hero Banner Card -->
+      <div class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-gray-900 via-gray-800 to-neutral-900 text-white p-6 sm:p-8 shadow-xl">
+        <!-- Decorative Ambient Glows -->
+        <div class="absolute -right-12 -top-12 w-56 h-56 rounded-full bg-brand opacity-30 blur-2xl pointer-events-none"></div>
+        <div class="absolute -left-12 -bottom-16 w-52 h-52 rounded-full bg-amber-500 opacity-20 blur-2xl pointer-events-none"></div>
+
+        <div class="relative z-10 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+          <div class="max-w-xl">
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 backdrop-blur-sm border border-white/15 text-amber-300 text-xs font-bold mb-3">
+              <span>⚡ <span id="heroDeliveryTime">25-30 mins</span> में गरमा-गरम डिलीवरी</span>
+              <span>•</span>
+              <span>100% Pure & Hygienic</span>
+            </div>
+            <h2 id="heroTitle" class="text-2xl sm:text-4xl font-extrabold leading-tight tracking-tight mb-2">
+              स्वाद ऐसा, जो हर दिल जीत ले!
+            </h2>
+            <p id="heroSubtitle" class="text-gray-300 text-sm sm:text-base leading-relaxed mb-5">
+              ताज़ा, शुद्ध और प्यार से बना घर जैसा खाना — कूपन कोड लगाएं और सीधे WhatsApp पर ऑर्डर करें।
+            </p>
+            <div class="flex flex-wrap items-center gap-3">
+              <a href="#menuSection" class="px-5 py-3 rounded-2xl bg-brand hover:bg-brand-dark text-white font-bold text-sm shadow-lg transition active:scale-95">
+                मेन्यू देखें और ऑर्डर करें →
+              </a>
+              <button onclick="triggerAppInstall()" class="px-4 py-3 rounded-2xl bg-white/10 hover:bg-white/20 text-white font-semibold text-sm border border-white/15 transition">
+                📲 मोबाइल ऐप डाउनलोड करें
+              </button>
+            </div>
+          </div>
+
+          <!-- Hero Appetite Visual Card -->
+          <div class="hidden sm:flex flex-col items-center justify-center bg-white/10 backdrop-blur-md border border-white/15 rounded-3xl p-5 min-w-[210px] text-center">
+            <div class="w-24 h-24 mb-2">
+              <!-- Royal Thali SVG Illustration -->
+              <svg viewBox="0 0 120 120" class="w-full h-full drop-shadow-lg">
+                <circle cx="60" cy="60" r="52" fill="#f3f4f6" stroke="#d1d5db" stroke-width="4" />
+                <circle cx="60" cy="60" r="44" fill="#ffffff" />
+                <!-- Bowls -->
+                <circle cx="42" cy="40" r="13" fill="#f59e0b" />
+                <circle cx="42" cy="40" r="10" fill="#d97706" />
+                <circle cx="76" cy="40" r="13" fill="#ef4444" />
+                <circle cx="76" cy="40" r="10" fill="#dc2626" />
+                <circle cx="60" cy="28" r="9" fill="#10b981" />
+                <!-- Rice Mound -->
+                <ellipse cx="74" cy="72" rx="16" ry="13" fill="#fef3c7" stroke="#fde68a" stroke-width="2" />
+                <!-- Rotis -->
+                <circle cx="42" cy="73" r="15" fill="#eab308" />
+                <circle cx="44" cy="71" r="14" fill="#facc15" />
+                <circle cx="41" cy="68" r="2" fill="#92400e" />
+                <circle cx="48" cy="74" r="2.5" fill="#92400e" />
+              </svg>
+            </div>
+            <span class="text-xs font-bold uppercase tracking-wider text-amber-300">Kitchen Special</span>
+            <span class="text-sm font-extrabold text-white">Royal Homestyle Thali</span>
+            <span class="text-[11px] text-gray-300 mt-0.5">4.9 ★ (1.2k+ Happy Orders)</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Zomato/Swiggy Style Sticky Search & Quick Filter Bar -->
+      <div class="mt-5 flex flex-col sm:flex-row gap-3">
+        <div class="relative flex-1">
+          <svg class="w-5 h-5 text-brand absolute left-4 top-1/2 -translate-y-1/2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3">
+            <circle cx="11" cy="11" r="8" /><line x1="21" y1="21" x2="16.65" y2="16.65" />
+          </svg>
+          <input
+            type="text"
+            id="searchInput"
+            placeholder="Search for Thali, Biryani, Paneer, Paratha..."
+            class="w-full pl-12 pr-10 py-3.5 rounded-2xl bg-gray-50 border border-gray-200 focus:bg-white focus:border-brand focus:ring-2 focus:ring-red-100 outline-none text-sm font-medium transition"
+          />
+          <button id="clearSearchBtn" onclick="clearSearch()" class="hidden absolute right-3.5 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-700 text-xs font-bold px-2 py-1">✕</button>
+        </div>
+
+        <!-- Quick Filter Chips -->
+        <div class="flex items-center gap-2 overflow-x-auto no-scrollbar">
+          <button onclick="toggleFilter('bestseller')" id="filterBestseller" class="px-3.5 py-2.5 rounded-2xl border border-gray-200 bg-white text-xs font-bold text-gray-700 whitespace-nowrap hover:border-gray-300 transition">
+            ⭐ Bestsellers
+          </button>
+          <button onclick="toggleFilter('under100')" id="filterUnder100" class="px-3.5 py-2.5 rounded-2xl border border-gray-200 bg-white text-xs font-bold text-gray-700 whitespace-nowrap hover:border-gray-300 transition">
+            💰 Under ₹100
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== DEALS & COUPONS CAROUSEL ==================== -->
+  <section class="max-w-6xl mx-auto px-4 pt-6">
+    <div class="flex items-center justify-between mb-3">
+      <h3 class="text-base sm:text-lg font-extrabold text-gray-900 flex items-center gap-2">
+        <span>🎁</span> <span>Offers & Coupon Codes (टैप करके कोड लगाएं)</span>
+      </h3>
+    </div>
+    <div id="couponsCarousel" class="flex gap-3 overflow-x-auto no-scrollbar pb-2">
+      <!-- Populated dynamically via JS -->
+    </div>
+  </section>
+
+  <!-- ==================== MENU CATEGORIES & FOOD GRID ==================== -->
+  <main id="menuSection" class="max-w-6xl mx-auto px-4 pt-6">
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+      <div>
+        <h2 class="text-xl sm:text-2xl font-extrabold text-gray-900">हमारा स्वादिष्ट मेन्यू</h2>
+        <p class="text-xs sm:text-sm text-gray-500">ताज़ा बना हुआ • अपनी पसंद का खाना चुनें</p>
+      </div>
+      <span id="menuCountBadge" class="text-xs font-bold text-gray-500 bg-white px-3 py-1.5 rounded-xl border border-gray-200 self-start sm:self-auto">
+        Loading items...
+      </span>
+    </div>
+
+    <!-- Category Pills -->
+    <div id="categoryTabs" class="flex gap-2.5 overflow-x-auto no-scrollbar pb-4">
+      <!-- Populated dynamically -->
+    </div>
+
+    <!-- Food Grid -->
+    <div id="foodGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
+      <!-- Populated dynamically -->
+    </div>
+  </main>
+
+  <!-- ==================== CART, COUPON & WHATSAPP CHECKOUT SECTION ==================== -->
+  <section id="cartSection" class="max-w-6xl mx-auto px-4 pt-10 pb-8">
+    <div class="bg-white rounded-3xl border border-gray-200/80 shadow-lg overflow-hidden">
+      <!-- Section Header -->
+      <div class="bg-gray-900 text-white px-6 py-4 flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <span class="text-xl">🛒</span>
+          <div>
+            <h2 class="text-lg font-extrabold">आपका कार्ट और चेकआउट</h2>
+            <p class="text-xs text-gray-300">कूपन कोड लगाएं और सीधे WhatsApp पर ऑर्डर भेजें</p>
+          </div>
+        </div>
+        <button onclick="clearCartConfirm()" id="clearCartBtn" class="hidden text-xs font-bold px-3 py-1.5 rounded-xl bg-white/10 hover:bg-red-500/80 text-white transition">
+          Clear Cart
+        </button>
+      </div>
+
+      <div class="p-5 sm:p-7 grid grid-cols-1 lg:grid-cols-12 gap-7">
+        <!-- Left Column: Cart Items + Coupon Box + Bill Summary -->
+        <div class="lg:col-span-6 flex flex-col justify-between">
+          <div>
+            <h3 class="text-sm font-extrabold uppercase tracking-wider text-gray-500 mb-3">Selected Items</h3>
+            <div id="cartItemsContainer" class="divide-y divide-gray-100 border border-gray-100 rounded-2xl px-4 bg-gray-50/50">
+              <!-- Populated dynamically -->
+            </div>
+
+            <!-- Coupon Code Box -->
+            <div class="mt-5 p-4 rounded-2xl border border-dashed border-gray-300 bg-amber-50/40">
+              <label class="block text-xs font-extrabold text-gray-700 uppercase tracking-wider mb-2">
+                🎟️ Apply Coupon Code
+              </label>
+              <div class="flex gap-2">
+                <input
+                  type="text"
+                  id="couponInput"
+                  placeholder="Enter code (e.g. WELCOME30)"
+                  class="flex-1 px-3.5 py-2.5 rounded-xl border border-gray-300 bg-white text-sm font-bold uppercase focus:border-brand outline-none"
+                />
+                <button onclick="applyCouponFromInput()" class="px-4 py-2.5 rounded-xl bg-gray-900 hover:bg-gray-800 text-white text-xs sm:text-sm font-bold transition active:scale-95">
+                  Apply
+                </button>
+              </div>
+              <div id="appliedCouponBanner" class="hidden mt-2.5 flex items-center justify-between bg-emerald-50 border border-emerald-200 text-emerald-800 px-3 py-2 rounded-xl text-xs font-bold">
+                <span id="appliedCouponText">Coupon Applied!</span>
+                <button onclick="removeCoupon()" class="text-red-600 hover:underline ml-2">Remove</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Bill Details (Swiggy/Zomato Style) -->
+          <div class="mt-5 p-4 rounded-2xl bg-gray-50 border border-gray-200/80 space-y-2 text-sm">
+            <h4 class="font-extrabold text-gray-800 text-xs uppercase tracking-wider mb-2">Bill Details</h4>
+            <div class="flex justify-between text-gray-600">
+              <span>Item Total</span>
+              <span class="font-bold text-gray-900">₹<span id="billSubtotal">0</span></span>
+            </div>
+            <div id="discountRow" class="hidden flex justify-between text-emerald-600 font-bold">
+              <span>Coupon Discount (<span id="billCouponCode"></span>)</span>
+              <span>− ₹<span id="billDiscount">0</span></span>
+            </div>
+            <div class="flex justify-between text-gray-600">
+              <span>Packaging & Hygiene</span>
+              <span class="font-bold text-emerald-600">FREE</span>
+            </div>
+            <div class="border-t border-gray-200 pt-2.5 mt-2.5 flex justify-between items-center text-base sm:text-lg font-extrabold text-gray-900">
+              <span>To Pay</span>
+              <span class="text-brand">₹<span id="billGrandTotal">0</span></span>
+            </div>
+            <p id="checkoutDeliveryNote" class="text-[11px] text-gray-500 leading-relaxed pt-1">
+              डिलीवरी शुल्क (यदि लागू हो) लोकेशन के अनुसार WhatsApp पर कन्फर्म किया जाएगा।
+            </p>
+          </div>
+        </div>
+
+        <!-- Right Column: Customer Delivery Details & WhatsApp Order CTA -->
+        <div class="lg:col-span-6">
+          <h3 class="text-sm font-extrabold uppercase tracking-wider text-gray-500 mb-3">Delivery Details</h3>
+          <div class="space-y-3.5">
+            <div>
+              <label class="block text-xs font-bold text-gray-700 mb-1">आपका पूरा नाम *</label>
+              <input type="text" id="custName" placeholder="उदा. राजन शर्मा" class="w-full px-4 py-3 rounded-xl border border-gray-200 bg-gray-50 focus:bg-white focus:border-brand outline-none text-sm font-medium" />
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold text-gray-700 mb-1">मोबाइल नंबर (10 अंक) *</label>
+              <input type="tel" id="custMobile" maxlength="10" placeholder="उदा. 9876543210" class="w-full px-4 py-3 rounded-xl border border-gray-200 bg-gray-50 focus:bg-white focus:border-brand outline-none text-sm font-medium" />
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold text-gray-700 mb-1">पूरा डिलीवरी पता (मकान नं., गली, मोहल्ला, लैंडमार्क) *</label>
+              <textarea id="custAddress" rows="3" placeholder="अपना पूरा पता लिखें ताकि खाना समय पर पहुँच सके..." class="w-full px-4 py-3 rounded-xl border border-gray-200 bg-gray-50 focus:bg-white focus:border-brand outline-none text-sm font-medium"></textarea>
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold text-gray-700 mb-1">खाने के लिए विशेष निर्देश (वैकल्पिक)</label>
+              <input type="text" id="custNote" placeholder="जैसे: कम मिर्च, एक्स्ट्रा प्याज, गेट पर कॉल करें..." class="w-full px-4 py-3 rounded-xl border border-gray-200 bg-gray-50 focus:bg-white focus:border-brand outline-none text-sm font-medium" />
+            </div>
+
+            <button onclick="sendWhatsAppOrder()" class="w-full mt-2 py-4 px-6 rounded-2xl bg-[#16a34a] hover:bg-[#15803d] text-white font-extrabold text-base shadow-lg shadow-emerald-600/20 flex items-center justify-center gap-2.5 transition active:scale-[0.99]">
+              <svg class="w-6 h-6 fill-current" viewBox="0 0 24 24">
+                <path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.582 2.128 2.182-.573c.978.58 1.911.928 3.145.929 3.178 0 5.767-2.587 5.768-5.766.001-3.187-2.575-5.77-5.764-5.771zm3.392 8.244c-.144.405-.837.774-1.17.824-.299.045-.677.063-1.092-.069-.252-.08-.575-.187-.988-.365-1.739-.751-2.874-2.502-2.961-2.617-.087-.116-.708-.94-.708-1.793s.448-1.273.607-1.446c.159-.173.346-.217.462-.217l.332.006c.106.005.249-.04.39.298.144.347.491 1.2.534 1.287.043.087.072.188.014.304-.058.116-.087.188-.173.289l-.26.304c-.087.086-.177.18-.076.354.101.174.449.741.964 1.201.662.591 1.221.774 1.394.86s.274.072.376-.043c.101-.116.433-.506.549-.68.116-.173.231-.145.39-.087s1.011.477 1.184.564.289.13.332.202c.045.072.045.419-.1.824z"/>
+              </svg>
+              <span>WhatsApp पर ऑर्डर कन्फर्म करें</span>
+            </button>
+
+            <p class="text-[11px] text-center text-gray-500">
+              बटन दबाने पर WhatsApp खुलेगा — वहाँ <b>SEND</b> दबाना ज़रूरी है। किचन से तुरंत पुष्टि मिलेगी।
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== FOOTER + ADMIN PANEL ENTRY AT THE VERY BOTTOM ==================== -->
+  <footer class="bg-gray-950 text-gray-300 pt-10 pb-24 sm:pb-12 px-4 mt-8">
+    <div class="max-w-6xl mx-auto flex flex-col items-center text-center">
+      <div class="flex items-center gap-2 mb-2">
+        <span class="w-8 h-8 rounded-lg bg-brand text-white flex items-center justify-center font-extrabold text-sm">SK</span>
+        <span id="footerBrandName" class="text-xl font-extrabold text-white tracking-wide">SHRAYNEX KICHAN</span>
+      </div>
+      <p class="text-sm text-gray-400 max-w-md mb-4">
+        घर जैसा शुद्ध स्वाद, प्यार और स्वच्छता के साथ तैयार हर ऑर्डर।
+      </p>
+
+      <div class="flex flex-wrap items-center justify-center gap-3 text-xs mb-6">
+        <span class="px-3.5 py-2 rounded-full bg-white/5 border border-white/10">
+          📞 WhatsApp Support: <strong id="footerPhoneDisplay" class="text-white">9451239239</strong>
+        </span>
+        <button onclick="triggerAppInstall()" class="px-3.5 py-2 rounded-full bg-white/10 hover:bg-white/20 text-amber-300 font-bold border border-white/10 transition">
+          📲 Install Mobile App
+        </button>
+      </div>
+
+      <div class="w-full border-t border-white/10 pt-5 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-gray-500">
+        <p>© 2026 <span id="footerCopyrightName">SHRAYNEX KICHAN</span>. All Rights Reserved.</p>
+
+        <!-- Admin Panel Trigger Button (At the very bottom as requested) -->
+        <button onclick="openAdminModal()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white/5 hover:bg-white/15 text-gray-300 hover:text-white border border-white/10 font-semibold transition">
+          <span>🔐</span>
+          <span>Admin Panel</span>
+        </button>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ==================== STICKY BOTTOM FLOATING CART BAR (ZOMATO/SWIGGY STYLE) ==================== -->
+  <div id="floatingCartBar" class="hidden fixed bottom-3 left-1/2 -translate-x-1/2 z-40 w-[94%] max-w-2xl animate-slide-up">
+    <div class="bg-brand text-white rounded-2xl px-4 py-3.5 shadow-2xl flex items-center justify-between gap-3 border border-white/15">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-white/20 flex items-center justify-center font-extrabold text-sm">
+          <span id="floatingItemCount">0</span>
+        </div>
+        <div>
+          <div class="text-xs text-white/85 font-semibold uppercase tracking-wider">Items Added</div>
+          <div class="text-base sm:text-lg font-extrabold">₹<span id="floatingCartTotal">0</span> <span class="text-xs font-normal text-white/85">plus offers</span></div>
+        </div>
+      </div>
+      <a href="#cartSection" class="px-4 py-2.5 rounded-xl bg-white text-brand font-extrabold text-xs sm:text-sm shadow-sm hover:bg-gray-50 transition flex items-center gap-1">
+        <span>View Cart & Order</span>
+        <span>→</span>
+      </a>
+    </div>
+  </div>
+
+  <!-- ==================== PWA APP INSTALL GUIDE MODAL ==================== -->
+  <div id="installModal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl relative">
+      <button onclick="closeModal('installModal')" class="absolute top-4 right-4 w-8 h-8 rounded-full bg-gray-100 hover:bg-gray-200 flex items-center justify-center text-gray-600 font-bold">✕</button>
+
+      <div class="flex items-center gap-3 mb-4">
+        <img id="installModalIconPreview" alt="SHRAYNEX KICHAN App Icon" class="w-14 h-14 rounded-2xl shadow-md border border-gray-200" />
+        <div>
+          <h3 class="text-lg font-extrabold text-gray-900">SHRAYNEX KICHAN App</h3>
+          <p class="text-xs text-emerald-600 font-bold">Fast • Lightweight • Direct WhatsApp Order</p>
+        </div>
+      </div>
+
+      <p class="text-sm text-gray-600 mb-4 leading-relaxed">
+        इस वेबसाइट को अपने मोबाइल की होम स्क्रीन पर ऐप की तरह इंस्टॉल करें ताकि आप एक टैप में तुरंत खाना ऑर्डर कर सकें:
+      </p>
+
+      <div class="space-y-3 bg-gray-50 p-4 rounded-2xl border border-gray-200 text-xs sm:text-sm text-gray-700">
+        <div class="flex items-start gap-2.5">
+          <span class="w-6 h-6 rounded-full bg-brand text-white font-bold flex items-center justify-center flex-shrink-0 text-xs">1</span>
+          <p><strong>Android (Chrome):</strong> ऊपर दाईं ओर <b>⋮ (3 Dots)</b> पर टैप करें और <b>"Install App"</b> या <b>"Add to Home Screen"</b> चुनें।</p>
+        </div>
+        <div class="flex items-start gap-2.5">
+          <span class="w-6 h-6 rounded-full bg-gray-900 text-white font-bold flex items-center justify-center flex-shrink-0 text-xs">2</span>
+          <p><strong>iPhone (Safari):</strong> नीचे <b>Share (⬆️)</b> बटन दबाएं और <b>"Add to Home Screen"</b> पर टैप करें।</p>
+        </div>
+      </div>
+
+      <button onclick="closeModal('installModal')" class="w-full mt-5 py-3 rounded-xl bg-brand text-white font-extrabold text-sm">
+        ठीक है, समझ गया 👍
+      </button>
+    </div>
+  </div>
+
+  <!-- ==================== CUSTOM CONFIRMATION MODAL (NO NATIVE confirm()) ==================== -->
+  <div id="confirmModal" class="hidden fixed inset-0 z-[70] bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-sm w-full p-6 shadow-2xl text-center">
+      <div class="w-12 h-12 rounded-2xl bg-red-50 text-red-600 flex items-center justify-center text-2xl mx-auto mb-3">⚠️</div>
+      <h3 id="confirmTitle" class="text-lg font-extrabold text-gray-900 mb-1">Confirm Action</h3>
+      <p id="confirmMessage" class="text-sm text-gray-600 mb-5">क्या आप वाकई यह करना चाहते हैं?</p>
+      <div class="flex gap-2.5">
+        <button onclick="closeModal('confirmModal')" class="flex-1 py-2.5 rounded-xl bg-gray-100 hover:bg-gray-200 text-gray-700 font-bold text-sm">Cancel</button>
+        <button id="confirmActionBtn" class="flex-1 py-2.5 rounded-xl bg-red-600 hover:bg-red-700 text-white font-bold text-sm">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== ADMIN LOGIN & DASHBOARD MODAL ==================== -->
+  <div id="adminModal" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-3 sm:p-5 overflow-y-auto">
+    <div class="bg-white rounded-3xl w-full max-w-4xl shadow-2xl overflow-hidden my-auto max-h-[92vh] flex flex-col">
+      <!-- Top Bar -->
+      <div class="bg-gray-900 text-white px-5 py-4 flex items-center justify-between flex-shrink-0">
+        <div class="flex items-center gap-2.5">
+          <span class="text-xl">🛡️</span>
+          <div>
+            <h3 class="font-extrabold text-base sm:text-lg">SHRAYNEX KICHAN — Admin Control Panel</h3>
+            <p class="text-[11px] text-gray-400">यहाँ से मेन्यू, कूपन, कीमतें और वेबसाइट सेटिंग्स बदलें</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-2">
+          <button id="adminLogoutBtn" onclick="adminLogout()" class="hidden px-3 py-1.5 rounded-xl bg-red-500/20 hover:bg-red-500 text-red-200 hover:text-white text-xs font-bold transition">
+            Logout
+          </button>
+          <button onclick="closeModal('adminModal')" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-white font-bold">✕</button>
+        </div>
+      </div>
+
+      <!-- STEP 1: ADMIN LOGIN VIEW -->
+      <div id="adminLoginView" class="p-6 sm:p-10 max-w-md mx-auto w-full">
+        <div class="text-center mb-6">
+          <div class="w-14 h-14 rounded-2xl bg-brand-soft text-brand flex items-center justify-center text-2xl mx-auto mb-3 font-extrabold">🔐</div>
+          <h4 class="text-xl font-extrabold text-gray-900">Admin Login</h4>
+          <p class="text-xs text-gray-500 mt-1">वेबसाइट मैनेज करने के लिए अपनी Admin ID और Password दर्ज करें</p>
+        </div>
+
+        <form onsubmit="handleAdminLogin(event)" class="space-y-4">
+          <div>
+            <label class="block text-xs font-bold text-gray-700 mb-1">Admin Email / ID</label>
+            <input type="email" id="adminEmailInput" required placeholder="Enter Admin Email" class="w-full px-4 py-3 rounded-xl border border-gray-300 focus:border-brand outline-none text-sm font-medium" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-gray-700 mb-1">Password</label>
+            <div class="relative">
+              <input type="password" id="adminPassInput" required placeholder="Enter Password" class="w-full px-4 py-3 rounded-xl border border-gray-300 focus:border-brand outline-none text-sm font-medium pr-12" />
+              <button type="button" onclick="toggleAdminPassVisibility()" class="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-bold text-gray-500 hover:text-gray-800">Show</button>
+            </div>
+          </div>
+          <p id="adminLoginError" class="hidden text-xs font-bold text-red-600 bg-red-50 border border-red-200 px-3 py-2 rounded-xl"></p>
+          <button type="submit" class="w-full py-3.5 rounded-xl bg-brand hover:bg-brand-dark text-white font-extrabold text-sm shadow-lg transition">
+            Login to Dashboard →
+          </button>
+        </form>
+      </div>
+
+      <!-- STEP 2: ADMIN DASHBOARD VIEW (AUTHENTICATED) -->
+      <div id="adminDashboardView" class="hidden flex-1 overflow-y-auto p-4 sm:p-6 bg-gray-50">
+        <!-- Admin Navigation Tabs -->
+        <div class="flex gap-2 overflow-x-auto no-scrollbar pb-4 mb-4 border-b border-gray-200">
+          <button onclick="switchAdminTab('products')" id="tabBtn-products" class="px-4 py-2.5 rounded-xl bg-gray-900 text-white text-xs sm:text-sm font-bold whitespace-nowrap">
+            🍽️ Manage Menu Items
+          </button>
+          <button onclick="switchAdminTab('coupons')" id="tabBtn-coupons" class="px-4 py-2.5 rounded-xl bg-white text-gray-700 border border-gray-200 text-xs sm:text-sm font-bold whitespace-nowrap">
+            🎟️ Manage Coupons
+          </button>
+          <button onclick="switchAdminTab('settings')" id="tabBtn-settings" class="px-4 py-2.5 rounded-xl bg-white text-gray-700 border border-gray-200 text-xs sm:text-sm font-bold whitespace-nowrap">
+            ⚙️ Store & Branding Settings
+          </button>
+        </div>
+
+        <!-- TAB 1: PRODUCTS MANAGER -->
+        <div id="adminTab-products" class="space-y-6">
+          <!-- Add / Edit Product Form -->
+          <div class="bg-white p-5 rounded-2xl border border-gray-200 shadow-sm">
+            <div class="flex items-center justify-between mb-3">
+              <h4 id="productFormTitle" class="font-extrabold text-gray-900 text-base">➕ नया प्रोडक्ट (Dish) जोड़ें</h4>
+              <button type="button" id="cancelEditProductBtn" onclick="resetProductForm()" class="hidden text-xs font-bold text-red-600 hover:underline">Cancel Edit</button>
+            </div>
+            <form onsubmit="saveProductFromAdmin(event)" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+              <input type="hidden" id="editProductId" />
+              <div>
+                <label class="block text-[11px] font-bold text-gray-600 mb-1">Dish Name *</label>
+                <input type="text" id="prodName" required placeholder="e.g. Shahi Paneer Thali" class="w-full px-3 py-2.5 rounded-xl border border-gray-300 text-sm" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-bold text-gray-600 mb-1">Price (₹) *</label>
+                <input type="number" id="prodPrice" required min="1" placeholder="e.g. 149" class="w-full px-3 py-2.5 rounded-xl border border-gray-300 text-sm" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-bold text-gray-600 mb-1">Category *</label>
+                <input type="text" id="prodCat" required placeholder="e.g. Thali, Rice, Paratha, Paneer" class="w-full px-3 py-2.5 rounded-xl border border-gray-300 text-sm" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-bold text-gray-600 mb-1">Icon Emoji या Image URL</label>
+                <input type="text" id="prodVisual" placeholder="🍛 या https://..." class="w-full px-3 py-2.5 rounded-xl border border-gray-300 text-sm" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-bold text-gray-600 mb-1">Rating (1.0 - 5.0)</label>
+                <input type="number" step="0.1" min="1" max="5" id="prodRating" value="4.8" class="w-full px-3 py-2.5 rounded-xl border border-gray-300 text-sm" />
+              </div>
+              <div class="flex items-center gap-4 pt-5">
+                <label class="inline-flex items-center gap-2 text-xs font-bold text-gray-700 cursor-pointer">
+                  <input type="checkbox" id="prodBestseller" class="w-4 h-4 accent-red-600" />
+                  <span>⭐ Bestseller Tag</span>
+                </label>
+                <label class="inline-flex items-center gap-2 text-xs font-bold text-gray-700 cursor-pointer">
+                  <input type="checkbox" id="prodInStock" checked class="w-4 h-4 accent-emerald-600" />
+                  <span>✅ Available</span>
+                </label>
+              </div>
+              <div class="sm:col-span-2 lg:col-span-3">
+                <label class="block text-[11px] font-bold text-gray-600 mb-1">Description (स्वाद और सामग्री विवरण) *</label>
+                <input type="text" id="prodDesc" required placeholder="दाल मखनी, पनीर, जीरा राइस, 4 बटर रोटी, सलाद और मिठाई" class="w-full px-3 py-2.5 rounded-xl border border-gray-300 text-sm" />
+              </div>
+              <div class="sm:col-span-2 lg:col-span-3 flex justify-end">
+                <button type="submit" class="px-6 py-2.5 rounded-xl bg-brand hover:bg-brand-dark text-white font-extrabold text-sm shadow-sm">
+                  Save Menu Item
+                </button>
+              </div>
+            </form>
+          </div>
+
+          <!-- Existing Products List -->
+          <div class="bg-white p-5 rounded-2xl border border-gray-200 shadow-sm">
+            <h4 class="font-extrabold text-gray-900 text-base mb-3">📋 सभी मेन्यू आइटम्स (<span id="adminProductCount">0</span>)</h4>
+            <div id="adminProductList" class="space-y-2.5">
+              <!-- Populated dynamically -->
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 2: COUPONS MANAGER -->
+        <div id="adminTab-coupons" class="hidden space-y-6">
+          <div class="bg-white p-5 rounded-2xl border border-gray-200 shadow-sm">
+            <h4 class="font-extrabold text-gray-900 text-base mb-3">➕ नया कूपन कोड बनाएं</h4>
+            <form onsubmit="saveCouponFromAdmin(event)" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+              <div>
+                <label class="block text-[11px] font-bold text-gray-600 mb-1">Coupon Code *</label>
+                <input type="text" id="cpnCode" required placeholder="e.g. SHRAYNEX50" class="w-full px-3 py-2.5 rounded-xl border border-gray-300 text-sm uppercase font-bold" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-bold text-gray-600 mb-1">Discount Type *</label>
+                <select id="cpnType" class="w-full px-3 py-2.5 rounded-xl border border-gray-300 text-sm bg-white">
+                  <option value="flat">Flat Discount (₹ रुपये में छूट)</option>
+                  <option value="percent">Percentage (% प्रतिशत छूट)</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-[11px] font-bold text-gray-600 mb-1">Discount Value (₹ या %) *</label>
+                <input type="number" id="cpnValue" required min="1" placeholder="e.g. 40" class="w-full px-3 py-2.5 rounded-xl border border-gray-300 text-sm" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-bold text-gray-600 mb-1">Minimum Order (₹) *</label>
+                <input type="number" id="cpnMinOrder" required min="0" value="149" class="w-full px-3 py-2.5 rounded-xl border border-gray-300 text-sm" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-bold text-gray-600 mb-1">Max Discount Cap (₹)</label>
+                <input type="number" id="cpnMaxDiscount" required min="1" value="100" class="w-full px-3 py-2.5 rounded-xl border border-gray-300 text-sm" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-bold text-gray-600 mb-1">Offer Description *</label>
+                <input type="text" id="cpnDesc" required placeholder="₹149+ पर ₹40 की सीधी बचत" class="w-full px-3 py-2.5 rounded-xl border border-gray-300 text-sm" />
+              </div>
+              <div class="sm:col-span-2 lg:col-span-3 flex justify-end">
+                <button type="submit" class="px-6 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-sm shadow-sm">
+                  + Add Coupon Code
+                </button>
+              </div>
+            </form>
+          </div>
+
+          <div class="bg-white p-5 rounded-2xl border border-gray-200 shadow-sm">
+            <h4 class="font-extrabold text-gray-900 text-base mb-3">🎟️ सक्रिय कूपन कोड्स</h4>
+            <div id="adminCouponList" class="space-y-2.5">
+              <!-- Populated dynamically -->
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 3: STORE & BRANDING SETTINGS -->
+        <div id="adminTab-settings" class="hidden space-y-6">
+          <div class="bg-white p-5 rounded-2xl border border-gray-200 shadow-sm">
+            <h4 class="font-extrabold text-gray-900 text-base mb-4">⚙️ वेबसाइट और WhatsApp सेटिंग्स बदलें</h4>
+            <form onsubmit="saveStoreSettings(event)" class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-xs font-bold text-gray-700 mb-1">Kitchen / Brand Name</label>
+                <input type="text" id="setBrandName" required class="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 text-sm font-bold" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-gray-700 mb-1">WhatsApp Order Number (91 सहित)</label>
+                <input type="text" id="setWhatsapp" required placeholder="919451239239" class="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 text-sm font-bold" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-gray-700 mb-1">Header Tagline</label>
+                <input type="text" id="setTagline" required class="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-gray-700 mb-1">Estimated Delivery Time</label>
+                <input type="text" id="setDeliveryTime" required class="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 text-sm" />
+              </div>
+              <div class="sm:col-span-2">
+                <label class="block text-xs font-bold text-gray-700 mb-1">Hero Banner Main Heading</label>
+                <input type="text" id="setHeroTitle" required class="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 text-sm" />
+              </div>
+              <div class="sm:col-span-2">
+                <label class="block text-xs font-bold text-gray-700 mb-1">Hero Banner Subtitle</label>
+                <input type="text" id="setHeroSubtitle" required class="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 text-sm" />
+              </div>
+              <div class="sm:col-span-2">
+                <label class="block text-xs font-bold text-gray-700 mb-1">Checkout Delivery Note</label>
+                <input type="text" id="setDeliveryNote" required class="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-gray-700 mb-1">App Color Theme</label>
+                <select id="setTheme" class="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 text-sm bg-white font-semibold">
+                  <option value="zomato">🔴 Zomato Crimson Red</option>
+                  <option value="swiggy">🟠 Swiggy Vibrant Orange</option>
+                  <option value="royal">🟢 Royal Kitchen Emerald</option>
+                </select>
+              </div>
+              <div class="flex items-center pt-5">
+                <label class="inline-flex items-center gap-2.5 text-sm font-bold text-gray-800 cursor-pointer">
+                  <input type="checkbox" id="setIsOpen" class="w-5 h-5 accent-emerald-600" />
+                  <span>🟢 Kitchen is OPEN (ऑर्डर चालू हैं)</span>
+                </label>
+              </div>
+              <div class="sm:col-span-2 flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-gray-100">
+                <button type="button" onclick="resetToDefaultData()" class="px-4 py-2.5 rounded-xl bg-gray-100 hover:bg-gray-200 text-gray-700 font-bold text-xs">
+                  ↺ Reset Default Data
+                </button>
+                <button type="submit" class="px-6 py-3 rounded-xl bg-brand hover:bg-brand-dark text-white font-extrabold text-sm shadow-md">
+                  Save All Settings ✓
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== JAVASCRIPT APPLICATION LOGIC ==================== -->
+  <script>
+    // =========================================================================
+    // 1. ADMIN CREDENTIALS & STORAGE KEYS
+    // =========================================================================
+    const ADMIN_EMAIL = "shraynexofficial@gmail.com";
+    const ADMIN_PASS = "Rajan@12";
+    const STORAGE_KEY = "shraynex_kichan_state_v1";
+
+    // =========================================================================
+    // 2. DEFAULT DATA (PRE-LOADED FOR INSTANT ZOMATO/SWIGGY EXPERIENCE)
+    // =========================================================================
+    const DEFAULT_STATE = {
+      settings: {
+        brandName: "SHRAYNEX KICHAN",
+        tagline: "घर जैसा स्वाद • फ़ास्ट डिलीवरी",
+        heroTitle: "स्वाद ऐसा, जो हर दिल जीत ले!",
+        heroSubtitle: "ताज़ा, शुद्ध और प्यार से बना घर जैसा खाना — कूपन कोड लगाएं और सीधे WhatsApp पर ऑर्डर करें।",
+        whatsapp: "919451239239",
+        deliveryTime: "25-30 mins",
+        deliveryNote: "डिलीवरी शुल्क (यदि लागू हो) लोकेशन के अनुसार WhatsApp पर कन्फर्म किया जाएगा।",
+        theme: "zomato",
+        isOpen: true
+      },
+      products: [
+        {
+          id: 101,
+          name: "Special Veg Thali",
+          price: 119,
+          cat: "Thali",
+          visual: "svg:thali",
+          rating: 4.9,
+          bestseller: true,
+          inStock: true,
+          desc: "शाही दाल तड़का, मौसमी सब्जी, जीरा राइस, 4 ताज़ा तवा रोटी, सलाद और अचार"
+        },
+        {
+          id: 102,
+          name: "Mini Veg Thali",
+          price: 89,
+          cat: "Thali",
+          visual: "svg:minithali",
+          rating: 4.7,
+          bestseller: false,
+          inStock: true,
+          desc: "घर जैसी दाल, सब्जी, चावल और 3 गरमा-गरम रोटी"
+        },
+        {
+          id: 103,
+          name: "Paneer Masala",
+          price: 149,
+          cat: "Paneer",
+          visual: "svg:paneer",
+          rating: 4.9,
+          bestseller: true,
+          inStock: true,
+          desc: "मलाईदार और मसालेदार ग्रेवी में ताज़ा पनीर के टुकड़े"
+        },
+        {
+          id: 104,
+          name: "Paneer Butter Combo",
+          price: 179,
+          cat: "Paneer",
+          visual: "svg:combo",
+          rating: 4.8,
+          bestseller: true,
+          inStock: true,
+          desc: "स्पेशल पनीर मसाला, 4 बटर रोटी, रायता और सलाद"
+        },
+        {
+          id: 105,
+          name: "Hyderabadi Veg Biryani",
+          price: 119,
+          cat: "Rice & Biryani",
+          visual: "svg:biryani",
+          rating: 4.8,
+          bestseller: true,
+          inStock: true,
+          desc: "सुगंधित बासमती चावल, ताज़ी सब्जियाँ और ठंडा बूंदी रायता"
+        },
+        {
+          id: 106,
+          name: "Masala Chole Rice",
+          price: 89,
+          cat: "Rice & Biryani",
+          visual: "svg:chole",
+          rating: 4.6,
+          bestseller: false,
+          inStock: true,
+          desc: "चटपटे पंजाबी छोले और स्टीम्ड जीरा राइस का बेहतरीन कॉम्बो"
+        },
+        {
+          id: 107,
+          name: "Homestyle Rajma Rice",
+          price: 99,
+          cat: "Rice & Biryani",
+          visual: "svg:rajma",
+          rating: 4.7,
+          bestseller: false,
+          inStock: true,
+          desc: "गाढ़े मसालेदार राजमा और गरमा-गरम चावल, प्याज सलाद के साथ"
+        },
+        {
+          id: 108,
+          name: "Aloo Paratha (2 Pcs)",
+          price: 79,
+          cat: "Paratha",
+          visual: "svg:paratha",
+          rating: 4.8,
+          bestseller: true,
+          inStock: true,
+          desc: "2 भरपूर मसाला आलू पराठे, ताज़ा दही और घर का अचार"
+        }
+      ],
+      coupons: [
+        {
+          code: "WELCOME30",
+          type: "flat",
+          value: 30,
+          minOrder: 149,
+          maxDiscount: 30,
+          desc: "₹149+ के ऑर्डर पर सीधे ₹30 की छूट",
+          active: true
+        },
+        {
+          code: "SHRAYNEX20",
+          type: "percent",
+          value: 20,
+          minOrder: 199,
+          maxDiscount: 60,
+          desc: "₹199+ के ऑर्डर पर 20% OFF (₹60 तक)",
+          active: true
+        },
+        {
+          code: "FIRST50",
+          type: "flat",
+          value: 50,
+          minOrder: 299,
+          maxDiscount: 50,
+          desc: "₹299+ के फैमिली ऑर्डर पर ₹50 की महाबचत",
+          active: true
+        }
+      ]
+    };
+
+    // =========================================================================
+    // 3. APPLICATION RUNTIME STATE
+    // =========================================================================
+    let appState = loadAppState();
+    let cart = {}; // { productId: quantity }
+    let activeCategory = "All";
+    let quickFilters = { bestseller: false, under100: false };
+    let appliedCoupon = null;
+    let isAdminAuthenticated = sessionStorage.getItem("shraynex_admin_auth") === "true";
+    let deferredInstallPrompt = null;
+
+    function loadAppState() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          return {
+            settings: { ...DEFAULT_STATE.settings, ...(parsed.settings || {}) },
+            products: Array.isArray(parsed.products) ? parsed.products : DEFAULT_STATE.products,
+            coupons: Array.isArray(parsed.coupons) ? parsed.coupons : DEFAULT_STATE.coupons
+          };
+        }
+      } catch (e) {
+        console.error("Failed to load state:", e);
+      }
+      return JSON.parse(JSON.stringify(DEFAULT_STATE));
+    }
+
+    function saveAppState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+      } catch (e) {
+        console.error("Failed to save state:", e);
+      }
+    }
+
+    // =========================================================================
+    // 4. CUSTOM VECTOR FOOD ILLUSTRATIONS (ZERO BROKEN IMAGES, ULTRA FAST)
+    // =========================================================================
+    function getDishVisualHTML(visual) {
+      if (visual && (visual.startsWith("http://") || visual.startsWith("https://"))) {
+        return `<img src="${escapeHTML(visual)}" alt="Dish" onerror="this.outerHTML='<div class=\\'text-5xl\\'>🍛</div>'" class="w-full h-full object-cover" />`;
+      }
+
+      const svgMap = {
+        "svg:thali": `<svg viewBox="0 0 120 120" class="w-24 h-24 drop-shadow">
+          <circle cx="60" cy="60" r="50" fill="#e5e7eb" /><circle cx="60" cy="60" r="44" fill="#fff" />
+          <circle cx="40" cy="40" r="12" fill="#f59e0b" /><circle cx="78" cy="40" r="12" fill="#ef4444" />
+          <circle cx="60" cy="28" r="8" fill="#10b981" /><ellipse cx="75" cy="72" rx="15" ry="12" fill="#fef3c7" />
+          <circle cx="42" cy="73" r="14" fill="#facc15" /><circle cx="45" cy="70" r="2" fill="#92400e" />
+        </svg>`,
+        "svg:minithali": `<svg viewBox="0 0 120 120" class="w-24 h-24 drop-shadow">
+          <circle cx="60" cy="60" r="48" fill="#fde68a" /><circle cx="60" cy="60" r="41" fill="#fffbeb" />
+          <circle cx="44" cy="44" r="12" fill="#ea580c" /><circle cx="76" cy="44" r="12" fill="#16a34a" />
+          <circle cx="60" cy="74" r="15" fill="#eab308" />
+        </svg>`,
+        "svg:paneer": `<svg viewBox="0 0 120 120" class="w-24 h-24 drop-shadow">
+          <path d="M22 58 Q60 105 98 58 Z" fill="#1f2937" />
+          <ellipse cx="60" cy="58" rx="38" ry="14" fill="#ea580c" />
+          <rect x="42" y="50" width="11" height="10" rx="2" fill="#fef9c3" />
+          <rect x="58" y="48" width="12" height="10" rx="2" fill="#fef9c3" />
+          <rect x="50" y="57" width="11" height="9" rx="2" fill="#fef08a" />
+          <circle cx="64" cy="54" r="2.5" fill="#16a34a" />
+        </svg>`,
+        "svg:combo": `<svg viewBox="0 0 120 120" class="w-24 h-24 drop-shadow">
+          <circle cx="45" cy="55" r="24" fill="#dc2626" /><circle cx="45" cy="55" r="19" fill="#f97316" />
+          <rect x="38" y="49" width="8" height="8" rx="2" fill="#fef9c3" />
+          <circle cx="80" cy="68" r="22" fill="#facc15" /><circle cx="76" cy="64" r="2" fill="#78350f" />
+        </svg>`,
+        "svg:biryani": `<svg viewBox="0 0 120 120" class="w-24 h-24 drop-shadow">
+          <path d="M24 62 C24 95, 96 95, 96 62 Z" fill="#b45309" />
+          <ellipse cx="60" cy="62" rx="36" ry="14" fill="#fde047" />
+          <circle cx="48" cy="59" r="3" fill="#dc2626" /><circle cx="68" cy="61" r="3" fill="#16a34a" />
+          <circle cx="58" cy="55" r="3.5" fill="#ea580c" />
+        </svg>`,
+        "svg:chole": `<svg viewBox="0 0 120 120" class="w-24 h-24 drop-shadow">
+          <circle cx="60" cy="62" r="42" fill="#f3f4f6" />
+          <path d="M60 24 A38 38 0 0 1 60 100 Z" fill="#fffbeb" />
+          <path d="M60 24 A38 38 0 0 0 60 100 Z" fill="#9a3412" />
+          <circle cx="44" cy="52" r="4" fill="#d97706" /><circle cx="48" cy="68" r="4" fill="#d97706" />
+        </svg>`,
+        "svg:rajma": `<svg viewBox="0 0 120 120" class="w-24 h-24 drop-shadow">
+          <circle cx="60" cy="62" r="42" fill="#e5e7eb" />
+          <path d="M60 24 A38 38 0 0 1 60 100 Z" fill="#fef9c3" />
+          <path d="M60 24 A38 38 0 0 0 60 100 Z" fill="#991b1b" />
+          <ellipse cx="45" cy="56" rx="5" ry="3" fill="#7f1d1d" />
+          <ellipse cx="47" cy="70" rx="5" ry="3" fill="#7f1d1d" />
+        </svg>`,
+        "svg:paratha": `<svg viewBox="0 0 120 120" class="w-24 h-24 drop-shadow">
+          <circle cx="56" cy="62" r="34" fill="#d97706" />
+          <circle cx="62" cy="58" r="33" fill="#f59e0b" />
+          <circle cx="54" cy="50" r="3" fill="#78350f" /><circle cx="70" cy="62" r="4" fill="#78350f" />
+          <rect x="56" y="52" width="11" height="11" rx="2" fill="#fef08a" />
+        </svg>`
+      };
+
+      if (svgMap[visual]) {
+        return svgMap[visual];
+      }
+
+      return `<div class="text-6xl select-none drop-shadow-sm">${escapeHTML(visual || "🍛")}</div>`;
+    }
+
+    // =========================================================================
+    // 5. THEME & BRANDING APPLICATION
+    // =========================================================================
+    function applyThemeAndSettings() {
+      const s = appState.settings;
+      const themes = {
+        zomato: { brand: "#E23744", dark: "#be1e2b", soft: "#fff1f2" },
+        swiggy: { brand: "#FC8019", dark: "#dd6604", soft: "#fff7ed" },
+        royal:  { brand: "#17251d", dark: "#0f1a14", soft: "#ecfdf5" }
+      };
+      const t = themes[s.theme] || themes.zomato;
+
+      document.documentElement.style.setProperty("--brand", t.brand);
+      document.documentElement.style.setProperty("--brand-dark", t.dark);
+      document.documentElement.style.setProperty("--brand-soft", t.soft);
+      document.getElementById("metaThemeColor").setAttribute("content", t.brand);
+
+      document.title = `${s.brandName} | Online Food Ordering`;
+      document.getElementById("headerBrandName").textContent = s.brandName;
+      document.getElementById("headerTagline").textContent = s.tagline;
+      document.getElementById("heroTitle").textContent = s.heroTitle;
+      document.getElementById("heroSubtitle").textContent = s.heroSubtitle;
+      document.getElementById("heroDeliveryTime").textContent = s.deliveryTime;
+      document.getElementById("checkoutDeliveryNote").textContent = s.deliveryNote;
+      document.getElementById("footerBrandName").textContent = s.brandName;
+      document.getElementById("footerCopyrightName").textContent = s.brandName;
+
+      // Display clean 10-digit phone in footer
+      const cleanPhone = s.whatsapp.replace(/^91/, "");
+      document.getElementById("footerPhoneDisplay").textContent = cleanPhone;
+
+      const badge = document.getElementById("storeStatusBadge");
+      if (s.isOpen) {
+        badge.className = "inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200";
+        badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span> OPEN`;
+      } else {
+        badge.className = "inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full bg-red-50 text-red-700 border border-red-200";
+        badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-red-500"></span> CLOSED`;
+      }
+    }
+
+    // =========================================================================
+    // 6. RENDER COUPONS, CATEGORIES, MENU & CART
+    // =========================================================================
+    function renderCoupons() {
+      const container = document.getElementById("couponsCarousel");
+      const activeCoupons = appState.coupons.filter(c => c.active);
+
+      if (!activeCoupons.length) {
+        container.innerHTML = `<div class="text-xs text-gray-500 py-2">अभी कोई कूपन सक्रिय नहीं है।</div>`;
+        return;
+      }
+
+      container.innerHTML = activeCoupons.map(c => {
+        const isApplied = appliedCoupon && appliedCoupon.code === c.code;
+        const badgeText = c.type === "flat" ? `FLAT ₹${c.value} OFF` : `${c.value}% OFF UPTO ₹${c.maxDiscount}`;
+        return `
+          <div onclick="applyCouponCode('${c.code}')" class="cursor-pointer min-w-[245px] sm:min-w-[270px] p-3.5 rounded-2xl border ${isApplied ? 'border-emerald-500 bg-emerald-50/70' : 'border-gray-200 bg-white hover:border-brand'} shadow-sm transition flex items-center gap-3 flex-shrink-0">
+            <div class="w-11 h-11 rounded-xl ${isApplied ? 'bg-emerald-600' : 'bg-brand'} text-white flex items-center justify-center font-extrabold text-lg flex-shrink-0">
+              %
+            </div>
+            <div class="min-w-0 flex-1">
+              <div class="flex items-center justify-between gap-1">
+                <span class="text-xs font-extrabold text-gray-900">${badgeText}</span>
+                <span class="text-[10px] font-extrabold px-2 py-0.5 rounded bg-amber-100 text-amber-800">${c.code}</span>
+              </div>
+              <p class="text-[11px] text-gray-500 truncate mt-0.5">${escapeHTML(c.desc)}</p>
+              <span class="text-[10px] font-bold ${isApplied ? 'text-emerald-700' : 'text-brand'} mt-0.5 inline-block">
+                ${isApplied ? '✓ Applied to Cart' : 'Tap to Apply →'}
+              </span>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function renderCategories() {
+      const cats = ["All", ...new Set(appState.products.map(p => p.cat))];
+      const container = document.getElementById("categoryTabs");
+      container.innerHTML = cats.map(cat => {
+        const isActive = activeCategory === cat;
+        return `
+          <button
+            onclick="selectCategory('${escapeHTML(cat)}')"
+            class="px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-extrabold whitespace-nowrap transition ${
+              isActive
+                ? "bg-brand text-white shadow-md"
+                : "bg-white text-gray-700 border border-gray-200 hover:border-gray-300"
+            }"
+          >
+            ${cat === "All" ? "🍽️ सभी आइटम (All)" : escapeHTML(cat)}
+          </button>
+        `;
+      }).join("");
+    }
+
+    function selectCategory(cat) {
+      activeCategory = cat;
+      renderCategories();
+      renderMenu();
+    }
+
+    function toggleFilter(type) {
+      quickFilters[type] = !quickFilters[type];
+      const btn = document.getElementById(type === "bestseller" ? "filterBestseller" : "filterUnder100");
+      if (quickFilters[type]) {
+        btn.classList.add("bg-brand-soft", "border-brand", "text-brand");
+      } else {
+        btn.classList.remove("bg-brand-soft", "border-brand", "text-brand");
+      }
+      renderMenu();
+    }
+
+    function clearSearch() {
+      document.getElementById("searchInput").value = "";
+      document.getElementById("clearSearchBtn").classList.add("hidden");
+      renderMenu();
+    }
+
+    function renderMenu() {
+      const query = document.getElementById("searchInput").value.trim().toLowerCase();
+      document.getElementById("clearSearchBtn").classList.toggle("hidden", !query);
+
+      const filtered = appState.products.filter(p => {
+        const matchCat = activeCategory === "All" || p.cat === activeCategory;
+        const matchQuery = !query || p.name.toLowerCase().includes(query) || p.desc.toLowerCase().includes(query) || p.cat.toLowerCase().includes(query);
+        const matchBest = !quickFilters.bestseller || p.bestseller;
+        const matchPrice = !quickFilters.under100 || p.price < 100;
+        return matchCat && matchQuery && matchBest && matchPrice;
+      });
+
+      document.getElementById("menuCountBadge").textContent = `${filtered.length} Dishes Available`;
+
+      const grid = document.getElementById("foodGrid");
+      if (!filtered.length) {
+        grid.innerHTML = `
+          <div class="col-span-full bg-white rounded-3xl p-10 text-center border border-gray-200">
+            <div class="text-4xl mb-2">🔍</div>
+            <h3 class="font-extrabold text-gray-800 text-base">कोई डिश नहीं मिली</h3>
+            <p class="text-xs text-gray-500 mt-1">कृपया दूसरा नाम खोजें या फ़िल्टर हटाएं।</p>
+          </div>
+        `;
+        return;
+      }
+
+      grid.innerHTML = filtered.map(p => {
+        const qty = cart[p.id] || 0;
+        const isAvailable = p.inStock !== false;
+
+        return `
+          <div class="food-card bg-white rounded-3xl border border-gray-100 shadow-sm overflow-hidden flex flex-col justify-between ${!isAvailable ? 'opacity-65' : ''}">
+            <div>
+              <!-- Dish Visual Header -->
+              <div class="relative h-40 bg-gradient-to-br from-amber-50 via-orange-50 to-rose-50 flex items-center justify-center overflow-hidden">
+                ${getDishVisualHTML(p.visual)}
+
+                <!-- Top Left Badges -->
+                <div class="absolute top-3 left-3 flex items-center gap-1.5">
+                  <span class="veg-badge" title="100% Pure Veg"></span>
+                  ${p.bestseller ? `<span class="px-2 py-0.5 rounded-md bg-amber-400 text-gray-950 text-[10px] font-extrabold uppercase tracking-wide shadow-sm">★ Bestseller</span>` : ""}
+                </div>
+
+                <!-- Top Right Rating Pill -->
+                <div class="absolute top-3 right-3 px-2 py-0.5 rounded-lg bg-emerald-700 text-white text-xs font-extrabold flex items-center gap-0.5 shadow">
+                  <span>${p.rating || "4.8"}</span>
+                  <span class="text-[10px]">★</span>
+                </div>
+
+                ${!isAvailable ? `<div class="absolute inset-0 bg-black/50 flex items-center justify-center"><span class="px-3 py-1 rounded-full bg-white text-gray-900 text-xs font-extrabold">Currently Unavailable</span></div>` : ""}
+              </div>
+
+              <!-- Dish Details -->
+              <div class="p-4 pb-2">
+                <div class="flex items-start justify-between gap-2">
+                  <h3 class="font-extrabold text-base sm:text-lg text-gray-900 leading-snug">${escapeHTML(p.name)}</h3>
+                  <span class="text-[10px] font-bold px-2 py-0.5 rounded-md bg-gray-100 text-gray-600 flex-shrink-0">${escapeHTML(p.cat)}</span>
+                </div>
+                <p class="text-xs text-gray-500 mt-1.5 line-clamp-2 leading-relaxed min-h-[34px]">
+                  ${escapeHTML(p.desc)}
+                </p>
+              </div>
+            </div>
+
+            <!-- Price & Zomato/Swiggy Stepper Action -->
+            <div class="px-4 pb-4 pt-2 flex items-center justify-between">
+              <div>
+                <span class="text-[11px] text-gray-400 block">Price</span>
+                <span class="text-lg font-extrabold text-gray-900">₹${p.price}</span>
+              </div>
+
+              ${!isAvailable ? `
+                <button disabled class="px-4 py-2 rounded-xl bg-gray-200 text-gray-500 text-xs font-extrabold cursor-not-allowed">
+                  Sold Out
+                </button>
+              ` : qty === 0 ? `
+                <button onclick="updateCartQty(${p.id}, 1)" class="px-5 py-2.5 rounded-xl bg-brand-soft border border-brand text-brand hover:bg-brand hover:text-white font-extrabold text-xs sm:text-sm transition active:scale-95 shadow-sm">
+                  ADD +
+                </button>
+              ` : `
+                <div class="inline-flex items-center bg-brand text-white rounded-xl shadow-md overflow-hidden">
+                  <button onclick="updateCartQty(${p.id}, -1)" class="px-3 py-2 font-extrabold text-sm hover:bg-black/15 transition">−</button>
+                  <span class="px-3 py-2 font-extrabold text-sm bg-white/10">${qty}</span>
+                  <button onclick="updateCartQty(${p.id}, 1)" class="px-3 py-2 font-extrabold text-sm hover:bg-black/15 transition">+</button>
+                </div>
+              `}
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function updateCartQty(productId, delta) {
+      const product = appState.products.find(p => p.id === productId);
+      if (!product) return;
+
+      const currentQty = cart[productId] || 0;
+      const nextQty = currentQty + delta;
+
+      if (nextQty <= 0) {
+        delete cart[productId];
+        showToast(`${product.name} कार्ट से हटाया गया`, "info");
+      } else {
+        cart[productId] = nextQty;
+        if (delta > 0 && currentQty === 0) {
+          showToast(`✅ ${product.name} कार्ट में जोड़ा गया!`, "success");
+        }
+      }
+
+      renderMenu();
+      renderCart();
+    }
+
+    function calculateTotals() {
+      let itemCount = 0;
+      let subtotal = 0;
+
+      Object.keys(cart).forEach(id => {
+        const prod = appState.products.find(p => p.id == id);
+        if (prod) {
+          const q = cart[id];
+          itemCount += q;
+          subtotal += prod.price * q;
+        }
+      });
+
+      let discount = 0;
+      if (appliedCoupon) {
+        // Re-validate coupon eligibility
+        const cpn = appState.coupons.find(c => c.code === appliedCoupon.code && c.active);
+        if (!cpn || subtotal < cpn.minOrder) {
+          appliedCoupon = null;
+        } else {
+          if (cpn.type === "flat") {
+            discount = Math.min(cpn.value, subtotal);
+          } else {
+            const rawPct = Math.round((subtotal * cpn.value) / 100);
+            discount = Math.min(rawPct, cpn.maxDiscount || rawPct, subtotal);
+          }
+        }
+      }
+
+      const grandTotal = Math.max(0, subtotal - discount);
+      return { itemCount, subtotal, discount, grandTotal };
+    }
+
+    function renderCart() {
+      const { itemCount, subtotal, discount, grandTotal } = calculateTotals();
+      const ids = Object.keys(cart).filter(id => appState.products.some(p => p.id == id));
+
+      // Header & Floating Bar Updates
+      document.getElementById("headerCartCount").textContent = itemCount;
+      document.getElementById("clearCartBtn").classList.toggle("hidden", itemCount === 0);
+
+      const floatingBar = document.getElementById("floatingCartBar");
+      if (itemCount > 0) {
+        floatingBar.classList.remove("hidden");
+        document.getElementById("floatingItemCount").textContent = `${itemCount}`;
+        document.getElementById("floatingCartTotal").textContent = grandTotal;
+      } else {
+        floatingBar.classList.add("hidden");
+      }
+
+      // Cart Items Container
+      const container = document.getElementById("cartItemsContainer");
+      if (!ids.length) {
+        container.innerHTML = `
+          <div class="py-8 text-center">
+            <div class="text-3xl mb-1.5">🍽️</div>
+            <p class="text-sm font-bold text-gray-700">आपका कार्ट अभी खाली है</p>
+            <p class="text-xs text-gray-500 mt-0.5">ऊपर मेन्यू से अपनी पसंद के व्यंजन जोड़ें</p>
+          </div>
+        `;
+      } else {
+        container.innerHTML = ids.map(id => {
+          const p = appState.products.find(x => x.id == id);
+          const q = cart[id];
+          return `
+            <div class="py-3.5 flex items-center justify-between gap-3">
+              <div class="flex items-center gap-2.5 min-w-0">
+                <span class="veg-badge"></span>
+                <div class="truncate">
+                  <div class="font-extrabold text-sm text-gray-900 truncate">${escapeHTML(p.name)}</div>
+                  <div class="text-xs text-gray-500">₹${p.price} × ${q}</div>
+                </div>
+              </div>
+
+              <div class="flex items-center gap-3 flex-shrink-0">
+                <div class="inline-flex items-center border border-gray-300 bg-white rounded-xl overflow-hidden">
+                  <button onclick="updateCartQty(${p.id}, -1)" class="px-2.5 py-1 text-brand font-extrabold hover:bg-gray-100">−</button>
+                  <span class="px-2.5 py-1 text-xs font-extrabold text-gray-900">${q}</span>
+                  <button onclick="updateCartQty(${p.id}, 1)" class="px-2.5 py-1 text-brand font-extrabold hover:bg-gray-100">+</button>
+                </div>
+                <span class="font-extrabold text-sm text-gray-900 w-14 text-right">₹${p.price * q}</span>
+              </div>
+            </div>
+          `;
+        }).join("");
+      }
+
+      // Coupon UI Banner
+      const banner = document.getElementById("appliedCouponBanner");
+      const discountRow = document.getElementById("discountRow");
+      if (appliedCoupon && discount > 0) {
+        banner.classList.remove("hidden");
+        document.getElementById("appliedCouponText").textContent = `🎉 '${appliedCoupon.code}' लागू! आपने ₹${discount} बचाए`;
+        discountRow.classList.remove("hidden");
+        document.getElementById("billCouponCode").textContent = appliedCoupon.code;
+        document.getElementById("billDiscount").textContent = discount;
+      } else {
+        banner.classList.add("hidden");
+        discountRow.classList.add("hidden");
+      }
+
+      // Bill Summary
+      document.getElementById("billSubtotal").textContent = subtotal;
+      document.getElementById("billGrandTotal").textContent = grandTotal;
+      renderCoupons();
+    }
+
+    // =========================================================================
+    // 7. COUPON LOGIC
+    // =========================================================================
+    function applyCouponFromInput() {
+      const code = document.getElementById("couponInput").value.trim().toUpperCase();
+      if (!code) {
+        showToast("कृपया कूपन कोड दर्ज करें", "error");
+        return;
+      }
+      applyCouponCode(code);
+    }
+
+    function applyCouponCode(code) {
+      const { subtotal } = calculateTotals();
+      if (subtotal === 0) {
+        showToast("कूपन लगाने से पहले कार्ट में खाना जोड़ें!", "error");
+        return;
+      }
+
+      const cpn = appState.coupons.find(c => c.code.toUpperCase() === code.toUpperCase() && c.active);
+      if (!cpn) {
+        showToast("❌ अमान्य या समाप्त कूपन कोड!", "error");
+        return;
+      }
+
+      if (subtotal < cpn.minOrder) {
+        showToast(`यह कूपन कम से कम ₹${cpn.minOrder} के ऑर्डर पर लागू होगा (अभी ₹${subtotal})`, "error");
+        return;
+      }
+
+      appliedCoupon = cpn;
+      document.getElementById("couponInput").value = cpn.code;
+      renderCart();
+      showToast(`🎉 कूपन '${cpn.code}' सफलतापूर्वक लागू हुआ!`, "success");
+    }
+
+    function removeCoupon() {
+      appliedCoupon = null;
+      document.getElementById("couponInput").value = "";
+      renderCart();
+      showToast("कूपन हटाया गया", "info");
+    }
+
+    function clearCartConfirm() {
+      openConfirmModal(
+        "कार्ट खाली करें?",
+        "क्या आप कार्ट से सभी आइटम हटाना चाहते हैं?",
+        () => {
+          cart = {};
+          appliedCoupon = null;
+          renderMenu();
+          renderCart();
+          showToast("कार्ट खाली कर दिया गया", "info");
+        }
+      );
+    }
+
+    // =========================================================================
+    // 8. DIRECT WHATSAPP ORDER SUBMISSION
+    // =========================================================================
+    function sendWhatsAppOrder() {
+      const { itemCount, subtotal, discount, grandTotal } = calculateTotals();
+      if (itemCount === 0) {
+        showToast("कृपया पहले मेन्यू से खाना चुनें! 🍽️", "error");
+        document.getElementById("menuSection").scrollIntoView({ behavior: "smooth" });
+        return;
+      }
+
+      if (!appState.settings.isOpen) {
+        showToast("क्षमा करें, किचन अभी बंद है। कृपया खुलने पर ऑर्डर करें।", "error");
+        return;
+      }
+
+      const name = document.getElementById("custName").value.trim();
+      const mobile = document.getElementById("custMobile").value.trim();
+      const address = document.getElementById("custAddress").value.trim();
+      const note = document.getElementById("custNote").value.trim();
+
+      if (!name) {
+        showToast("कृपया अपना पूरा नाम लिखें", "error");
+        document.getElementById("custName").focus();
+        return;
+      }
+
+      if (!/^[6-9]\d{9}$/.test(mobile)) {
+        showToast("कृपया सही 10 अंकों का मोबाइल नंबर दर्ज करें", "error");
+        document.getElementById("custMobile").focus();
+        return;
+      }
+
+      if (!address) {
+        showToast("कृपया पूरा डिलीवरी पता दर्ज करें", "error");
+        document.getElementById("custAddress").focus();
+        return;
+      }
+
+      const orderId = "SK" + Math.floor(1000 + Math.random() * 9000);
+      const itemLines = Object.keys(cart).map(id => {
+        const p = appState.products.find(x => x.id == id);
+        if (!p) return "";
+        return `• ${p.name} × ${cart[id]} = ₹${p.price * cart[id]}`;
+      }).filter(Boolean).join("\n");
+
+      let discountLine = "";
+      if (appliedCoupon && discount > 0) {
+        discountLine = `🎟️ *कूपन (${appliedCoupon.code}):* −₹${discount}\n`;
+      }
+
+      const message =
+        `🍽️ *NEW ORDER — ${appState.settings.brandName}*\n` +
+        `🆔 ऑर्डर ID: *#${orderId}*\n\n` +
+        `👤 *ग्राहक:* ${name}\n` +
+        `📱 *मोबाइल:* ${mobile}\n` +
+        `📍 *पता:* ${address}\n\n` +
+        `🛒 *ऑर्डर विवरण:*\n${itemLines}\n\n` +
+        `💵 *आइटम टोटल:* ₹${subtotal}\n` +
+        discountLine +
+        `💰 *कुल देय राशि (Total): ₹${grandTotal}*\n` +
+        `🚚 *डिलीवरी शुल्क:* लोकेशन अनुसार कन्फर्म करें\n` +
+        `📝 *विशेष निर्देश:* ${note || "कोई नहीं"}\n\n` +
+        `कृपया मेरा ऑर्डर कन्फर्म करें। धन्यवाद! 🙏`;
+
+      const targetWA = appState.settings.whatsapp.replace(/\D/g, "");
+      const waUrl = `https://wa.me/${targetWA}?text=${encodeURIComponent(message)}`;
+      window.open(waUrl, "_blank");
+    }
+
+    // =========================================================================
+    // 9. ADMIN PANEL AUTHENTICATION & FULL CRUD MANAGEMENT
+    // =========================================================================
+    function openAdminModal() {
+      document.getElementById("adminModal").classList.remove("hidden");
+      syncAdminViewState();
+    }
+
+    function syncAdminViewState() {
+      const loginView = document.getElementById("adminLoginView");
+      const dashView = document.getElementById("adminDashboardView");
+      const logoutBtn = document.getElementById("adminLogoutBtn");
+
+      if (isAdminAuthenticated) {
+        loginView.classList.add("hidden");
+        dashView.classList.remove("hidden");
+        logoutBtn.classList.remove("hidden");
+        renderAdminProducts();
+        renderAdminCoupons();
+        populateAdminSettingsForm();
+      } else {
+        loginView.classList.remove("hidden");
+        dashView.classList.add("hidden");
+        logoutBtn.classList.add("hidden");
+        document.getElementById("adminLoginError").classList.add("hidden");
+      }
+    }
+
+    function toggleAdminPassVisibility() {
+      const inp = document.getElementById("adminPassInput");
+      inp.type = inp.type === "password" ? "text" : "password";
+    }
+
+    function handleAdminLogin(e) {
+      e.preventDefault();
+      const email = document.getElementById("adminEmailInput").value.trim().toLowerCase();
+      const pass = document.getElementById("adminPassInput").value;
+      const errEl = document.getElementById("adminLoginError");
+
+      if (email === ADMIN_EMAIL.toLowerCase() && pass === ADMIN_PASS) {
+        isAdminAuthenticated = true;
+        sessionStorage.setItem("shraynex_admin_auth", "true");
+        errEl.classList.add("hidden");
+        showToast("✅ Admin Login Successful!", "success");
+        syncAdminViewState();
+      } else {
+        errEl.textContent = "❌ गलत Admin Email या Password! कृपया पुनः जांचें।";
+        errEl.classList.remove("hidden");
+      }
+    }
+
+    function adminLogout() {
+      isAdminAuthenticated = false;
+      sessionStorage.removeItem("shraynex_admin_auth");
+      document.getElementById("adminEmailInput").value = "";
+      document.getElementById("adminPassInput").value = "";
+      syncAdminViewState();
+      showToast("Admin Logged Out", "info");
+    }
+
+    function switchAdminTab(tab) {
+      ["products", "coupons", "settings"].forEach(t => {
+        document.getElementById(`adminTab-${t}`).classList.toggle("hidden", t !== tab);
+        const btn = document.getElementById(`tabBtn-${t}`);
+        if (t === tab) {
+          btn.className = "px-4 py-2.5 rounded-xl bg-gray-900 text-white text-xs sm:text-sm font-bold whitespace-nowrap";
+        } else {
+          btn.className = "px-4 py-2.5 rounded-xl bg-white text-gray-700 border border-gray-200 text-xs sm:text-sm font-bold whitespace-nowrap";
+        }
+      });
+    }
+
+    // --- Admin Product CRUD ---
+    function renderAdminProducts() {
+      document.getElementById("adminProductCount").textContent = appState.products.length;
+      const list = document.getElementById("adminProductList");
+      list.innerHTML = appState.products.map(p => `
+        <div class="p-3.5 rounded-xl border border-gray-200 bg-gray-50/70 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="font-extrabold text-sm text-gray-900">${escapeHTML(p.name)}</span>
+              <span class="text-xs font-extrabold text-emerald-700 bg-emerald-100 px-2 py-0.5 rounded">₹${p.price}</span>
+              <span class="text-[11px] font-bold text-gray-600 bg-white border border-gray-200 px-2 py-0.5 rounded">${escapeHTML(p.cat)}</span>
+              ${p.inStock === false ? `<span class="text-[10px] font-bold bg-red-100 text-red-700 px-2 py-0.5 rounded">Out of Stock</span>` : ""}
+            </div>
+            <p class="text-xs text-gray-500 mt-1">${escapeHTML(p.desc)}</p>
+          </div>
+          <div class="flex items-center gap-2 flex-shrink-0">
+            <button onclick="editProductInAdmin(${p.id})" class="px-3 py-1.5 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-700 text-xs font-bold">Edit</button>
+            <button onclick="deleteProductInAdmin(${p.id})" class="px-3 py-1.5 rounded-lg bg-red-50 hover:bg-red-100 text-red-700 text-xs font-bold">Delete</button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function saveProductFromAdmin(e) {
+      e.preventDefault();
+      const editId = document.getElementById("editProductId").value;
+      const name = document.getElementById("prodName").value.trim();
+      const price = Number(document.getElementById("prodPrice").value);
+      const cat = document.getElementById("prodCat").value.trim();
+      const visual = document.getElementById("prodVisual").value.trim() || "🍛";
+      const rating = Number(document.getElementById("prodRating").value) || 4.8;
+      const bestseller = document.getElementById("prodBestseller").checked;
+      const inStock = document.getElementById("prodInStock").checked;
+      const desc = document.getElementById("prodDesc").value.trim();
+
+      if (editId) {
+        const idx = appState.products.findIndex(p => p.id == editId);
+        if (idx > -1) {
+          appState.products[idx] = { ...appState.products[idx], name, price, cat, visual, rating, bestseller, inStock, desc };
+          showToast("✅ प्रोडक्ट अपडेट हो गया!", "success");
+        }
+      } else {
+        const newId = Date.now();
+        appState.products.unshift({ id: newId, name, price, cat, visual, rating, bestseller, inStock, desc });
+        showToast("✅ नया प्रोडक्ट मेन्यू में जुड़ गया!", "success");
+      }
+
+      saveAppState();
+      resetProductForm();
+      renderAdminProducts();
+      renderCategories();
+      renderMenu();
+      renderCart();
+    }
+
+    function editProductInAdmin(id) {
+      const p = appState.products.find(x => x.id === id);
+      if (!p) return;
+      document.getElementById("editProductId").value = p.id;
+      document.getElementById("prodName").value = p.name;
+      document.getElementById("prodPrice").value = p.price;
+      document.getElementById("prodCat").value = p.cat;
+      document.getElementById("prodVisual").value = p.visual;
+      document.getElementById("prodRating").value = p.rating || 4.8;
+      document.getElementById("prodBestseller").checked = !!p.bestseller;
+      document.getElementById("prodInStock").checked = p.inStock !== false;
+      document.getElementById("prodDesc").value = p.desc;
+
+      document.getElementById("productFormTitle").textContent = `✏️ Edit: ${p.name}`;
+      document.getElementById("cancelEditProductBtn").classList.remove("hidden");
+      document.getElementById("prodName").focus();
+    }
+
+    function resetProductForm() {
+      document.getElementById("editProductId").value = "";
+      document.getElementById("prodName").value = "";
+      document.getElementById("prodPrice").value = "";
+      document.getElementById("prodCat").value = "";
+      document.getElementById("prodVisual").value = "";
+      document.getElementById("prodRating").value = "4.8";
+      document.getElementById("prodBestseller").checked = false;
+      document.getElementById("prodInStock").checked = true;
+      document.getElementById("prodDesc").value = "";
+      document.getElementById("productFormTitle").textContent = "➕ नया प्रोडक्ट (Dish) जोड़ें";
+      document.getElementById("cancelEditProductBtn").classList.add("hidden");
+    }
+
+    function deleteProductInAdmin(id) {
+      openConfirmModal(
+        "प्रोडक्ट हटाएं?",
+        "क्या आप इस डिश को मेन्यू से स्थायी रूप से हटाना चाहते हैं?",
+        () => {
+          appState.products = appState.products.filter(p => p.id !== id);
+          delete cart[id];
+          saveAppState();
+          renderAdminProducts();
+          renderCategories();
+          renderMenu();
+          renderCart();
+          showToast("प्रोडक्ट हटा दिया गया", "info");
+        }
+      );
+    }
+
+    // --- Admin Coupons CRUD ---
+    function renderAdminCoupons() {
+      const list = document.getElementById("adminCouponList");
+      list.innerHTML = appState.coupons.map((c, idx) => `
+        <div class="p-3.5 rounded-xl border border-gray-200 bg-gray-50/70 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="px-2.5 py-0.5 rounded bg-amber-100 text-amber-900 font-extrabold text-xs">${escapeHTML(c.code)}</span>
+              <span class="text-xs font-bold text-gray-700">${c.type === "flat" ? `Flat ₹${c.value} OFF` : `${c.value}% OFF (Max ₹${c.maxDiscount})`}</span>
+              <span class="text-[11px] text-gray-500">Min: ₹${c.minOrder}</span>
+            </div>
+            <p class="text-xs text-gray-500 mt-1">${escapeHTML(c.desc)}</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <button onclick="toggleCouponStatus(${idx})" class="px-3 py-1.5 rounded-lg text-xs font-bold ${c.active ? 'bg-emerald-100 text-emerald-800' : 'bg-gray-200 text-gray-600'}">
+              ${c.active ? 'Active' : 'Disabled'}
+            </button>
+            <button onclick="deleteCouponInAdmin(${idx})" class="px-3 py-1.5 rounded-lg bg-red-50 hover:bg-red-100 text-red-700 text-xs font-bold">Delete</button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function saveCouponFromAdmin(e) {
+      e.preventDefault();
+      const code = document.getElementById("cpnCode").value.trim().toUpperCase();
+      const type = document.getElementById("cpnType").value;
+      const value = Number(document.getElementById("cpnValue").value);
+      const minOrder = Number(document.getElementById("cpnMinOrder").value);
+      const maxDiscount = Number(document.getElementById("cpnMaxDiscount").value) || value;
+      const desc = document.getElementById("cpnDesc").value.trim();
+
+      if (appState.coupons.some(c => c.code === code)) {
+        showToast("यह कूपन कोड पहले से मौजूद है!", "error");
+        return;
+      }
+
+      appState.coupons.unshift({ code, type, value, minOrder, maxDiscount, desc, active: true });
+      saveAppState();
+      e.target.reset();
+      renderAdminCoupons();
+      renderCoupons();
+      showToast(`✅ कूपन '${code}' जोड़ा गया!`, "success");
+    }
+
+    function toggleCouponStatus(idx) {
+      appState.coupons[idx].active = !appState.coupons[idx].active;
+      saveAppState();
+      renderAdminCoupons();
+      renderCoupons();
+      renderCart();
+    }
+
+    function deleteCouponInAdmin(idx) {
+      appState.coupons.splice(idx, 1);
+      saveAppState();
+      renderAdminCoupons();
+      renderCoupons();
+      renderCart();
+      showToast("कूपन हटाया गया", "info");
+    }
+
+    // --- Admin Settings ---
+    function populateAdminSettingsForm() {
+      const s = appState.settings;
+      document.getElementById("setBrandName").value = s.brandName;
+      document.getElementById("setWhatsapp").value = s.whatsapp;
+      document.getElementById("setTagline").value = s.tagline;
+      document.getElementById("setDeliveryTime").value = s.deliveryTime;
+      document.getElementById("setHeroTitle").value = s.heroTitle;
+      document.getElementById("setHeroSubtitle").value = s.heroSubtitle;
+      document.getElementById("setDeliveryNote").value = s.deliveryNote;
+      document.getElementById("setTheme").value = s.theme || "zomato";
+      document.getElementById("setIsOpen").checked = s.isOpen !== false;
+    }
+
+    function saveStoreSettings(e) {
+      e.preventDefault();
+      appState.settings = {
+        brandName: document.getElementById("setBrandName").value.trim(),
+        whatsapp: document.getElementById("setWhatsapp").value.trim(),
+        tagline: document.getElementById("setTagline").value.trim(),
+        deliveryTime: document.getElementById("setDeliveryTime").value.trim(),
+        heroTitle: document.getElementById("setHeroTitle").value.trim(),
+        heroSubtitle: document.getElementById("setHeroSubtitle").value.trim(),
+        deliveryNote: document.getElementById("setDeliveryNote").value.trim(),
+        theme: document.getElementById("setTheme").value,
+        isOpen: document.getElementById("setIsOpen").checked
+      };
+      saveAppState();
+      applyThemeAndSettings();
+      showToast("✅ वेबसाइट सेटिंग्स सेव हो गईं!", "success");
+    }
+
+    function resetToDefaultData() {
+      openConfirmModal(
+        "डिफ़ॉल्ट डेटा रीसेट करें?",
+        "क्या आप सभी सेटिंग्स और मेन्यू को शुरुआती डिफ़ॉल्ट पर रीसेट करना चाहते हैं?",
+        () => {
+          appState = JSON.parse(JSON.stringify(DEFAULT_STATE));
+          saveAppState();
+          applyThemeAndSettings();
+          renderCoupons();
+          renderCategories();
+          renderMenu();
+          renderCart();
+          syncAdminViewState();
+          showToast("सभी डेटा डिफ़ॉल्ट पर रीसेट हो गया", "info");
+        }
+      );
+    }
+
+    // =========================================================================
+    // 10. PWA APP ICON GENERATOR & ONE-TAP INSTALL SUPPORT
+    // =========================================================================
+    function initPWAAppExperience() {
+      try {
+        // Generate custom high-res App Icon on Canvas (512x512)
+        const canvas = document.createElement("canvas");
+        canvas.width = 512;
+        canvas.height = 512;
+        const ctx = canvas.getContext("2d");
+
+        // Rich Crimson-Gold Royal Gradient Background
+        const grad = ctx.createLinearGradient(0, 0, 512, 512);
+        grad.addColorStop(0, "#E23744");
+        grad.addColorStop(1, "#991b1b");
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, 512, 512);
+
+        // Inner Gold Ring
+        ctx.strokeStyle = "#facc15";
+        ctx.lineWidth = 14;
+        ctx.beginPath();
+        ctx.arc(256, 235, 145, 0, Math.PI * 2);
+        ctx.stroke();
+
+        // White Plate / Cloche Base
+        ctx.fillStyle = "#ffffff";
+        ctx.beginPath();
+        ctx.arc(256, 235, 118, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Brand Monogram "SK"
+        ctx.fillStyle = "#E23744";
+        ctx.font = "900 108px sans-serif";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText("SK", 256, 242);
+
+        // App Label Banner at Bottom
+        ctx.fillStyle = "#111827";
+        ctx.fillRect(56, 405, 400, 64);
+        ctx.fillStyle = "#facc15";
+        ctx.font = "800 32px sans-serif";
+        ctx.fillText("SHRAYNEX KICHAN", 256, 439);
+
+        const iconDataUrl = canvas.toDataURL("image/png");
+        document.getElementById("appleTouchIcon").href = iconDataUrl;
+        document.getElementById("installModalIconPreview").src = iconDataUrl;
+
+        // Create Dynamic Web App Manifest Blob
+        const manifest = {
+          name: "SHRAYNEX KICHAN",
+          short_name: "SHRAYNEX",
+          description: "SHRAYNEX KICHAN - Fresh Homestyle Food Ordering App",
+          start_url: window.location.href,
+          display: "standalone",
+          background_color: "#ffffff",
+          theme_color: "#E23744",
+          icons: [
+            { src: iconDataUrl, sizes: "192x192", type: "image/png", purpose: "any maskable" },
+            { src: iconDataUrl, sizes: "512x512", type: "image/png", purpose: "any maskable" }
+          ]
+        };
+
+        const manifestBlob = new Blob([JSON.stringify(manifest)], { type: "application/manifest+json" });
+        const manifestURL = URL.createObjectURL(manifestBlob);
+        document.getElementById("pwaManifestLink").setAttribute("href", manifestURL);
+      } catch (err) {
+        console.warn("PWA setup info:", err);
+      }
+
+      // Listen for native Chrome/Android PWA Install Prompt
+      window.addEventListener("beforeinstallprompt", (e) => {
+        e.preventDefault();
+        deferredInstallPrompt = e;
+      });
+    }
+
+    async function triggerAppInstall() {
+      if (deferredInstallPrompt) {
+        deferredInstallPrompt.prompt();
+        const { outcome } = await deferredInstallPrompt.userChoice;
+        if (outcome === "accepted") {
+          showToast("🎉 SHRAYNEX KICHAN App इंस्टॉल हो रहा है!", "success");
+        }
+        deferredInstallPrompt = null;
+      } else {
+        document.getElementById("installModal").classList.remove("hidden");
+      }
+    }
+
+    // =========================================================================
+    // 11. UI HELPERS (TOASTS, MODALS, XSS ESCAPING)
+    // =========================================================================
+    function showToast(message, type = "info") {
+      const container = document.getElementById("toastContainer");
+      const toast = document.createElement("div");
+      const styles = {
+        success: "bg-gray-900 text-white border-emerald-500",
+        error: "bg-red-600 text-white border-red-300",
+        info: "bg-gray-900 text-white border-gray-700"
+      };
+      toast.className = `toast-animate pointer-events-auto px-4 py-3 rounded-2xl border shadow-xl text-xs sm:text-sm font-bold text-center ${styles[type] || styles.info}`;
+      toast.textContent = message;
+      container.appendChild(toast);
+
+      setTimeout(() => {
+        toast.style.opacity = "0";
+        toast.style.transition = "opacity 0.25s ease";
+        setTimeout(() => toast.remove(), 250);
+      }, 2800);
+    }
+
+    function openConfirmModal(title, msg, onConfirm) {
+      document.getElementById("confirmTitle").textContent = title;
+      document.getElementById("confirmMessage").textContent = msg;
+      const btn = document.getElementById("confirmActionBtn");
+      btn.onclick = () => {
+        closeModal("confirmModal");
+        onConfirm();
+      };
+      document.getElementById("confirmModal").classList.remove("hidden");
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.add("hidden");
+    }
+
+    function escapeHTML(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+    }
+
+    // =========================================================================
+    // 12. INITIALIZE APP ON LOAD
+    // =========================================================================
+    window.addEventListener("DOMContentLoaded", () => {
+      applyThemeAndSettings();
+      renderCoupons();
+      renderCategories();
+      renderMenu();
+      renderCart();
+      initPWAAppExperience();
+
+      document.getElementById("searchInput").addEventListener("input", renderMenu);
+    });
+  </script>
+</body>
+</html>
