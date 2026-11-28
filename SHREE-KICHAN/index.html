@@ -1,0 +1,263 @@
+
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#17251d">
+<title>SHREE KITCHEN | Online Food Ordering</title>
+<meta name="description" content="SHREE KITCHEN - घर जैसा स्वाद, ताजा और स्वादिष्ट खाना। सीधे WhatsApp पर ऑर्डर करें।">
+<style>
+:root{
+ --green:#17251d;--gold:#d8ad62;--cream:#fffaf1;
+ --text:#252820;--muted:#777;--white:#fff;
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:var(--cream);color:var(--text)}
+header{background:var(--green);color:white;padding:15px 5%;display:flex;
+ justify-content:space-between;align-items:center;position:sticky;top:0;z-index:10}
+.logo{font-size:25px;font-weight:900;color:var(--gold);letter-spacing:2px}
+.logo small{display:block;color:white;font-size:10px;letter-spacing:4px}
+nav a{color:white;text-decoration:none;margin-left:18px;font-size:14px}
+.hero{background:linear-gradient(120deg,#17251d,#354a35);
+ color:white;padding:65px 7%;display:flex;align-items:center;
+ justify-content:space-between;gap:25px;flex-wrap:wrap}
+.hero h1{font-size:clamp(38px,7vw,65px);margin:10px 0;color:var(--gold)}
+.hero p{font-size:18px;line-height:1.7}
+.hero-art{font-size:115px;background:#ffffff12;border-radius:50%;padding:25px}
+.btn{display:inline-block;border:0;border-radius:30px;padding:13px 23px;
+ background:var(--gold);color:#17251d;font-weight:bold;text-decoration:none;cursor:pointer}
+.section{padding:40px 5%;max-width:1250px;margin:auto}
+.heading{text-align:center;margin-bottom:25px}
+.heading h2{font-size:30px;margin-bottom:8px}
+.heading p{color:var(--muted)}
+.categories{display:flex;gap:10px;overflow-x:auto;padding:10px 0 20px}
+.cat{border:1px solid #ddd;background:white;padding:10px 17px;
+ border-radius:25px;white-space:nowrap;cursor:pointer}
+.cat.active{background:var(--green);color:white}
+.search{width:100%;padding:14px;border:1px solid #ddd;border-radius:12px;
+ font-size:16px;margin:8px 0 20px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:18px}
+.food{background:white;border-radius:17px;overflow:hidden;
+ box-shadow:0 4px 18px #0000000c}
+.food-img{height:145px;display:grid;place-items:center;
+ background:linear-gradient(135deg,#e8ddc8,#f7edda);font-size:75px}
+.food-info{padding:16px}
+.food-info h3{margin:0 0 7px}
+.food-info p{color:var(--muted);font-size:13px;min-height:30px}
+.price-row{display:flex;justify-content:space-between;align-items:center}
+.price{font-weight:800;font-size:19px;color:#27633d}
+.add{background:var(--green);color:white;border:0;border-radius:9px;
+ padding:10px 15px;cursor:pointer}
+.cart-box{background:white;border-radius:17px;padding:20px;
+ box-shadow:0 4px 20px #0000000c}
+.cart-item{display:flex;justify-content:space-between;gap:10px;
+ padding:12px 0;border-bottom:1px solid #eee}
+.qty button{border:0;background:#eee;padding:5px 10px;cursor:pointer}
+.field{width:100%;padding:13px;border:1px solid #ddd;border-radius:9px;
+ margin:7px 0 12px;font-size:15px}
+.whatsapp{background:#168b48;color:white;width:100%;padding:16px;
+ border:0;border-radius:12px;font-weight:bold;font-size:17px;cursor:pointer}
+.note{font-size:12px;color:#777;line-height:1.5}
+footer{background:var(--green);color:white;text-align:center;padding:30px 15px}
+footer strong{color:var(--gold)}
+.empty{text-align:center;color:#777;padding:25px}
+@media(max-width:600px){
+ nav a{margin-left:8px;font-size:12px}
+ .hero{padding:45px 7%}
+ .hero-art{font-size:75px}
+ .section{padding:30px 4%}
+}
+</style>
+</head>
+<body>
+
+<header>
+ <div class="logo">SHREE<small>KITCHEN</small></div>
+ <nav>
+  <a href="#home">Home</a>
+  <a href="#menu">Menu</a>
+  <a href="#cart">My Cart 🛒</a>
+ </nav>
+</header>
+
+<section class="hero" id="home">
+ <div>
+  <span style="color:#e8c98f">WELCOME TO SHREE KITCHEN</span>
+  <h1>स्वाद ऐसा,<br>जो दिल जीत ले!</h1>
+  <p>ताजा खाना • घर जैसा स्वाद • प्यार से तैयार ❤️</p>
+  <a href="#menu" class="btn">ORDER FOOD NOW →</a>
+ </div>
+ <div class="hero-art">🍛</div>
+</section>
+
+<section class="section" id="menu">
+ <div class="heading">
+  <h2>हमारा स्वादिष्ट मेन्यू</h2>
+  <p>आपकी पसंद, हमारा स्वाद!</p>
+ </div>
+
+ <input class="search" id="search" placeholder="🔍 खाना खोजें...">
+
+ <div class="categories" id="categories"></div>
+ <div class="grid" id="foodGrid"></div>
+</section>
+
+<section class="section" id="cart">
+ <div class="heading">
+  <h2>आपका ऑर्डर 🛒</h2>
+  <p>अपनी पसंद का खाना ऑर्डर करें</p>
+ </div>
+
+ <div class="cart-box">
+  <div id="cartItems"><div class="empty">आपका कार्ट खाली है।</div></div>
+  <div style="border-top:1px solid #ddd;margin-top:15px;padding-top:15px">
+   <h3>कुल बिल: ₹<span id="total">0</span></h3>
+   <p class="note">डिलीवरी शुल्क, यदि लागू हो, WhatsApp पर पुष्टि किया जाएगा।</p>
+  </div>
+
+  <h3>ग्राहक की जानकारी</h3>
+  <input class="field" id="customer" placeholder="आपका पूरा नाम">
+  <input class="field" id="mobile" type="tel" maxlength="10"
+   placeholder="आपका मोबाइल नंबर">
+  <textarea class="field" id="address" rows="3"
+   placeholder="पूरा डिलीवरी पता, मोहल्ला और पिन कोड"></textarea>
+  <textarea class="field" id="note" rows="2"
+   placeholder="खाने के बारे में कोई विशेष निर्देश (वैकल्पिक)"></textarea>
+
+  <button class="whatsapp" onclick="sendOrder()">
+   🟢 WhatsApp पर ऑर्डर भेजें
+  </button>
+  <p class="note">ऑर्डर भेजने के बाद WhatsApp खुलेगा। वहां संदेश SEND करना जरूरी है। ऑर्डर की पुष्टि किचन से होगी।</p>
+ </div>
+</section>
+
+<footer>
+ <div class="logo">SHREE KITCHEN</div>
+ <p>घर जैसा स्वाद, हर ऑर्डर के साथ ❤️</p>
+ <p>WhatsApp: <strong>9451239239</strong></p>
+ <p>© 2026 SHREE KITCHEN. All Rights Reserved.</p>
+</footer>
+
+<script>
+const WHATSAPP = "919451239239";
+
+const products = [
+ {id:1,name:"Special Veg Thali",price:119,cat:"Thali",emoji:"🍱",desc:"दाल, सब्जी, चावल, रोटी और सलाद"},
+ {id:2,name:"Mini Veg Thali",price:89,cat:"Thali",emoji:"🍛",desc:"दाल, चावल, सब्जी और 3 रोटी"},
+ {id:3,name:"Chole Rice",price:89,cat:"Rice",emoji:"🍚",desc:"मसालेदार छोले और चावल"},
+ {id:4,name:"Rajma Rice",price:99,cat:"Rice",emoji:"🥘",desc:"स्वादिष्ट राजमा और चावल"},
+ {id:5,name:"Veg Biryani",price:119,cat:"Rice",emoji:"🍲",desc:"खुशबूदार वेज बिरयानी और रायता"},
+ {id:6,name:"Aloo Paratha",price:79,cat:"Paratha",emoji:"🫓",desc:"2 पराठे, दही और अचार"},
+ {id:7,name:"Paneer Masala",price:149,cat:"Paneer",emoji:"🍛",desc:"स्पेशल पनीर मसाला"},
+ {id:8,name:"Paneer Combo",price:179,cat:"Paneer",emoji:"🥘",desc:"पनीर, रोटी और सलाद"}
+];
+
+let cart = {};
+let activeCat = "All";
+
+function renderCategories(){
+ const cats=["All",...new Set(products.map(p=>p.cat))];
+ document.getElementById("categories").innerHTML=cats.map(c=>
+ `<button class="cat ${activeCat===c?'active':''}"
+ onclick="setCat('${c}')">${c==="All"?"सभी":c}</button>`
+ ).join("");
+}
+
+function setCat(c){activeCat=c;renderCategories();renderProducts()}
+
+function renderProducts(){
+ const q=document.getElementById("search").value.toLowerCase();
+ const list=products.filter(p=>
+ (activeCat==="All"||p.cat===activeCat)&&
+ (p.name.toLowerCase().includes(q)||p.desc.toLowerCase().includes(q))
+ );
+ document.getElementById("foodGrid").innerHTML=list.length?list.map(p=>`
+ <div class="food">
+  <div class="food-img">${p.emoji}</div>
+  <div class="food-info">
+   <h3>${p.name}</h3>
+   <p>${p.desc}</p>
+   <div class="price-row">
+    <span class="price">₹${p.price}</span>
+    <button class="add" onclick="addToCart(${p.id})">+ Add</button>
+   </div>
+  </div>
+ </div>`).join(""):'<div class="empty">कोई आइटम नहीं मिला।</div>';
+}
+
+function addToCart(id){
+ cart[id]=(cart[id]||0)+1;
+ renderCart();
+}
+
+function changeQty(id,change){
+ cart[id]=(cart[id]||0)+change;
+ if(cart[id]<=0)delete cart[id];
+ renderCart();
+}
+
+function renderCart(){
+ let ids=Object.keys(cart);
+ let total=0;
+ if(!ids.length){
+  document.getElementById("cartItems").innerHTML='<div class="empty">आपका कार्ट खाली है।</div>';
+ }else{
+  document.getElementById("cartItems").innerHTML=ids.map(id=>{
+   let p=products.find(x=>x.id==id);
+   let amount=p.price*cart[id];total+=amount;
+   return `<div class="cart-item">
+    <div><b>${p.name}</b><br>₹${p.price} × ${cart[id]}</div>
+    <div class="qty">
+     <button onclick="changeQty(${id},-1)">−</button>
+     ${cart[id]}
+     <button onclick="changeQty(${id},1)">+</button>
+    </div>
+    <b>₹${amount}</b>
+   </div>`;
+  }).join("");
+ }
+ document.getElementById("total").textContent=total;
+}
+
+function sendOrder(){
+ let ids=Object.keys(cart);
+ if(!ids.length){alert("पहले खाना चुनें!");return;}
+ let name=document.getElementById("customer").value.trim();
+ let mobile=document.getElementById("mobile").value.trim();
+ let address=document.getElementById("address").value.trim();
+ let note=document.getElementById("note").value.trim();
+
+ if(!name||!/^[6-9]\d{9}$/.test(mobile)||!address){
+  alert("कृपया नाम, सही 10 अंकों का मोबाइल नंबर और पूरा पता भरें।");
+  return;
+ }
+
+ let total=0;
+ let lines=ids.map(id=>{
+  let p=products.find(x=>x.id==id);
+  let amount=p.price*cart[id];total+=amount;
+  return `• ${p.name} × ${cart[id]} = ₹${amount}`;
+ }).join("\n");
+
+ let message=
+ `🙏 *NEW ORDER - SHREE KITCHEN*\n\n`+
+ `👤 ग्राहक: ${name}\n`+
+ `📱 मोबाइल: ${mobile}\n`+
+ `📍 पता: ${address}\n\n`+
+ `🍽️ *ऑर्डर विवरण:*\n${lines}\n\n`+
+ `💰 *खाने का कुल बिल: ₹${total}*\n`+
+ `🚚 डिलीवरी शुल्क: पुष्टि करें\n`+
+ `📝 विशेष निर्देश: ${note||"कोई नहीं"}\n\n`+
+ `कृपया मेरा ऑर्डर कन्फर्म करें। धन्यवाद!`;
+
+ window.open("https://wa.me/"+WHATSAPP+"?text="+encodeURIComponent(message),"_blank");
+}
+
+document.getElementById("search").addEventListener("input",renderProducts);
+renderCategories();
+renderProducts();
+renderCart();
+</script>
+</body>
+</html>
