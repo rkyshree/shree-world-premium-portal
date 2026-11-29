@@ -52,20 +52,21 @@
       scroll-behavior: smooth;
       overflow-x: hidden;
       width: 100%;
-      max-width: 100vw;
+      max-width: 100%;
     }
 
     body {
       overflow-x: hidden;
       width: 100%;
-      max-width: 100vw;
+      max-width: 100%;
       margin: 0;
       padding: 0;
+      position: relative;
       word-wrap: break-word;
       overflow-wrap: break-word;
     }
 
-    input, textarea, select, img, iframe {
+    input, textarea, select, img, iframe, button, div, section, header, footer {
       max-width: 100%;
     }
 
@@ -110,31 +111,61 @@
       transform: translateY(-3px);
     }
 
-    /* Splash Screen Animations */
+    /* Ultra-Fast Pro Opening Splash Animations (GPU Accelerated) */
+    @keyframes haloSpin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+    .splash-halo {
+      background: conic-gradient(from 0deg, transparent 0%, #fbbf24 35%, #f97316 65%, transparent 100%);
+      animation: haloSpin 1.6s linear infinite;
+      will-change: transform;
+    }
+
     @keyframes pulseRing {
-      0% { transform: scale(0.95); opacity: 0.75; }
-      50% { transform: scale(1.06); opacity: 0.35; }
-      100% { transform: scale(0.95); opacity: 0.75; }
+      0%, 100% { transform: scale(0.96); opacity: 0.65; }
+      50% { transform: scale(1.08); opacity: 0.2; }
     }
     .splash-ring {
-      animation: pulseRing 2.2s infinite ease-in-out;
+      animation: pulseRing 1.6s infinite ease-in-out;
+      will-change: transform, opacity;
     }
+
+    @keyframes proLogoPop {
+      0% { opacity: 0; transform: scale(0.78) translateY(12px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    .splash-logo-enter {
+      animation: proLogoPop 0.45s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+      will-change: transform, opacity;
+    }
+
+    @keyframes proStaggerUp {
+      0% { opacity: 0; transform: translateY(14px); }
+      100% { opacity: 1; transform: translateY(0); }
+    }
+    .splash-item-1 { animation: proStaggerUp 0.42s 0.08s cubic-bezier(0.16, 1, 0.3, 1) both; }
+    .splash-item-2 { animation: proStaggerUp 0.42s 0.16s cubic-bezier(0.16, 1, 0.3, 1) both; }
+    .splash-item-3 { animation: proStaggerUp 0.42s 0.24s cubic-bezier(0.16, 1, 0.3, 1) both; }
 
     @keyframes progressFill {
-      from { width: 0%; }
-      to { width: 100%; }
+      from { transform: scaleX(0); }
+      to { transform: scaleX(1); }
     }
     .splash-progress {
-      animation: progressFill 2s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      transform-origin: left center;
+      animation: progressFill 1.05s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      will-change: transform;
     }
 
-    @keyframes splashFadeOut {
-      from { opacity: 1; transform: scale(1); }
-      to { opacity: 0; transform: scale(1.03); visibility: hidden; }
+    @keyframes splashCurtainExit {
+      0% { opacity: 1; transform: scale(1) translateY(0); }
+      100% { opacity: 0; transform: scale(1.04) translateY(-12px); visibility: hidden; }
     }
     .splash-exit {
-      animation: splashFadeOut 0.4s ease forwards;
+      animation: splashCurtainExit 0.32s cubic-bezier(0.4, 0, 0.2, 1) forwards;
       pointer-events: none;
+      will-change: transform, opacity;
     }
 
     @keyframes slideUp {
@@ -146,8 +177,8 @@
     }
 
     @keyframes toastIn {
-      from { transform: translate(-50%, -18px); opacity: 0; }
-      to { transform: translate(-50%, 0); opacity: 1; }
+      from { transform: translateY(-14px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
     }
     .toast-animate {
       animation: toastIn 0.24s ease forwards;
@@ -165,63 +196,75 @@
 
 <body class="bg-[#f4f6f9] text-gray-900 dark:bg-[#0a1017] dark:text-gray-100 transition-colors duration-300">
 
-  <!-- ==================== 1. PREMIUM OPENING SPLASH SCREEN ==================== -->
-  <div id="openingSplash" class="fixed inset-0 z-[120] bg-gradient-to-br from-[#0e1c16] via-[#152820] to-[#231417] text-white flex flex-col items-center justify-center p-5 text-center">
-    <div class="absolute w-72 h-72 rounded-full bg-amber-500/15 blur-3xl pointer-events-none"></div>
-    <div class="absolute w-72 h-72 rounded-full bg-red-500/15 blur-3xl -bottom-10 pointer-events-none"></div>
+  <!-- ==================== 1. PRO FAST OPENING SPLASH SCREEN ==================== -->
+  <div id="openingSplash" onclick="dismissSplash()" class="fixed inset-0 z-[120] w-full max-w-full bg-[radial-gradient(circle_at_top,#1d382b_0%,#0e1b15_55%,#090f14_100%)] text-white flex flex-col items-center justify-center p-5 text-center overflow-hidden cursor-pointer select-none">
+    <!-- Ambient Lighting Orbs -->
+    <div class="absolute w-80 h-80 rounded-full bg-amber-400/15 blur-3xl -top-16 pointer-events-none"></div>
+    <div class="absolute w-80 h-80 rounded-full bg-emerald-500/15 blur-3xl -bottom-16 pointer-events-none"></div>
 
-    <div class="relative z-10 max-w-md w-full flex flex-col items-center">
-      <div class="relative mb-5">
-        <div class="splash-ring absolute -inset-2.5 rounded-full border-2 border-amber-400/60"></div>
+    <!-- Luxury Glassmorphic Brand Card -->
+    <div class="relative z-10 max-w-sm w-full rounded-[32px] bg-white/[0.06] backdrop-blur-xl border border-white/15 p-6 sm:p-7 shadow-[0_24px_60px_rgba(0,0,0,0.65)] flex flex-col items-center">
+      <!-- Rotating Golden Halo + Logo -->
+      <div class="splash-logo-enter relative mb-5 flex items-center justify-center">
+        <div class="splash-ring absolute -inset-3.5 rounded-full border border-amber-400/40"></div>
+        <div class="splash-halo absolute -inset-1.5 rounded-full p-[3px] opacity-90"></div>
         <img
           src="https://i.ibb.co/8LhH1SkV/file-00000000d5548208891d136890c5b9e6.jpg"
           onerror="this.src=getFallbackLogoDataURI()"
           alt="SHRAYNEX KICHAN Logo"
-          class="w-24 h-24 sm:w-32 sm:h-32 rounded-full object-cover border-4 border-amber-400 shadow-2xl bg-white"
+          decoding="sync"
+          class="relative z-10 w-24 h-24 sm:w-28 sm:h-28 rounded-full object-cover border-2 border-amber-300 shadow-2xl bg-white"
         />
       </div>
 
-      <span class="px-3.5 py-1 rounded-full bg-amber-400/15 border border-amber-400/40 text-amber-300 text-[11px] font-extrabold tracking-widest uppercase mb-2">
-        ★ OFFICIAL KITCHEN CHANNEL ★
-      </span>
+      <!-- Verified Kitchen Pill -->
+      <div class="splash-item-1 inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-amber-400/15 border border-amber-400/40 text-amber-300 text-[10px] sm:text-[11px] font-extrabold tracking-widest uppercase mb-2.5">
+        <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-ping"></span>
+        <span>OFFICIAL KITCHEN • LIVE</span>
+      </div>
 
-      <h1 id="splashBrandName" class="text-2xl sm:text-4xl font-extrabold tracking-wide text-white drop-shadow mb-2">
+      <!-- Brand Title -->
+      <h1 id="splashBrandName" class="splash-item-1 text-2xl sm:text-3xl font-extrabold tracking-wide bg-gradient-to-r from-white via-amber-200 to-amber-400 bg-clip-text text-transparent drop-shadow mb-1.5">
         SHRAYNEX KICHAN
       </h1>
 
-      <p class="text-xs sm:text-sm text-gray-300 mb-5 max-w-xs leading-relaxed">
+      <p class="splash-item-2 text-xs sm:text-sm text-gray-300 mb-5 leading-relaxed">
         घर जैसा शुद्ध, ताज़ा और स्वादिष्ट खाना — प्यार और विश्वास के साथ
       </p>
 
-      <div class="grid grid-cols-2 gap-3 w-full max-w-sm mb-6">
-        <div class="px-3 py-3 rounded-2xl bg-white/10 backdrop-blur-md border border-emerald-400/30 flex flex-col items-center">
-          <span class="text-xl mb-1">🛡️</span>
-          <span class="text-xs sm:text-sm font-extrabold text-emerald-300">100% HYGIENIC</span>
+      <!-- Hygienic & Trusted Badges -->
+      <div class="splash-item-2 grid grid-cols-2 gap-2.5 w-full mb-5">
+        <div class="px-2.5 py-2.5 rounded-2xl bg-emerald-500/10 border border-emerald-400/30 flex flex-col items-center">
+          <span class="text-lg mb-0.5">🛡️</span>
+          <span class="text-[11px] sm:text-xs font-extrabold text-emerald-300">100% HYGIENIC</span>
           <span class="text-[10px] text-gray-300">शुद्ध व स्वच्छ किचन</span>
         </div>
-        <div class="px-3 py-3 rounded-2xl bg-white/10 backdrop-blur-md border border-amber-400/30 flex flex-col items-center">
-          <span class="text-xl mb-1">✅</span>
-          <span class="text-xs sm:text-sm font-extrabold text-amber-300">100% TRUSTED</span>
+        <div class="px-2.5 py-2.5 rounded-2xl bg-amber-500/10 border border-amber-400/30 flex flex-col items-center">
+          <span class="text-lg mb-0.5">✅</span>
+          <span class="text-[11px] sm:text-xs font-extrabold text-amber-300">100% TRUSTED</span>
           <span class="text-[10px] text-gray-300">हज़ारों खुश ग्राहक</span>
         </div>
       </div>
 
-      <div class="w-52 h-1.5 bg-white/15 rounded-full overflow-hidden mb-4">
-        <div class="splash-progress h-full bg-gradient-to-r from-amber-400 via-orange-400 to-red-500 rounded-full"></div>
+      <!-- Ultra-Fast Progress Bar -->
+      <div class="splash-item-3 w-full h-1.5 bg-white/15 rounded-full overflow-hidden mb-4">
+        <div class="splash-progress w-full h-full bg-gradient-to-r from-emerald-400 via-amber-400 to-orange-500 rounded-full"></div>
       </div>
 
-      <button onclick="dismissSplash()" class="px-6 py-2.5 rounded-full bg-amber-400 hover:bg-amber-300 text-gray-950 font-extrabold text-xs sm:text-sm shadow-lg transition active:scale-95">
+      <button type="button" onclick="dismissSplash()" class="splash-item-3 w-full py-2.5 px-5 rounded-2xl bg-gradient-to-r from-amber-400 to-amber-300 hover:from-amber-300 hover:to-amber-200 text-gray-950 font-extrabold text-xs sm:text-sm shadow-lg transition active:scale-95">
         Enter Kitchen →
       </button>
     </div>
   </div>
 
-  <!-- ==================== 2. GLOBAL TOAST CONTAINER ==================== -->
-  <div id="toastContainer" class="fixed top-4 left-1/2 -translate-x-1/2 z-[130] pointer-events-none w-[92%] max-w-md flex flex-col gap-2"></div>
+  <!-- ==================== 2. GLOBAL TOAST CONTAINER (SAFE CENTERED WRAPPER) ==================== -->
+  <div class="fixed top-4 inset-x-0 z-[130] pointer-events-none px-3 flex justify-center">
+    <div id="toastContainer" class="w-full max-w-md flex flex-col gap-2"></div>
+  </div>
 
-  <!-- ==================== 3. STICKY APP HEADER (DOUBLE-CLICK LOGO FOR ADMIN) ==================== -->
-  <header class="sticky top-0 z-40 w-full max-w-full overflow-x-hidden bg-white/95 dark:bg-[#101822]/95 backdrop-blur-md border-b border-gray-200/80 dark:border-gray-800 shadow-sm">
-    <div class="max-w-6xl mx-auto px-2.5 sm:px-5 py-2.5 flex items-center justify-between gap-1.5 sm:gap-2">
+  <!-- ==================== 3. STICKY APP HEADER (DOUBLE-CLICK LOGO/BRAND FOR ADMIN) ==================== -->
+  <header class="sticky top-0 z-40 w-full max-w-full overflow-hidden bg-white/95 dark:bg-[#101822]/95 backdrop-blur-md border-b border-gray-200/80 dark:border-gray-800 shadow-sm">
+    <div class="max-w-6xl mx-auto w-full px-3 sm:px-5 py-2.5 flex items-center justify-between gap-2">
       <!-- Brand Logo + Full Name (Double-Click / Double-Tap to Open Admin Login) -->
       <div
         id="headerLogoSecretTrigger"
@@ -229,7 +272,7 @@
         title="Double-Click for Admin Panel"
         class="flex items-center gap-2 min-w-0 flex-1 cursor-pointer select-none"
       >
-        <div class="flex-shrink-0 relative group">
+        <div class="flex-shrink-0">
           <img
             id="headerLogoImg"
             src="https://i.ibb.co/8LhH1SkV/file-00000000d5548208891d136890c5b9e6.jpg"
@@ -240,7 +283,7 @@
         </div>
 
         <div class="min-w-0 flex-1">
-          <div class="flex items-center gap-1 flex-wrap">
+          <div class="flex items-center gap-1.5 flex-wrap">
             <h1 id="headerBrandName" class="font-extrabold text-xs sm:text-lg tracking-tight text-gray-900 dark:text-white leading-tight truncate">
               SHRAYNEX KICHAN
             </h1>
@@ -255,8 +298,8 @@
       </div>
 
       <!-- Right Controls: Live Track + Hindi/English + Day/Night + Cart -->
-      <div class="flex items-center gap-1 sm:gap-2 flex-shrink-0">
-        <!-- Live Track Button (Shows when an order exists or anytime to check status) -->
+      <div class="flex items-center gap-1.5 sm:gap-2 flex-shrink-0">
+        <!-- Live Track Button -->
         <button
           onclick="openLiveTrackingModal()"
           id="headerTrackBtn"
@@ -294,13 +337,13 @@
   </header>
 
   <!-- ==================== 4. MODERN HERO SECTION ==================== -->
-  <section id="top" class="w-full bg-white dark:bg-[#101822] border-b border-gray-200/70 dark:border-gray-800 transition-colors">
-    <div class="max-w-6xl mx-auto px-3 sm:px-5 pt-4 pb-6">
-      <div class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#12261d] via-[#1a3428] to-[#271618] text-white p-5 sm:p-8 shadow-xl border border-amber-500/20">
+  <section id="top" class="w-full max-w-full bg-white dark:bg-[#101822] border-b border-gray-200/70 dark:border-gray-800 transition-colors overflow-hidden">
+    <div class="max-w-6xl mx-auto w-full px-3 sm:px-5 pt-4 pb-6">
+      <div class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#12261d] via-[#1a3428] to-[#271618] text-white p-4 sm:p-8 shadow-xl border border-amber-500/20 w-full">
         <div class="absolute -right-14 -top-14 w-60 h-60 rounded-full bg-amber-400/20 blur-3xl pointer-events-none"></div>
         <div class="absolute -left-14 -bottom-16 w-56 h-56 rounded-full bg-red-500/20 blur-3xl pointer-events-none"></div>
 
-        <div class="relative z-10 flex flex-col md:flex-row items-center justify-between gap-5">
+        <div class="relative z-10 flex flex-col md:flex-row items-center justify-between gap-5 w-full">
           <div class="w-full md:max-w-xl min-w-0">
             <div class="inline-flex flex-wrap items-center gap-1.5 px-3 py-1 rounded-full bg-white/10 backdrop-blur-sm border border-white/15 text-amber-300 text-[11px] font-bold mb-3">
               <span>⚡ <span id="heroDeliveryTime">25-30 mins</span></span>
@@ -314,11 +357,11 @@
               WELCOME TO <span id="heroBannerBrand">SHRAYNEX KICHAN</span>
             </div>
 
-            <h2 id="heroTitle" class="text-2xl sm:text-4xl font-extrabold leading-snug tracking-tight text-white mb-2.5">
+            <h2 id="heroTitle" class="text-2xl sm:text-4xl font-extrabold leading-snug tracking-tight text-white mb-2.5 break-words">
               स्वाद ऐसा, जो हर दिल जीत ले!
             </h2>
 
-            <p id="heroSubtitle" class="text-gray-200 text-xs sm:text-base leading-relaxed mb-5">
+            <p id="heroSubtitle" class="text-gray-200 text-xs sm:text-base leading-relaxed mb-5 break-words">
               ताज़ा, शुद्ध और प्यार से बना घर जैसा खाना — लाइव लोकेशन भेजें, WhatsApp पर ऑर्डर करें और Zomato की तरह लाइव ट्रैक करें।
             </p>
 
@@ -350,7 +393,7 @@
       </div>
 
       <!-- Search & Quick Filter Bar -->
-      <div class="mt-5 flex flex-col sm:flex-row gap-3">
+      <div class="mt-5 flex flex-col sm:flex-row gap-3 w-full">
         <div class="relative flex-1 min-w-0">
           <svg class="w-5 h-5 text-brand absolute left-3.5 top-1/2 -translate-y-1/2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3">
             <circle cx="11" cy="11" r="8" /><line x1="21" y1="21" x2="16.65" y2="16.65" />
@@ -364,11 +407,11 @@
           <button id="clearSearchBtn" onclick="clearSearch()" class="hidden absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-700 dark:hover:text-white text-xs font-bold px-1.5 py-1">✕</button>
         </div>
 
-        <div class="flex items-center gap-2 overflow-x-auto no-scrollbar">
-          <button onclick="toggleFilter('bestseller')" id="filterBestseller" class="px-3.5 py-2.5 rounded-2xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-[#192432] text-xs font-bold text-gray-700 dark:text-gray-200 whitespace-nowrap transition">
+        <div class="flex items-center gap-2 overflow-x-auto no-scrollbar w-full sm:w-auto">
+          <button onclick="toggleFilter('bestseller')" id="filterBestseller" class="px-3.5 py-2.5 rounded-2xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-[#192432] text-xs font-bold text-gray-700 dark:text-gray-200 whitespace-nowrap transition flex-shrink-0">
             ⭐ Bestsellers
           </button>
-          <button onclick="toggleFilter('under100')" id="filterUnder100" class="px-3.5 py-2.5 rounded-2xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-[#192432] text-xs font-bold text-gray-700 dark:text-gray-200 whitespace-nowrap transition">
+          <button onclick="toggleFilter('under100')" id="filterUnder100" class="px-3.5 py-2.5 rounded-2xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-[#192432] text-xs font-bold text-gray-700 dark:text-gray-200 whitespace-nowrap transition flex-shrink-0">
             💰 Under ₹100
           </button>
         </div>
@@ -377,42 +420,42 @@
   </section>
 
   <!-- ==================== 5. COUPON CODES & OFFERS ==================== -->
-  <section id="couponsSection" class="max-w-6xl mx-auto px-3 sm:px-5 pt-6">
+  <section id="couponsSection" class="max-w-6xl mx-auto w-full px-3 sm:px-5 pt-6 overflow-hidden">
     <div class="flex items-center justify-between mb-3">
       <h3 id="offersHeading" class="text-sm sm:text-lg font-extrabold text-gray-900 dark:text-white flex items-center gap-2">
         <span>🎁</span> <span>Offers & Coupon Codes (टैप करके लगाएं)</span>
       </h3>
     </div>
-    <div id="couponsCarousel" class="flex gap-3 overflow-x-auto no-scrollbar pb-2"></div>
+    <div id="couponsCarousel" class="w-full max-w-full flex gap-3 overflow-x-auto no-scrollbar pb-2 px-0.5"></div>
   </section>
 
   <!-- ==================== 6. VISUAL CATEGORIES + FOOD MENU GRID ==================== -->
-  <main id="menuSection" class="max-w-6xl mx-auto px-3 sm:px-5 pt-5">
+  <main id="menuSection" class="max-w-6xl mx-auto w-full px-3 sm:px-5 pt-5 overflow-hidden">
     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
       <div class="min-w-0">
         <h2 id="menuHeading" class="text-xl sm:text-2xl font-extrabold text-gray-900 dark:text-white">हमारा स्वादिष्ट मेन्यू</h2>
         <p id="menuSubheading" class="text-xs sm:text-sm text-gray-500 dark:text-gray-400">कैटेगरी चुनें — हर डिश की कई फ़ोटो देखें और ऑर्डर करें</p>
       </div>
-      <span id="menuCountBadge" class="text-xs font-bold text-gray-600 dark:text-gray-300 bg-white dark:bg-[#192432] px-3 py-1.5 rounded-xl border border-gray-200 dark:border-gray-700 self-start sm:self-auto">
+      <span id="menuCountBadge" class="text-xs font-bold text-gray-600 dark:text-gray-300 bg-white dark:bg-[#192432] px-3 py-1.5 rounded-xl border border-gray-200 dark:border-gray-700 self-start sm:self-auto flex-shrink-0">
         Loading...
       </span>
     </div>
 
-    <!-- Category Cards / Pills with Photos -->
-    <div id="categoryTabs" class="flex gap-2.5 overflow-x-auto no-scrollbar pb-4"></div>
+    <!-- Category Cards / Pills with Photos (Zero Left Cut-off) -->
+    <div id="categoryTabs" class="w-full max-w-full flex items-center gap-2.5 overflow-x-auto no-scrollbar pb-4 pt-0.5 px-0.5"></div>
 
     <!-- Food Grid -->
-    <div id="foodGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5"></div>
+    <div id="foodGrid" class="w-full grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5"></div>
   </main>
 
   <!-- ==================== 7. EASY CHECKOUT, FREE LIVE GOOGLE MAPS & WHATSAPP ORDER ==================== -->
-  <section id="cartSection" class="max-w-6xl mx-auto px-3 sm:px-5 pt-8 pb-6">
-    <div class="bg-white dark:bg-[#141e2b] rounded-3xl border border-gray-200/80 dark:border-gray-800 shadow-lg overflow-hidden">
+  <section id="cartSection" class="max-w-6xl mx-auto w-full px-3 sm:px-5 pt-8 pb-6 overflow-hidden">
+    <div class="bg-white dark:bg-[#141e2b] rounded-3xl border border-gray-200/80 dark:border-gray-800 shadow-lg overflow-hidden w-full">
       <!-- Checkout Header -->
-      <div class="bg-[#12261d] text-white px-4 sm:px-6 py-4 flex items-center justify-between gap-2">
-        <div class="flex items-center gap-2.5 min-w-0">
+      <div class="bg-[#12261d] text-white px-4 sm:px-6 py-4 flex items-center justify-between gap-2 w-full">
+        <div class="flex items-center gap-2.5 min-w-0 flex-1">
           <span class="text-xl flex-shrink-0">🛒</span>
-          <div class="min-w-0">
+          <div class="min-w-0 flex-1">
             <h2 id="checkoutHeading" class="text-base sm:text-lg font-extrabold truncate">आपका कार्ट और आसान चेकआउट</h2>
             <p id="checkoutSubheading" class="text-[11px] sm:text-xs text-gray-300 truncate">₹999+ के ऑर्डर पर ₹49 डिलीवरी चार्ज बिल्कुल FREE!</p>
           </div>
@@ -423,24 +466,24 @@
       </div>
 
       <!-- Free Delivery Progress Banner -->
-      <div id="freeDeliveryProgressBox" class="bg-amber-50 dark:bg-amber-950/40 border-b border-amber-200/70 dark:border-amber-800/50 px-4 sm:px-6 py-2.5 flex items-center justify-between gap-2 text-xs font-bold text-amber-900 dark:text-amber-200">
-        <span id="freeDeliveryProgressText">🚚 ₹999+ के ऑर्डर पर ₹49 Delivery Charge FREE पाएं!</span>
+      <div id="freeDeliveryProgressBox" class="bg-amber-50 dark:bg-amber-950/40 border-b border-amber-200/70 dark:border-amber-800/50 px-4 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs font-bold text-amber-900 dark:text-amber-200 w-full">
+        <span id="freeDeliveryProgressText" class="min-w-0">🚚 ₹999+ के ऑर्डर पर ₹49 Delivery Charge FREE पाएं!</span>
         <span class="px-2 py-0.5 rounded bg-amber-200/80 text-amber-950 text-[10px] font-extrabold flex-shrink-0">CODE: FREEDEL999</span>
       </div>
 
-      <div class="p-4 sm:p-6 grid grid-cols-1 lg:grid-cols-12 gap-6">
+      <div class="p-3.5 sm:p-6 grid grid-cols-1 lg:grid-cols-12 gap-6 w-full">
         <!-- Left Column: Cart Items + Coupon + Bill -->
-        <div class="lg:col-span-6 flex flex-col justify-between min-w-0">
-          <div>
+        <div class="lg:col-span-6 flex flex-col justify-between min-w-0 w-full">
+          <div class="w-full min-w-0">
             <h3 id="selectedItemsLabel" class="text-xs font-extrabold uppercase tracking-wider text-gray-500 dark:text-gray-400 mb-2.5">Selected Items</h3>
-            <div id="cartItemsContainer" class="divide-y divide-gray-100 dark:divide-gray-800 border border-gray-200/70 dark:border-gray-800 rounded-2xl px-3.5 bg-gray-50/60 dark:bg-[#0f1722]"></div>
+            <div id="cartItemsContainer" class="w-full divide-y divide-gray-100 dark:divide-gray-800 border border-gray-200/70 dark:border-gray-800 rounded-2xl px-3 bg-gray-50/60 dark:bg-[#0f1722] overflow-hidden"></div>
 
             <!-- Apply Coupon Box -->
-            <div class="mt-4 p-3.5 rounded-2xl border border-dashed border-amber-400/70 bg-amber-50/50 dark:bg-amber-950/20">
+            <div class="mt-4 p-3.5 rounded-2xl border border-dashed border-amber-400/70 bg-amber-50/50 dark:bg-amber-950/20 w-full">
               <label id="applyCouponLabel" class="block text-xs font-extrabold text-gray-800 dark:text-amber-300 uppercase tracking-wider mb-2">
                 🎟️ कूपन कोड लगाएं (e.g. FREEDEL999, WELCOME30)
               </label>
-              <div class="flex gap-2">
+              <div class="flex gap-2 w-full">
                 <input
                   type="text"
                   id="couponInput"
@@ -451,59 +494,59 @@
                   Apply
                 </button>
               </div>
-              <div id="appliedCouponBanner" class="hidden mt-2.5 flex items-center justify-between gap-2 bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800 text-emerald-800 dark:text-emerald-300 px-3 py-2 rounded-xl text-xs font-bold">
-                <span id="appliedCouponText" class="min-w-0 truncate">Coupon Applied!</span>
+              <div id="appliedCouponBanner" class="hidden mt-2.5 flex items-center justify-between gap-2 bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800 text-emerald-800 dark:text-emerald-300 px-3 py-2 rounded-xl text-xs font-bold w-full">
+                <span id="appliedCouponText" class="min-w-0 truncate flex-1">Coupon Applied!</span>
                 <button onclick="removeCoupon()" class="text-red-600 dark:text-red-400 hover:underline flex-shrink-0">Remove</button>
               </div>
             </div>
           </div>
 
-          <!-- Bill Summary (Includes ₹49 Delivery Charge & Free on ₹999+) -->
-          <div class="mt-4 p-4 rounded-2xl bg-gray-50 dark:bg-[#0f1722] border border-gray-200/80 dark:border-gray-800 space-y-2 text-xs sm:text-sm">
+          <!-- Bill Summary -->
+          <div class="mt-4 p-4 rounded-2xl bg-gray-50 dark:bg-[#0f1722] border border-gray-200/80 dark:border-gray-800 space-y-2 text-xs sm:text-sm w-full">
             <h4 id="billDetailsTitle" class="font-extrabold text-gray-800 dark:text-gray-200 text-xs uppercase tracking-wider mb-2">Bill Details</h4>
-            <div class="flex justify-between text-gray-600 dark:text-gray-400">
+            <div class="flex justify-between gap-2 text-gray-600 dark:text-gray-400">
               <span id="itemTotalLabel">Item Total</span>
-              <span class="font-bold text-gray-900 dark:text-white">₹<span id="billSubtotal">0</span></span>
+              <span class="font-bold text-gray-900 dark:text-white flex-shrink-0">₹<span id="billSubtotal">0</span></span>
             </div>
-            <div id="discountRow" class="hidden flex justify-between text-emerald-600 dark:text-emerald-400 font-bold">
-              <span>Coupon Discount (<span id="billCouponCode"></span>)</span>
-              <span>− ₹<span id="billDiscount">0</span></span>
+            <div id="discountRow" class="hidden flex justify-between gap-2 text-emerald-600 dark:text-emerald-400 font-bold">
+              <span class="truncate">Coupon Discount (<span id="billCouponCode"></span>)</span>
+              <span class="flex-shrink-0">− ₹<span id="billDiscount">0</span></span>
             </div>
-            <div class="flex justify-between text-gray-600 dark:text-gray-400">
+            <div class="flex justify-between gap-2 text-gray-600 dark:text-gray-400">
               <span>Delivery Charge <span class="text-[11px] text-gray-400">(Free ₹<span id="freeDelLimitLabel">999</span>+)</span></span>
-              <span id="billDeliveryChargeDisplay" class="font-bold text-gray-900 dark:text-white">₹49</span>
+              <span id="billDeliveryChargeDisplay" class="font-bold text-gray-900 dark:text-white flex-shrink-0">₹49</span>
             </div>
-            <div class="flex justify-between text-gray-600 dark:text-gray-400">
+            <div class="flex justify-between gap-2 text-gray-600 dark:text-gray-400">
               <span id="packagingLabel">100% Hygienic Packaging</span>
-              <span class="font-bold text-emerald-600 dark:text-emerald-400">FREE</span>
+              <span class="font-bold text-emerald-600 dark:text-emerald-400 flex-shrink-0">FREE</span>
             </div>
             <div class="border-t border-gray-200 dark:border-gray-800 pt-2.5 mt-2 flex justify-between items-center text-base sm:text-lg font-extrabold text-gray-900 dark:text-white">
               <span id="toPayLabel">Total To Pay</span>
-              <span class="text-brand">₹<span id="billGrandTotal">0</span></span>
+              <span class="text-brand flex-shrink-0">₹<span id="billGrandTotal">0</span></span>
             </div>
           </div>
         </div>
 
         <!-- Right Column: Customer Delivery Details + Free Google Maps Live Location -->
-        <div class="lg:col-span-6 min-w-0">
+        <div class="lg:col-span-6 min-w-0 w-full">
           <h3 id="deliveryDetailsHeading" class="text-xs font-extrabold uppercase tracking-wider text-gray-500 dark:text-gray-400 mb-2.5">Delivery & Live Location Details</h3>
-          <div class="space-y-3">
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <div>
+          <div class="space-y-3 w-full">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 w-full">
+              <div class="min-w-0">
                 <label id="lblCustName" class="block text-xs font-bold text-gray-700 dark:text-gray-300 mb-1">आपका पूरा नाम *</label>
-                <input type="text" id="custName" placeholder="उदा. राजन शर्मा" class="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-[#192432] text-gray-900 dark:text-white focus:bg-white dark:focus:bg-[#1e2b3c] focus:border-brand outline-none text-sm font-medium" />
+                <input type="text" id="custName" placeholder="उदा. राजन शर्मा" class="w-full min-w-0 px-3.5 py-2.5 rounded-xl border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-[#192432] text-gray-900 dark:text-white focus:bg-white dark:focus:bg-[#1e2b3c] focus:border-brand outline-none text-sm font-medium" />
               </div>
 
-              <div>
+              <div class="min-w-0">
                 <label id="lblCustMobile" class="block text-xs font-bold text-gray-700 dark:text-gray-300 mb-1">मोबाइल नंबर (10 अंक) *</label>
-                <input type="tel" id="custMobile" maxlength="10" placeholder="उदा. 9876543210" class="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-[#192432] text-gray-900 dark:text-white focus:bg-white dark:focus:bg-[#1e2b3c] focus:border-brand outline-none text-sm font-medium" />
+                <input type="tel" id="custMobile" maxlength="10" placeholder="उदा. 9876543210" class="w-full min-w-0 px-3.5 py-2.5 rounded-xl border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-[#192432] text-gray-900 dark:text-white focus:bg-white dark:focus:bg-[#1e2b3c] focus:border-brand outline-none text-sm font-medium" />
               </div>
             </div>
 
             <!-- FREE GOOGLE MAPS LIVE GPS LOCATION PICKER -->
-            <div class="p-3.5 rounded-2xl bg-blue-50/70 dark:bg-blue-950/30 border border-blue-200 dark:border-blue-800/60">
+            <div class="p-3.5 rounded-2xl bg-blue-50/70 dark:bg-blue-950/30 border border-blue-200 dark:border-blue-800/60 w-full">
               <div class="flex flex-wrap items-center justify-between gap-2">
-                <div class="min-w-0">
+                <div class="min-w-0 flex-1">
                   <span class="text-xs font-extrabold text-blue-900 dark:text-blue-300 flex items-center gap-1">
                     📍 Free Google Maps Live Location
                   </span>
@@ -521,10 +564,10 @@
               </div>
 
               <!-- Live Map Preview Box (Hidden until captured) -->
-              <div id="liveLocationPreviewBox" class="hidden mt-3 space-y-2">
-                <div class="flex items-center justify-between text-[11px] font-bold text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/60 px-3 py-1.5 rounded-xl border border-emerald-200 dark:border-emerald-800">
-                  <span id="liveCoordsLabel">✅ GPS Location Attached!</span>
-                  <a id="liveMapExternalLink" href="#" target="_blank" class="underline text-blue-600 dark:text-blue-300">Open Google Maps ↗</a>
+              <div id="liveLocationPreviewBox" class="hidden mt-3 space-y-2 w-full">
+                <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] font-bold text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/60 px-3 py-1.5 rounded-xl border border-emerald-200 dark:border-emerald-800">
+                  <span id="liveCoordsLabel" class="truncate">✅ GPS Location Attached!</span>
+                  <a id="liveMapExternalLink" href="#" target="_blank" class="underline text-blue-600 dark:text-blue-300 flex-shrink-0">Open Google Maps ↗</a>
                 </div>
                 <div class="w-full h-36 rounded-xl overflow-hidden border border-gray-300 dark:border-gray-700">
                   <iframe
@@ -538,14 +581,14 @@
               </div>
             </div>
 
-            <div>
+            <div class="min-w-0">
               <label id="lblCustAddress" class="block text-xs font-bold text-gray-700 dark:text-gray-300 mb-1">पूरा डिलीवरी पता (मकान नं., गली, मोहल्ला, लैंडमार्क) *</label>
-              <textarea id="custAddress" rows="2" placeholder="अपना पूरा पता लिखें..." class="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-[#192432] text-gray-900 dark:text-white focus:bg-white dark:focus:bg-[#1e2b3c] focus:border-brand outline-none text-sm font-medium"></textarea>
+              <textarea id="custAddress" rows="2" placeholder="अपना पूरा पता लिखें..." class="w-full min-w-0 px-3.5 py-2.5 rounded-xl border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-[#192432] text-gray-900 dark:text-white focus:bg-white dark:focus:bg-[#1e2b3c] focus:border-brand outline-none text-sm font-medium"></textarea>
             </div>
 
-            <div>
+            <div class="min-w-0">
               <label id="lblCustNote" class="block text-xs font-bold text-gray-700 dark:text-gray-300 mb-1">विशेष निर्देश (वैकल्पिक)</label>
-              <input type="text" id="custNote" placeholder="जैसे: कम मिर्च, एक्स्ट्रा प्याज, गेट पर कॉल करें..." class="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-[#192432] text-gray-900 dark:text-white focus:bg-white dark:focus:bg-[#1e2b3c] focus:border-brand outline-none text-sm font-medium" />
+              <input type="text" id="custNote" placeholder="जैसे: कम मिर्च, एक्स्ट्रा प्याज, गेट पर कॉल करें..." class="w-full min-w-0 px-3.5 py-2.5 rounded-xl border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-[#192432] text-gray-900 dark:text-white focus:bg-white dark:focus:bg-[#1e2b3c] focus:border-brand outline-none text-sm font-medium" />
             </div>
 
             <button onclick="sendWhatsAppOrder()" class="w-full py-3.5 px-5 rounded-2xl bg-[#16a34a] hover:bg-[#15803d] text-white font-extrabold text-sm sm:text-base shadow-lg shadow-emerald-600/20 flex items-center justify-center gap-2 transition active:scale-[0.99]">
@@ -564,8 +607,8 @@
     </div>
   </section>
 
-  <!-- ==================== 8. COMPACT FOOTER (NO EXTRA EMPTY SPACE & NO ADMIN LINK) ==================== -->
-  <footer id="siteFooter" class="w-full bg-[#0d1712] text-gray-300 pt-8 pb-8 px-4 mt-4 border-t border-white/10">
+  <!-- ==================== 8. FOOTER WITH DELIVERY PARTNER OPTION AT THE VERY BOTTOM ==================== -->
+  <footer id="siteFooter" class="w-full max-w-full bg-[#0d1712] text-gray-300 pt-8 pb-20 px-4 mt-4 border-t border-white/10 overflow-hidden">
     <div class="max-w-6xl mx-auto flex flex-col items-center text-center">
       <div class="flex items-center gap-2.5 mb-2">
         <img
@@ -586,7 +629,7 @@
         <span class="px-3 py-1.5 rounded-full bg-white/5 border border-white/10">
           📞 WhatsApp Support: <strong id="footerPhoneDisplay" class="text-amber-300">9451239239</strong>
         </span>
-        <button onclick="openLiveTrackingModal()" class="px-3 py-1.5 rounded-full bg-emerald-500/15 border border-emerald-400/30 text-emerald-300 font-bold hover:bg-emerald-500/25 transition">
+        <button onclick="openLiveTrackingModal()" class="px-3.5 py-1.5 rounded-full bg-emerald-500/15 border border-emerald-400/30 text-emerald-300 font-bold hover:bg-emerald-500/25 transition">
           🛵 Track My Order
         </button>
         <button onclick="openDeliveryPartnerModal()" class="px-3.5 py-1.5 rounded-full bg-amber-400/15 border border-amber-400/40 text-amber-300 font-extrabold hover:bg-amber-400/25 transition">
@@ -601,7 +644,7 @@
   </footer>
 
   <!-- ==================== 9. FLOATING BOTTOM-LEFT APP INSTALL WIDGET (HIDES ONCE INSTALLED) ==================== -->
-  <div id="floatingInstallWidget" class="fixed bottom-3 left-2.5 z-40 max-w-[47vw] transition-all duration-300">
+  <div id="floatingInstallWidget" class="fixed bottom-3 left-3 z-40 max-w-[46vw] transition-all duration-300">
     <button
       onclick="triggerAppInstall()"
       class="flex items-center gap-1.5 pl-1.5 pr-2.5 py-1.5 rounded-2xl bg-gray-950/95 hover:bg-black text-white border border-amber-400/50 shadow-xl backdrop-blur-md transition active:scale-95 max-w-full"
@@ -620,7 +663,7 @@
   </div>
 
   <!-- ==================== 10. FLOATING BOTTOM-RIGHT CART BAR ==================== -->
-  <div id="floatingCartBar" class="hidden fixed bottom-3 right-2.5 z-40 max-w-[48vw] animate-slide-up">
+  <div id="floatingCartBar" class="hidden fixed bottom-3 right-3 z-40 max-w-[48vw] animate-slide-up">
     <a href="#cartSection" class="bg-brand hover:bg-brand-dark text-white rounded-2xl px-3 py-2 shadow-2xl flex items-center gap-2 border border-white/20 transition max-w-full">
       <span id="floatingItemCount" class="w-6 h-6 rounded-lg bg-white/20 flex items-center justify-center font-extrabold text-xs flex-shrink-0">0</span>
       <div class="min-w-0">
@@ -634,6 +677,72 @@
   </div>
 
   <!-- ==================== 11. ZOMATO-STYLE LIVE ORDER & RIDER TRACKING MODAL ==================== -->
+  <div id="liveTrackingModal" class="hidden fixed inset-0 z-[105] w-full max-w-full bg-black/70 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4 overflow-y-auto overflow-x-hidden">
+    <div class="bg-white dark:bg-[#141e2b] text-gray-900 dark:text-white rounded-3xl max-w-lg w-full max-h-[90vh] flex flex-col shadow-2xl border border-gray-200 dark:border-gray-800 overflow-hidden">
+      <!-- Header -->
+      <div class="bg-[#12261d] text-white px-4 py-3.5 flex items-center justify-between gap-2 flex-shrink-0">
+        <div class="flex items-center gap-2.5 min-w-0 flex-1">
+          <span class="text-2xl scooter-anim flex-shrink-0">🛵</span>
+          <div class="min-w-0 flex-1">
+            <h3 class="font-extrabold text-sm sm:text-base truncate">Live Order & Delivery Tracker</h3>
+            <p id="trackOrderIdSubtitle" class="text-[11px] text-amber-300 truncate">Order #...</p>
+          </div>
+        </div>
+        <button onclick="closeModal('liveTrackingModal')" class="px-3 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs font-extrabold flex-shrink-0">
+          ✕ Close
+        </button>
+      </div>
+
+      <!-- Body -->
+      <div id="liveTrackingBody" class="p-4 overflow-y-auto overflow-x-hidden space-y-4 w-full min-w-0"></div>
+    </div>
+  </div>
+
+  <!-- ==================== 12. APP INSTALL MODAL ==================== -->
+  <div id="installModal" class="hidden fixed inset-0 z-[105] w-full max-w-full bg-black/70 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4 overflow-y-auto overflow-x-hidden">
+    <div class="bg-white dark:bg-[#141e2b] text-gray-900 dark:text-white rounded-3xl max-w-md w-full p-5 sm:p-6 shadow-2xl border border-gray-200 dark:border-gray-800 text-center">
+      <img
+        src="https://i.ibb.co/8LhH1SkV/file-00000000d5548208891d136890c5b9e6.jpg"
+        onerror="this.src=getFallbackLogoDataURI()"
+        alt="SHRAYNEX KICHAN App"
+        class="w-16 h-16 rounded-2xl object-cover border-2 border-amber-400 mx-auto mb-3 bg-white shadow"
+      />
+      <h3 class="text-lg font-extrabold">SHRAYNEX KICHAN App इंस्टॉल करें</h3>
+      <p class="text-xs text-gray-500 dark:text-gray-400 mt-1 mb-4">
+        अपने फ़ोन की होम स्क्रीन पर ऐप जोड़ें ताकि एक टैप में खाना ऑर्डर कर सकें:
+      </p>
+      <div class="text-left bg-gray-50 dark:bg-[#0f1722] border border-gray-200 dark:border-gray-800 rounded-2xl p-3.5 text-xs space-y-2 mb-4">
+        <div>📱 <b>Android (Chrome):</b> ऊपर दाईं ओर <b>⋮ (3 Dots)</b> दबाएं → <b>"Install App"</b> या <b>"Add to Home Screen"</b> चुनें।</div>
+        <div>🍏 <b>iPhone (Safari):</b> नीचे <b>Share (⬆️)</b> बटन दबाएं → <b>"Add to Home Screen"</b> चुनें।</div>
+      </div>
+      <div class="flex gap-2">
+        <button onclick="closeModal('installModal')" class="flex-1 py-2.5 rounded-xl bg-gray-200 dark:bg-gray-800 text-gray-800 dark:text-gray-200 text-xs font-extrabold">
+          Later
+        </button>
+        <button onclick="markAppAsInstalled()" class="flex-1 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold">
+          ✓ Installed (Hide Button)
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 13. CUSTOM CONFIRMATION MODAL (NO alert/confirm) ==================== -->
+  <div id="confirmModal" class="hidden fixed inset-0 z-[125] w-full max-w-full bg-black/75 backdrop-blur-sm flex items-center justify-center p-4 overflow-x-hidden">
+    <div class="bg-white dark:bg-[#141e2b] text-gray-900 dark:text-white rounded-3xl max-w-sm w-full p-5 shadow-2xl border border-gray-200 dark:border-gray-800 text-center">
+      <div class="text-3xl mb-2">⚠️</div>
+      <h4 id="confirmTitle" class="font-extrabold text-base mb-1">Confirm Action</h4>
+      <p id="confirmMessage" class="text-xs text-gray-500 dark:text-gray-400 mb-5 break-words">Are you sure?</p>
+      <div class="flex gap-2.5">
+        <button onclick="closeModal('confirmModal')" class="flex-1 py-2.5 rounded-xl bg-gray-200 dark:bg-gray-800 text-gray-800 dark:text-gray-200 text-xs font-extrabold">
+          Cancel
+        </button>
+        <button id="confirmActionBtn" class="flex-1 py-2.5 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-extrabold">
+          Yes, Confirm
+        </button>
+      </div>
+    </div>
+  </div>
+
   <!-- ==================== 14. FULL-SCREEN DEDICATED ADMIN PANEL (WEBSITE MANAGEMENT ONLY) ==================== -->
   <div id="adminModal" class="hidden fixed inset-0 z-[110] w-full max-w-full h-screen bg-[#0c131d] text-gray-100 flex flex-col overflow-hidden">
     <!-- Dedicated Admin Top Navigation Bar -->
@@ -676,11 +785,11 @@
         </div>
 
         <form onsubmit="handleAdminLogin(event)" autocomplete="off" class="space-y-4">
-          <div>
+          <div class="min-w-0">
             <label class="block text-xs font-bold text-gray-300 mb-1">Admin Email ID *</label>
             <input type="email" id="adminEmailInput" required autocomplete="off" placeholder="Enter Admin Email ID" class="w-full min-w-0 px-3.5 py-3 rounded-xl border border-gray-700 bg-[#0d141e] text-white focus:border-amber-400 outline-none text-sm font-medium" />
           </div>
-          <div>
+          <div class="min-w-0">
             <label class="block text-xs font-bold text-gray-300 mb-1">Admin Password *</label>
             <div class="relative w-full">
               <input type="password" id="adminPassInput" required autocomplete="new-password" placeholder="Enter Admin Password" class="w-full min-w-0 px-3.5 py-3 rounded-xl border border-gray-700 bg-[#0d141e] text-white focus:border-amber-400 outline-none text-sm font-medium pr-14" />
@@ -981,11 +1090,11 @@
         </div>
 
         <form onsubmit="handleDeliveryPartnerLogin(event)" autocomplete="off" class="space-y-4">
-          <div>
+          <div class="min-w-0">
             <label class="block text-xs font-bold text-gray-300 mb-1">Partner Email ID *</label>
             <input type="email" id="partnerEmailInput" required autocomplete="off" placeholder="Enter Partner Email ID" class="w-full min-w-0 px-3.5 py-3 rounded-xl border border-gray-700 bg-[#0d141e] text-white focus:border-emerald-400 outline-none text-sm font-medium" />
           </div>
-          <div>
+          <div class="min-w-0">
             <label class="block text-xs font-bold text-gray-300 mb-1">Partner Password *</label>
             <div class="relative w-full">
               <input type="password" id="partnerPassInput" required autocomplete="new-password" placeholder="Enter Partner Password" class="w-full min-w-0 px-3.5 py-3 rounded-xl border border-gray-700 bg-[#0d141e] text-white focus:border-emerald-400 outline-none text-sm font-medium pr-14" />
@@ -1008,7 +1117,7 @@
             <h4 class="font-extrabold text-white text-sm sm:text-base">🛵 लाइव डिलीवरी ऑर्डर्स (<span id="partnerOrderCount">0</span>)</h4>
             <p class="text-xs text-gray-400">यहाँ से ऑर्डर <b>Accept</b> करें और ग्राहक को अपनी लाइव लोकेशन व स्टेटस दिखाएं।</p>
           </div>
-          <span class="px-3 py-1 rounded-full bg-emerald-500/15 text-emerald-300 text-xs font-extrabold border border-emerald-500/30">
+          <span class="px-3 py-1 rounded-full bg-emerald-500/15 text-emerald-300 text-xs font-extrabold border border-emerald-500/30 flex-shrink-0">
             🟢 Rider Duty Active
           </span>
         </div>
@@ -1021,7 +1130,7 @@
   <!-- ==================== 16. APPLICATION JAVASCRIPT ==================== -->
   <script>
     // =========================================================================
-    // 1. CONSTANTS, ADMIN CREDENTIALS & STORAGE KEYS
+    // 1. CONSTANTS, CREDENTIALS & STORAGE KEYS
     // =========================================================================
     const ADMIN_EMAIL = "shraynexofficial@gmail.com";
     const ADMIN_PASS = "Rajan@12";
@@ -1031,7 +1140,6 @@
     const DARK_MODE_KEY = "shraynex_kichan_dark";
     const LANG_KEY = "shraynex_kichan_lang";
 
-    // Curated Random Food Photos for Categories & Dishes (User can edit all 5 photos per item in Admin!)
     const SAMPLE_PHOTOS = {
       dalChawal: [
         "https://images.unsplash.com/photo-1546833999-b9f581a1996d?auto=format&fit=crop&w=800&q=80",
@@ -1122,7 +1230,7 @@
     };
 
     // =========================================================================
-    // 3. DEFAULT STORE STATE (WITH 5-IMAGE ARRAYS, ₹49 DELIVERY, ₹999 FREE, ORDERS)
+    // 3. DEFAULT STORE STATE
     // =========================================================================
     const DEFAULT_STATE = {
       settings: {
@@ -1254,8 +1362,8 @@
     let activeCategory = "All";
     let quickFilters = { bestseller: false, under100: false };
     let appliedCoupon = null;
-    let productSlideIndex = {}; // Tracks current photo index per product card
-    let customerLiveGPS = null; // { lat, lng, mapUrl }
+    let productSlideIndex = {};
+    let customerLiveGPS = null;
     let currentLang = localStorage.getItem(LANG_KEY) || "hi";
     let isDarkMode = localStorage.getItem(DARK_MODE_KEY) === "true";
     let isAdminAuthenticated = false;
@@ -1445,7 +1553,7 @@
         if (c.type === "freedel") badgeText = `FREE DELIVERY (SAVE ₹${appState.settings.deliveryCharge || 49})`;
 
         return `
-          <div onclick="applyCouponCode('${c.code}')" class="cursor-pointer min-w-[235px] sm:min-w-[265px] p-3 rounded-2xl border ${isApplied ? 'border-emerald-500 bg-emerald-50/80 dark:bg-emerald-950/40' : 'border-gray-200 dark:border-gray-800 bg-white dark:bg-[#141e2b] hover:border-brand'} shadow-sm transition flex items-center gap-3 flex-shrink-0">
+          <div onclick="applyCouponCode('${c.code}')" class="cursor-pointer w-[235px] sm:w-[265px] max-w-[85vw] p-3 rounded-2xl border ${isApplied ? 'border-emerald-500 bg-emerald-50/80 dark:bg-emerald-950/40' : 'border-gray-200 dark:border-gray-800 bg-white dark:bg-[#141e2b] hover:border-brand'} shadow-sm transition flex items-center gap-3 flex-shrink-0">
             <div class="w-10 h-10 rounded-xl ${isApplied ? 'bg-emerald-600' : 'bg-brand'} text-white flex items-center justify-center font-extrabold text-base flex-shrink-0">
               ${c.type === 'freedel' ? '🚚' : '%'}
             </div>
@@ -1491,15 +1599,15 @@
         return `
           <button
             onclick="selectCategory('${escapeHTML(cat)}')"
-            class="flex items-center gap-2 pl-1.5 pr-3.5 py-1.5 rounded-2xl text-xs sm:text-sm font-extrabold whitespace-nowrap transition active:scale-95 flex-shrink-0 ${
+            class="flex items-center gap-2 pl-1.5 pr-3 py-1.5 rounded-2xl text-xs sm:text-sm font-extrabold whitespace-nowrap transition active:scale-95 flex-shrink-0 ${
               isActive
                 ? "bg-brand text-white shadow-md"
                 : "bg-white dark:bg-[#141e2b] text-gray-800 dark:text-gray-200 border border-gray-200 dark:border-gray-800 hover:border-brand"
             }"
           >
             <img src="${escapeHTML(imgUrl)}" onerror="this.src=getFallbackLogoDataURI()" alt="${escapeHTML(label)}" class="w-8 h-8 rounded-xl object-cover bg-white border border-white/30 flex-shrink-0" />
-            <span>${escapeHTML(label)}</span>
-            <span class="text-[10px] px-1.5 py-0.5 rounded-full ${isActive ? 'bg-white/20 text-white' : 'bg-gray-100 dark:bg-gray-800 text-gray-500'}">${count}</span>
+            <span class="truncate max-w-[130px]">${escapeHTML(label)}</span>
+            <span class="text-[10px] px-1.5 py-0.5 rounded-full flex-shrink-0 ${isActive ? 'bg-white/20 text-white' : 'bg-gray-100 dark:bg-gray-800 text-gray-500'}">${count}</span>
           </button>
         `;
       }).join("");
@@ -1562,7 +1670,7 @@
       const grid = document.getElementById("foodGrid");
       if (!filtered.length) {
         grid.innerHTML = `
-          <div class="col-span-full bg-white dark:bg-[#141e2b] rounded-3xl p-8 text-center border border-gray-200 dark:border-gray-800">
+          <div class="col-span-full bg-white dark:bg-[#141e2b] rounded-3xl p-8 text-center border border-gray-200 dark:border-gray-800 w-full">
             <div class="text-4xl mb-2">🔍</div>
             <h3 class="font-extrabold text-gray-800 dark:text-white text-base">कोई आइटम नहीं मिला</h3>
             <p class="text-xs text-gray-500 dark:text-gray-400 mt-1">कृपया दूसरा नाम खोजें या फ़िल्टर बदलें।</p>
@@ -1579,14 +1687,16 @@
         const activeImg = imgs[curIdx];
 
         return `
-          <div class="food-card bg-white dark:bg-[#141e2b] rounded-3xl border border-gray-200/80 dark:border-gray-800 shadow-sm overflow-hidden flex flex-col justify-between min-w-0 ${!isAvailable ? 'opacity-65' : ''}">
-            <div>
-              <!-- Multi-Photo Carousel Box (Supports up to 5 Photos) -->
-              <div class="relative h-44 bg-gray-100 dark:bg-[#192432] overflow-hidden group">
+          <div class="food-card bg-white dark:bg-[#141e2b] rounded-3xl border border-gray-200/80 dark:border-gray-800 shadow-sm overflow-hidden flex flex-col justify-between min-w-0 w-full ${!isAvailable ? 'opacity-65' : ''}">
+            <div class="w-full min-w-0">
+              <!-- Multi-Photo Carousel Box -->
+              <div class="relative h-44 bg-gray-100 dark:bg-[#192432] overflow-hidden w-full">
                 <img
                   src="${escapeHTML(activeImg)}"
                   onerror="this.src=getFallbackLogoDataURI()"
                   alt="${escapeHTML(p.name)}"
+                  loading="lazy"
+                  decoding="async"
                   class="w-full h-full object-cover transition-all duration-300"
                 />
                 <div class="absolute inset-0 bg-gradient-to-t from-black/55 via-transparent to-black/20 pointer-events-none"></div>
@@ -1602,7 +1712,7 @@
                   <span class="text-[10px]">★</span>
                 </div>
 
-                <!-- Photo Switcher Arrows & Dots (When >1 photo added) -->
+                <!-- Photo Switcher Arrows & Dots -->
                 ${imgs.length > 1 ? `
                   <button onclick="cycleProductPhoto(${p.id}, -1, event)" aria-label="Previous Photo" class="absolute left-2 top-1/2 -translate-y-1/2 w-7 h-7 rounded-full bg-black/55 hover:bg-black/80 text-white text-xs font-extrabold flex items-center justify-center">‹</button>
                   <button onclick="cycleProductPhoto(${p.id}, 1, event)" aria-label="Next Photo" class="absolute right-2 top-1/2 -translate-y-1/2 w-7 h-7 rounded-full bg-black/55 hover:bg-black/80 text-white text-xs font-extrabold flex items-center justify-center">›</button>
@@ -1617,9 +1727,9 @@
               </div>
 
               <!-- Dish Info -->
-              <div class="p-4 pb-2 min-w-0">
-                <div class="flex items-start justify-between gap-2">
-                  <h3 class="font-extrabold text-base text-gray-900 dark:text-white leading-snug break-words min-w-0">${escapeHTML(p.name)}</h3>
+              <div class="p-4 pb-2 min-w-0 w-full">
+                <div class="flex items-start justify-between gap-2 min-w-0">
+                  <h3 class="font-extrabold text-base text-gray-900 dark:text-white leading-snug break-words min-w-0 flex-1">${escapeHTML(p.name)}</h3>
                   <span class="text-[10px] font-bold px-2 py-0.5 rounded-md bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-300 flex-shrink-0">${escapeHTML(p.cat)}</span>
                 </div>
                 <p class="text-xs text-gray-500 dark:text-gray-400 mt-1.5 leading-relaxed line-clamp-2 break-words">
@@ -1629,20 +1739,20 @@
             </div>
 
             <!-- Price & Add/Increment Controls -->
-            <div class="px-4 pb-4 pt-2 flex items-center justify-between gap-2">
+            <div class="px-4 pb-4 pt-2 flex items-center justify-between gap-2 w-full">
               <div>
                 <span class="text-[10px] text-gray-400 block">Price</span>
                 <span class="text-lg font-extrabold text-gray-900 dark:text-white">₹${p.price}</span>
               </div>
 
               ${!isAvailable ? `
-                <button disabled class="px-4 py-2 rounded-xl bg-gray-200 dark:bg-gray-800 text-gray-500 text-xs font-extrabold cursor-not-allowed">${t.soldOut}</button>
+                <button disabled class="px-4 py-2 rounded-xl bg-gray-200 dark:bg-gray-800 text-gray-500 text-xs font-extrabold cursor-not-allowed flex-shrink-0">${t.soldOut}</button>
               ` : qty === 0 ? `
-                <button onclick="updateCartQty(${p.id}, 1)" class="px-5 py-2 rounded-xl bg-brand-soft dark:bg-red-950/50 border border-brand text-brand hover:bg-brand hover:text-white font-extrabold text-xs sm:text-sm transition active:scale-95 shadow-sm">
+                <button onclick="updateCartQty(${p.id}, 1)" class="px-5 py-2 rounded-xl bg-brand-soft dark:bg-red-950/50 border border-brand text-brand hover:bg-brand hover:text-white font-extrabold text-xs sm:text-sm transition active:scale-95 shadow-sm flex-shrink-0">
                   ${t.addBtn}
                 </button>
               ` : `
-                <div class="inline-flex items-center bg-brand text-white rounded-xl shadow-md overflow-hidden">
+                <div class="inline-flex items-center bg-brand text-white rounded-xl shadow-md overflow-hidden flex-shrink-0">
                   <button onclick="updateCartQty(${p.id}, -1)" class="px-3 py-2 font-extrabold text-sm hover:bg-black/15">−</button>
                   <span class="px-2.5 py-2 font-extrabold text-sm bg-white/15 min-w-[30px] text-center">${qty}</span>
                   <button onclick="updateCartQty(${p.id}, 1)" class="px-3 py-2 font-extrabold text-sm hover:bg-black/15">+</button>
@@ -1655,7 +1765,7 @@
     }
 
     // =========================================================================
-    // 8. CART, ₹49 DELIVERY CHARGE & FREE ON ₹999+ CALCULATIONS
+    // 8. CART, COUPONS & BILL CALCULATIONS (ZERO OVERFLOW ON MOBILE)
     // =========================================================================
     function updateCartQty(productId, delta) {
       const product = appState.products.find(p => p.id === productId);
@@ -1672,6 +1782,57 @@
 
       renderMenu();
       renderCart();
+    }
+
+    function clearCartConfirm() {
+      openConfirmModal("कार्ट खाली करें?", "क्या आप कार्ट से सभी चुने गए आइटम हटाना चाहते हैं?", () => {
+        cart = {};
+        appliedCoupon = null;
+        renderMenu();
+        renderCart();
+        renderCoupons();
+        showToast("कार्ट खाली कर दिया गया", "info");
+      });
+    }
+
+    function applyCouponCode(code) {
+      const cleanCode = String(code || "").trim().toUpperCase();
+      if (!cleanCode) return;
+
+      const cpn = appState.coupons.find(c => c.code.toUpperCase() === cleanCode && c.active);
+      if (!cpn) {
+        showToast("❌ अमान्य या निष्क्रिय कूपन कोड!", "error");
+        return;
+      }
+
+      const { subtotal } = calculateTotals();
+      if (subtotal === 0) {
+        showToast("पहले कार्ट में कोई खाना जोड़ें!", "error");
+        return;
+      }
+      if (subtotal < cpn.minOrder) {
+        showToast(`⚠️ इस कूपन के लिए कम से कम ₹${cpn.minOrder} का ऑर्डर आवश्यक है`, "error");
+        return;
+      }
+
+      appliedCoupon = cpn;
+      document.getElementById("couponInput").value = cpn.code;
+      renderCoupons();
+      renderCart();
+      showToast(`🎉 कूपन '${cpn.code}' लागू हो गया!`, "success");
+    }
+
+    function applyCouponFromInput() {
+      const code = document.getElementById("couponInput").value;
+      applyCouponCode(code);
+    }
+
+    function removeCoupon() {
+      appliedCoupon = null;
+      document.getElementById("couponInput").value = "";
+      renderCoupons();
+      renderCart();
+      showToast("कूपन हटाया गया", "info");
     }
 
     function calculateTotals() {
@@ -1746,7 +1907,7 @@
       const container = document.getElementById("cartItemsContainer");
       if (!ids.length) {
         container.innerHTML = `
-          <div class="py-7 text-center">
+          <div class="py-7 text-center w-full">
             <div class="text-3xl mb-1">🍽️</div>
             <p class="text-sm font-bold text-gray-700 dark:text-gray-300">${t.emptyCartTitle}</p>
             <p class="text-xs text-gray-500 dark:text-gray-400 mt-0.5">${t.emptyCartSub}</p>
@@ -1757,14 +1918,146 @@
           const p = appState.products.find(x => x.id == id);
           const q = cart[id];
           return `
-            <div class="py-3 flex items-center justify-between gap-2">
-              <div class="flex items-center gap-2 min-w-0">
+            <div class="py-3 flex items-center justify-between gap-2 w-full min-w-0">
+              <div class="flex items-center gap-2 min-w-0 flex-1">
                 <span class="veg-badge"></span>
-                <div class="min-w-0">
+                <div class="min-w-0 flex-1">
                   <div class="font-extrabold text-xs sm:text-sm text-gray-900 dark:text-white truncate">${escapeHTML(p.name)}</div>
                   <div class="text-[11px] text-gray-500">₹${p.price} × ${q}</div>
                 </div>
               </div>
+              <div class="flex items-center gap-2 flex-shrink-0">
+                <div class="inline-flex items-center bg-white dark:bg-[#192432] border border-gray-200 dark:border-gray-700 rounded-lg overflow-hidden">
+                  <button onclick="updateCartQty(${p.id}, -1)" class="px-2 py-1 font-extrabold text-xs text-brand">−</button>
+                  <span class="px-2 py-1 font-extrabold text-xs">${q}</span>
+                  <button onclick="updateCartQty(${p.id}, 1)" class="px-2 py-1 font-extrabold text-xs text-brand">+</button>
+                </div>
+                <span class="font-extrabold text-xs sm:text-sm min-w-[44px] text-right">₹${p.price * q}</span>
+              </div>
+            </div>
+          `;
+        }).join("");
+      }
+
+      // Bill Summary Update
+      document.getElementById("billSubtotal").textContent = subtotal;
+      document.getElementById("billGrandTotal").textContent = grandTotal;
+
+      const delEl = document.getElementById("billDeliveryChargeDisplay");
+      if (subtotal === 0) {
+        delEl.textContent = "₹0";
+        delEl.className = "font-bold text-gray-900 dark:text-white flex-shrink-0";
+      } else if (deliveryCharge === 0) {
+        delEl.textContent = "FREE";
+        delEl.className = "font-extrabold text-emerald-600 dark:text-emerald-400 flex-shrink-0";
+      } else {
+        delEl.textContent = `₹${deliveryCharge}`;
+        delEl.className = "font-bold text-gray-900 dark:text-white flex-shrink-0";
+      }
+
+      const discountRow = document.getElementById("discountRow");
+      const appliedBanner = document.getElementById("appliedCouponBanner");
+      if (appliedCoupon) {
+        appliedBanner.classList.remove("hidden");
+        document.getElementById("appliedCouponText").textContent = `✅ Coupon ${appliedCoupon.code} Applied!`;
+        if (discount > 0) {
+          discountRow.classList.remove("hidden");
+          document.getElementById("billCouponCode").textContent = appliedCoupon.code;
+          document.getElementById("billDiscount").textContent = discount;
+        } else {
+          discountRow.classList.add("hidden");
+        }
+      } else {
+        appliedBanner.classList.add("hidden");
+        discountRow.classList.add("hidden");
+      }
+    }
+
+    // =========================================================================
+    // 9. CUSTOMER LIVE GPS LOCATION & WHATSAPP ORDER SUBMISSION
+    // =========================================================================
+    function captureCustomerLiveLocation() {
+      if (!navigator.geolocation) {
+        showToast("आपके ब्राउज़र में GPS लोकेशन सपोर्ट नहीं है", "error");
+        return;
+      }
+      const btn = document.getElementById("getLiveLocationBtn");
+      btn.innerHTML = `<span>⏳</span> <span>Fetching GPS...</span>`;
+
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          const lat = pos.coords.latitude.toFixed(6);
+          const lng = pos.coords.longitude.toFixed(6);
+          const mapUrl = `https://www.google.com/maps?q=${lat},${lng}`;
+          const embedUrl = `https://maps.google.com/maps?q=${lat},${lng}&z=16&output=embed`;
+
+          customerLiveGPS = { lat, lng, mapUrl, embedUrl };
+
+          document.getElementById("liveLocationPreviewBox").classList.remove("hidden");
+          document.getElementById("liveCoordsLabel").textContent = `✅ Live GPS Attached (${lat}, ${lng})`;
+          document.getElementById("liveMapExternalLink").href = mapUrl;
+          document.getElementById("customerLocationIframe").src = embedUrl;
+          btn.innerHTML = `<span>✅</span> <span>Location Added</span>`;
+          showToast("📍 लाइव Google Maps लोकेशन जुड़ गई!", "success");
+        },
+        () => {
+          btn.innerHTML = `<span>📡</span> <span>Live Location जोड़ें</span>`;
+          showToast("कृपया ब्राउज़र में Location Permission (Allow) दें", "error");
+        },
+        { enableHighAccuracy: true, timeout: 10000 }
+      );
+    }
+
+    function sendWhatsAppOrder() {
+      const { itemCount, subtotal, discount, deliveryCharge, grandTotal } = calculateTotals();
+      if (itemCount === 0) {
+        showToast("⚠️ कृपया पहले मेन्यू से खाना चुनें!", "error");
+        document.getElementById("menuSection").scrollIntoView({ behavior: "smooth" });
+        return;
+      }
+
+      if (!appState.settings.isOpen) {
+        showToast("⚠️ किचन अभी बंद है, कृपया खुलने पर ऑर्डर करें।", "error");
+        return;
+      }
+
+      const name = document.getElementById("custName").value.trim();
+      const mobile = document.getElementById("custMobile").value.trim();
+      const address = document.getElementById("custAddress").value.trim();
+      const note = document.getElementById("custNote").value.trim();
+
+      if (!name) {
+        showToast("⚠️ कृपया अपना पूरा नाम लिखें", "error");
+        document.getElementById("custName").focus();
+        return;
+      }
+      if (!/^[6-9]\d{9}$/.test(mobile)) {
+        showToast("⚠️ कृपया सही 10 अंकों का मोबाइल नंबर लिखें", "error");
+        document.getElementById("custMobile").focus();
+        return;
+      }
+      if (!address) {
+        showToast("⚠️ कृपया पूरा डिलीवरी पता लिखें", "error");
+        document.getElementById("custAddress").focus();
+        return;
+      }
+
+      const orderId = "SK" + Math.floor(100000 + Math.random() * 900000);
+      const orderItemsArray = [];
+      const itemLines = [];
+
+      Object.keys(cart).forEach(id => {
+        const p = appState.products.find(x => x.id == id);
+        if (p) {
+          const qty = cart[id];
+          const lineTotal = p.price * qty;
+          orderItemsArray.push({ id: p.id, name: p.name, price: p.price, qty, lineTotal });
+          itemLines.push(`• ${p.name} × ${qty} = ₹${lineTotal}`);
+        }
+      });
+
+      const itemLinesText = itemLines.join("\n");
+
       // Save Complete Order Record (Rider Name & Number stay HIDDEN until Delivery Partner accepts!)
       const newOrderRecord = {
         orderId,
@@ -1782,7 +2075,7 @@
         grandTotal,
         couponCode: appliedCoupon ? appliedCoupon.code : "",
         isAccepted: false,
-        status: "Pending Acceptance", // "Pending Acceptance" | "Order Accepted" | "Preparing" | "Out for Delivery" | "Delivered"
+        status: "Pending Acceptance",
         riderName: appState.settings.defaultRiderName || "अमित कुमार",
         riderPhone: appState.settings.defaultRiderPhone || "9451239239",
         riderLandmark: "ऑर्डर किचन को भेजा गया है — डिलीवरी पार्टनर कन्फर्मेशन की प्रतीक्षा है",
@@ -1792,7 +2085,6 @@
       appState.orders.unshift(newOrderRecord);
       saveAppState();
 
-      // Build Rich Formatted WhatsApp Message (Rider details kept hidden until accepted)
       const locationLine = customerLiveGPS
         ? `📍 *Live Google Maps Pin:* ${customerLiveGPS.mapUrl}\n`
         : "";
@@ -1828,17 +2120,17 @@
       const targetWA = (appState.settings.whatsapp || "919451239239").replace(/\D/g, "");
       window.open(`https://wa.me/${targetWA}?text=${encodeURIComponent(waMessage)}`, "_blank");
 
-      // Clear cart after placing order and open Zomato-Style Live Order Tracker!
       cart = {};
       appliedCoupon = null;
       renderMenu();
       renderCart();
+      renderCoupons();
       openLiveTrackingModal(orderId);
       showToast(`🎉 ऑर्डर #${orderId} भेजा गया! डिलीवरी पार्टनर कन्फर्मेशन देखें`, "success");
     }
 
     // =========================================================================
-    // 11. ZOMATO-STYLE LIVE ORDER & DELIVERY RIDER TRACKING MODAL
+    // 10. ZOMATO-STYLE LIVE ORDER & DELIVERY RIDER TRACKING MODAL
     //     (HIDES RIDER NAME & NUMBER UNTIL DELIVERY PARTNER ACCEPTS ORDER!)
     // =========================================================================
     function openLiveTrackingModal(specificOrderId = null) {
@@ -1849,7 +2141,7 @@
       if (!appState.orders || !appState.orders.length) {
         document.getElementById("trackOrderIdSubtitle").textContent = "No Recent Order Found";
         body.innerHTML = `
-          <div class="text-center py-8">
+          <div class="text-center py-8 w-full">
             <div class="text-5xl mb-3">🛵</div>
             <h4 class="font-extrabold text-gray-900 dark:text-white text-base">अभी कोई सक्रिय ऑर्डर नहीं है</h4>
             <p class="text-xs text-gray-500 dark:text-gray-400 mt-1 mb-4">मेन्यू से खाना ऑर्डर करते ही यहाँ लाइव डिलीवरी स्टेटस दिखेगा।</p>
@@ -1879,18 +2171,30 @@
       const mapEmbed = order.liveEmbed || `https://maps.google.com/maps?q=${encodeURIComponent(order.address)}&z=15&output=embed`;
       const mapDirect = order.riderLiveMapUrl || order.liveLocation || `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(order.address)}`;
 
+      // Order Selector if user placed multiple orders
+      const orderSelectorHTML = appState.orders.length > 1
+        ? `
+          <div class="flex items-center justify-between gap-2 bg-gray-100 dark:bg-[#0f1722] p-2.5 rounded-xl border border-gray-200 dark:border-gray-800 text-xs w-full">
+            <span class="font-bold text-gray-600 dark:text-gray-300 flex-shrink-0">ऑर्डर चुनें:</span>
+            <select onchange="openLiveTrackingModal(this.value)" class="flex-1 min-w-0 px-2 py-1.5 rounded-lg bg-white dark:bg-[#192432] border border-gray-300 dark:border-gray-700 font-bold text-xs">
+              ${appState.orders.map(o => `<option value="${escapeHTML(o.orderId)}" ${o.orderId === order.orderId ? 'selected' : ''}>#${escapeHTML(o.orderId)} — ₹${o.grandTotal} (${escapeHTML(o.status)})</option>`).join("")}
+            </select>
+          </div>
+        `
+        : "";
+
       // STRICT RULE: Hide Delivery Partner Name & Phone until order.isAccepted === true!
       const riderCardHTML = order.isAccepted
         ? `
-          <div class="p-4 rounded-2xl bg-amber-50/80 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800 flex items-center justify-between gap-3">
-            <div class="flex items-center gap-3 min-w-0">
-              <div class="w-12 h-12 rounded-2xl bg-amber-400 text-gray-950 flex items-center justify-center text-2xl font-extrabold flex-shrink-0">
+          <div class="p-3.5 rounded-2xl bg-amber-50/80 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800 flex items-center justify-between gap-3 w-full">
+            <div class="flex items-center gap-3 min-w-0 flex-1">
+              <div class="w-11 h-11 rounded-2xl bg-amber-400 text-gray-950 flex items-center justify-center text-2xl font-extrabold flex-shrink-0">
                 🛵
               </div>
-              <div class="min-w-0">
-                <span class="text-[10px] font-extrabold uppercase text-emerald-700 dark:text-emerald-300">✅ Order Accepted • Delivery Partner</span>
+              <div class="min-w-0 flex-1">
+                <span class="text-[10px] font-extrabold uppercase text-emerald-700 dark:text-emerald-300 block truncate">✅ Order Accepted • Delivery Partner</span>
                 <h4 class="font-extrabold text-sm sm:text-base text-gray-900 dark:text-white truncate">${escapeHTML(order.riderName)}</h4>
-                <p class="text-xs font-bold text-gray-600 dark:text-gray-300">📞 ${escapeHTML(order.riderPhone)}</p>
+                <p class="text-xs font-bold text-gray-600 dark:text-gray-300 truncate">📞 ${escapeHTML(order.riderPhone)}</p>
               </div>
             </div>
             <a href="tel:${escapeHTML(order.riderPhone)}" class="px-3.5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold shadow flex items-center gap-1 flex-shrink-0">
@@ -1899,22 +2203,24 @@
           </div>
         `
         : `
-          <div class="p-4 rounded-2xl bg-gray-100 dark:bg-[#192432] border border-dashed border-gray-300 dark:border-gray-700 flex items-center gap-3">
+          <div class="p-3.5 rounded-2xl bg-gray-100 dark:bg-[#192432] border border-dashed border-gray-300 dark:border-gray-700 flex items-center gap-3 w-full">
             <div class="w-11 h-11 rounded-2xl bg-amber-400/20 text-amber-600 dark:text-amber-300 flex items-center justify-center text-xl flex-shrink-0">
               ⏳
             </div>
-            <div class="min-w-0">
-              <span class="text-[10px] font-extrabold uppercase text-amber-600 dark:text-amber-400">Assigning Delivery Partner...</span>
+            <div class="min-w-0 flex-1">
+              <span class="text-[10px] font-extrabold uppercase text-amber-600 dark:text-amber-400 block">Assigning Delivery Partner...</span>
               <h4 class="font-extrabold text-xs sm:text-sm text-gray-900 dark:text-white">डिलीवरी पार्टनर कन्फर्मेशन की प्रतीक्षा है</h4>
-              <p class="text-[11px] text-gray-500 dark:text-gray-400 mt-0.5">ऑर्डर Accept होते ही डिलीवरी पार्टनर का नाम और मोबाइल नंबर यहाँ दिखेगा।</p>
+              <p class="text-[11px] text-gray-500 dark:text-gray-400 mt-0.5 break-words">ऑर्डर Accept होते ही डिलीवरी पार्टनर का नाम और मोबाइल नंबर यहाँ दिखेगा।</p>
             </div>
           </div>
         `;
 
       body.innerHTML = `
+        ${orderSelectorHTML}
+
         <!-- Live ETA & Progress Bar -->
-        <div class="p-4 rounded-2xl bg-gradient-to-r from-[#12261d] to-[#1e3a2d] text-white">
-          <div class="flex items-center justify-between gap-2 mb-2">
+        <div class="p-4 rounded-2xl bg-gradient-to-r from-[#12261d] to-[#1e3a2d] text-white w-full">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
             <span class="text-xs font-extrabold text-amber-300 uppercase">Live Order Status</span>
             <span class="px-2.5 py-0.5 rounded-full bg-emerald-500/25 text-emerald-300 text-xs font-extrabold">${escapeHTML(order.status)}</span>
           </div>
@@ -1928,24 +2234,24 @@
         ${riderCardHTML}
 
         <!-- Live Google Map View -->
-        <div class="rounded-2xl overflow-hidden border border-gray-200 dark:border-gray-700">
-          <div class="bg-gray-100 dark:bg-[#192432] px-3 py-2 flex items-center justify-between text-xs font-bold">
-            <span>🗺️ Live Delivery Location Map</span>
-            <a href="${escapeHTML(mapDirect)}" target="_blank" class="text-blue-600 dark:text-blue-400 underline">Open Map ↗</a>
+        <div class="rounded-2xl overflow-hidden border border-gray-200 dark:border-gray-700 w-full">
+          <div class="bg-gray-100 dark:bg-[#192432] px-3 py-2 flex items-center justify-between gap-2 text-xs font-bold">
+            <span class="truncate">🗺️ Live Delivery Location Map</span>
+            <a href="${escapeHTML(mapDirect)}" target="_blank" class="text-blue-600 dark:text-blue-400 underline flex-shrink-0">Open Map ↗</a>
           </div>
           <iframe src="${escapeHTML(mapEmbed)}" class="w-full h-40 border-0" loading="lazy"></iframe>
         </div>
 
         <!-- 5-Step Live Timeline -->
-        <div class="space-y-2">
+        <div class="space-y-2 w-full">
           ${stepLabels.map((st, idx) => {
             const done = idx <= currentStepIdx;
             return `
-              <div class="flex items-start gap-3 p-2.5 rounded-xl ${done ? 'bg-emerald-50/70 dark:bg-emerald-950/30 border border-emerald-200/70 dark:border-emerald-800/50' : 'opacity-45'}">
-                <span class="text-lg">${st.icon}</span>
-                <div class="min-w-0">
+              <div class="flex items-start gap-3 p-2.5 rounded-xl w-full ${done ? 'bg-emerald-50/70 dark:bg-emerald-950/30 border border-emerald-200/70 dark:border-emerald-800/50' : 'opacity-45'}">
+                <span class="text-lg flex-shrink-0">${st.icon}</span>
+                <div class="min-w-0 flex-1">
                   <div class="text-xs font-extrabold text-gray-900 dark:text-white">${st.title}</div>
-                  <div class="text-[11px] text-gray-500 dark:text-gray-400">${st.desc}</div>
+                  <div class="text-[11px] text-gray-500 dark:text-gray-400 break-words">${st.desc}</div>
                 </div>
               </div>
             `;
@@ -1953,7 +2259,7 @@
         </div>
 
         <!-- Order Summary -->
-        <div class="p-3.5 rounded-2xl bg-gray-50 dark:bg-[#0f1722] border border-gray-200 dark:border-gray-800 text-xs space-y-1">
+        <div class="p-3.5 rounded-2xl bg-gray-50 dark:bg-[#0f1722] border border-gray-200 dark:border-gray-800 text-xs space-y-1 w-full">
           <div class="font-extrabold text-gray-900 dark:text-white">👤 ${escapeHTML(order.customerName)} (${escapeHTML(order.customerMobile)})</div>
           <div class="text-gray-500 break-words">🏠 ${escapeHTML(order.address)}</div>
           <div class="pt-1 font-extrabold text-brand">Total Amount: ₹${order.grandTotal}</div>
@@ -1962,7 +2268,7 @@
     }
 
     // =========================================================================
-    // 12. FULL-SCREEN ADMIN PANEL (OPENED BY DOUBLE-CLICKING TOP HEADER LOGO)
+    // 11. FULL-SCREEN ADMIN PANEL (OPENED BY DOUBLE-CLICKING TOP HEADER LOGO)
     // =========================================================================
     function openAdminModal() {
       isAdminAuthenticated = false;
@@ -2049,7 +2355,7 @@
 
       if (!appState.orders.length) {
         list.innerHTML = `
-          <div class="bg-[#141e2b] rounded-2xl p-6 text-center border border-gray-800">
+          <div class="bg-[#141e2b] rounded-2xl p-6 text-center border border-gray-800 w-full">
             <p class="text-sm font-bold text-gray-300">अभी तक कोई ऑर्डर रिकॉर्ड नहीं है।</p>
           </div>
         `;
@@ -2085,7 +2391,7 @@
     }
 
     // =========================================================================
-    // 13. DEDICATED DELIVERY PARTNER PORTAL (ACCEPT ORDER & LIVE DELIVERY ONLY)
+    // 12. DEDICATED DELIVERY PARTNER PORTAL (ACCEPT ORDER & LIVE DELIVERY ONLY)
     // =========================================================================
     function openDeliveryPartnerModal() {
       isPartnerAuthenticated = false;
@@ -2154,7 +2460,7 @@
 
       if (!appState.orders.length) {
         list.innerHTML = `
-          <div class="bg-[#141e2b] rounded-2xl p-8 text-center border border-gray-800">
+          <div class="bg-[#141e2b] rounded-2xl p-8 text-center border border-gray-800 w-full">
             <div class="text-4xl mb-2">🛵</div>
             <p class="text-sm font-bold text-gray-300">अभी कोई नया ऑर्डर डिलीवरी के लिए उपलब्ध नहीं है।</p>
             <p class="text-xs text-gray-500 mt-1">जैसे ही कोई ग्राहक ऑर्डर करेगा, वह यहाँ दिखेगा और आप उसे Accept कर सकेंगे।</p>
@@ -2313,12 +2619,12 @@
       list.innerHTML = appState.products.map(p => {
         const imgs = Array.isArray(p.images) ? p.images : [];
         return `
-          <div class="p-3.5 rounded-xl border border-gray-800 bg-[#0d141e] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div class="flex items-center gap-3 min-w-0">
+          <div class="p-3.5 rounded-xl border border-gray-800 bg-[#0d141e] flex flex-col sm:flex-row sm:items-center justify-between gap-3 w-full min-w-0">
+            <div class="flex items-center gap-3 min-w-0 flex-1">
               <img src="${escapeHTML(imgs[0] || OFFICIAL_LOGO_URL)}" onerror="this.src=getFallbackLogoDataURI()" class="w-12 h-12 rounded-xl object-cover bg-white flex-shrink-0" />
-              <div class="min-w-0">
+              <div class="min-w-0 flex-1">
                 <div class="flex items-center gap-2 flex-wrap">
-                  <span class="font-extrabold text-sm text-white">${escapeHTML(p.name)}</span>
+                  <span class="font-extrabold text-sm text-white break-words">${escapeHTML(p.name)}</span>
                   <span class="text-xs font-extrabold text-emerald-300 bg-emerald-950 px-2 py-0.5 rounded">₹${p.price}</span>
                   <span class="text-[11px] font-bold text-amber-300 bg-amber-950/60 px-2 py-0.5 rounded">${escapeHTML(p.cat)}</span>
                   <span class="text-[10px] text-gray-400">(${imgs.length}/5 Photos)</span>
@@ -2479,8 +2785,8 @@
       list.innerHTML = appState.categories.map((catObj, idx) => {
         const imgs = Array.isArray(catObj.images) ? catObj.images : [];
         return `
-          <div class="p-3.5 rounded-2xl border border-gray-800 bg-[#0d141e] space-y-2.5">
-            <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="p-3.5 rounded-2xl border border-gray-800 bg-[#0d141e] space-y-2.5 w-full min-w-0">
+            <div class="flex flex-wrap items-center justify-between gap-2 w-full">
               <div class="flex items-center gap-2 flex-1 min-w-0">
                 <img src="${escapeHTML(imgs[0] || OFFICIAL_LOGO_URL)}" onerror="this.src=getFallbackLogoDataURI()" class="w-9 h-9 rounded-lg object-cover bg-white flex-shrink-0" />
                 <input id="catNameEdit-${idx}" type="text" value="${escapeHTML(catObj.name)}" class="px-3 py-1.5 rounded-xl border border-gray-700 bg-[#141e2b] text-white text-xs sm:text-sm font-bold flex-1 min-w-0" />
@@ -2490,9 +2796,9 @@
                 <button onclick="deleteCategoryObj(${idx})" class="px-3 py-1.5 rounded-xl bg-red-900/80 text-red-100 text-xs font-bold">Delete</button>
               </div>
             </div>
-            <div class="grid grid-cols-1 sm:grid-cols-5 gap-2">
+            <div class="grid grid-cols-1 sm:grid-cols-5 gap-2 w-full">
               ${[0, 1, 2, 3, 4].map(i => `
-                <input id="catImgEdit-${idx}-${i}" type="url" value="${escapeHTML(imgs[i] || "")}" placeholder="Photo ${i + 1} URL" class="px-2.5 py-1.5 rounded-lg border border-gray-700 bg-[#141e2b] text-white text-[11px]" />
+                <input id="catImgEdit-${idx}-${i}" type="url" value="${escapeHTML(imgs[i] || "")}" placeholder="Photo ${i + 1} URL" class="w-full min-w-0 px-2.5 py-1.5 rounded-lg border border-gray-700 bg-[#141e2b] text-white text-[11px]" />
               `).join("")}
             </div>
           </div>
@@ -2541,14 +2847,14 @@
     function renderAdminCoupons() {
       const list = document.getElementById("adminCouponList");
       list.innerHTML = appState.coupons.map((c, idx) => `
-        <div class="p-3.5 rounded-xl border border-gray-800 bg-[#0d141e] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div>
+        <div class="p-3.5 rounded-xl border border-gray-800 bg-[#0d141e] flex flex-col sm:flex-row sm:items-center justify-between gap-3 w-full min-w-0">
+          <div class="min-w-0 flex-1">
             <div class="flex items-center gap-2 flex-wrap">
               <span class="px-2.5 py-0.5 rounded bg-amber-400 text-gray-950 font-extrabold text-xs">${escapeHTML(c.code)}</span>
               <span class="text-xs font-bold text-gray-200">${c.type === "freedel" ? "FREE Delivery" : c.type === "flat" ? `Flat ₹${c.value} OFF` : `${c.value}% OFF`}</span>
               <span class="text-[11px] text-gray-400">Min: ₹${c.minOrder}</span>
             </div>
-            <p class="text-xs text-gray-400 mt-1">${escapeHTML(c.desc)}</p>
+            <p class="text-xs text-gray-400 mt-1 break-words">${escapeHTML(c.desc)}</p>
           </div>
           <div class="flex flex-wrap items-center gap-2 flex-shrink-0">
             <button onclick="toggleCouponStatus(${idx})" class="px-3 py-1.5 rounded-lg text-xs font-bold ${c.active ? 'bg-emerald-900/70 text-emerald-200' : 'bg-gray-800 text-gray-400'}">
@@ -2755,7 +3061,7 @@
         error: "bg-red-600 text-white border-red-300",
         info: "bg-gray-900 text-white border-amber-400/50"
       };
-      toast.className = `toast-animate pointer-events-auto px-4 py-2.5 rounded-2xl border shadow-xl text-xs sm:text-sm font-bold text-center break-words ${styles[type] || styles.info}`;
+      toast.className = `toast-animate pointer-events-auto w-full px-4 py-2.5 rounded-2xl border shadow-xl text-xs sm:text-sm font-bold text-center break-words ${styles[type] || styles.info}`;
       toast.textContent = message;
       container.appendChild(toast);
 
@@ -2802,6 +3108,8 @@
     // =========================================================================
     // 15. INITIALIZE ON PAGE LOAD
     // =========================================================================
+    // 15. INITIALIZE ON PAGE LOAD (FAST RENDER + 1.15s PRO REVEAL)
+    // =========================================================================
     window.addEventListener("DOMContentLoaded", () => {
       applyDarkModeState();
       applyStoreSettings();
@@ -2814,7 +3122,7 @@
       setupLogoDoubleTap();
 
       document.getElementById("searchInput").addEventListener("input", renderMenu);
-      setTimeout(dismissSplash, 2100);
+      setTimeout(dismissSplash, 1150);
     });
   </script>
 </body>
