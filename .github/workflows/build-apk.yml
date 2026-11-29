@@ -29,34 +29,19 @@ jobs:
           distribution: 'temurin'
           java-version: '17'
 
-      - name: Setup Android SDK
-        uses: android-actions/setup-android@v3
-
-      - name: Initialize SHRAYNEX Android Wrapper
+      - name: Initialize SHRAYNEX Android Project
         run: |
           mkdir -p shraynex-app/www
           cd shraynex-app
           echo "<h1>SHRAYNEX</h1>" > www/index.html
           npm init -y
           npm install @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6
-          cat << 'EOF' > capacitor.config.json
-          {
-            "appId": "in.rkyshree.shraynex",
-            "appName": "SHRAYNEX",
-            "webDir": "www",
-            "server": {
-              "url": "https://www.rkyshree.in/Resell",
-              "cleartext": true
-            },
-            "android": {
-              "allowMixedContent": true
-            }
-          }
-          EOF
+          node -e 'require("fs").writeFileSync("capacitor.config.json", JSON.stringify({ appId: "in.rkyshree.shraynex", appName: "SHRAYNEX", webDir: "www", server: { url: "https://www.rkyshree.in/Resell", cleartext: true }, android: { allowMixedContent: true } }, null, 2))'
           npx cap add android
 
       - name: Build Installable APK
         run: |
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null 2>&1 || true
           cd shraynex-app/android
           chmod +x gradlew
           ./gradlew assembleDebug
@@ -69,9 +54,10 @@ jobs:
           path: SHRAYNEX.apk
 
       - name: Publish SHRAYNEX.apk to GitHub Releases
+        continue-on-error: true
         uses: softprops/action-gh-release@v2
         with:
           tag_name: v1.0.${{ github.run_number }}
           name: SHRAYNEX App v1.0.${{ github.run_number }}
-          body: "Official SHRAYNEX Android APK (Auto-built via GitHub Actions)"
+          body: "Official SHRAYNEX Android APK"
           files: SHRAYNEX.apk
