@@ -1,0 +1,77 @@
+name: Build SHRAYNEX Android APK
+
+on:
+  push:
+    branches:
+      - main
+      - master
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-apk:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Setup Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Initialize SHRAYNEX Android Wrapper
+        run: |
+          mkdir -p shraynex-app/www
+          cd shraynex-app
+          echo "<h1>SHRAYNEX</h1>" > www/index.html
+          npm init -y
+          npm install @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6
+          cat << 'EOF' > capacitor.config.json
+          {
+            "appId": "in.rkyshree.shraynex",
+            "appName": "SHRAYNEX",
+            "webDir": "www",
+            "server": {
+              "url": "https://www.rkyshree.in/Resell",
+              "cleartext": true
+            },
+            "android": {
+              "allowMixedContent": true
+            }
+          }
+          EOF
+          npx cap add android
+
+      - name: Build Installable APK
+        run: |
+          cd shraynex-app/android
+          chmod +x gradlew
+          ./gradlew assembleDebug
+          cp app/build/outputs/apk/debug/app-debug.apk ../../SHRAYNEX.apk
+
+      - name: Upload APK to Workflow Artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: SHRAYNEX-APK
+          path: SHRAYNEX.apk
+
+      - name: Publish SHRAYNEX.apk to GitHub Releases
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.0.${{ github.run_number }}
+          name: SHRAYNEX App v1.0.${{ github.run_number }}
+          body: "Official SHRAYNEX Android APK (Auto-built via GitHub Actions)"
+          files: SHRAYNEX.apk
