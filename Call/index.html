@@ -1,0 +1,1520 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SHRAYNEX AI Voice Call Agent | rkyshree.in</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            display: ['Plus Jakarta Sans', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            obsidian: '#090D16',
+            card: '#111827',
+            cardHover: '#161F33',
+            gold: {
+              400: '#FBBF24',
+              500: '#F59E0B',
+              600: '#D97706',
+            }
+          },
+          animation: {
+            'pulse-slow': 'pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+            'ripple': 'ripple 1.8s infinite ease-out',
+          },
+          keyframes: {
+            ripple: {
+              '0%': { transform: 'scale(0.95)', opacity: '0.75' },
+              '100%': { transform: 'scale(1.55)', opacity: '0' },
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    /* Custom subtle scrollbars and audio equalizer bars */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #090D16;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #1F2937;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #374151;
+    }
+
+    @keyframes eqBounce {
+      0%, 100% { height: 6px; }
+      50% { height: 28px; }
+    }
+    .eq-bar {
+      width: 4px;
+      border-radius: 9999px;
+      transition: height 0.15s ease;
+    }
+    .eq-active .eq-bar:nth-child(1) { animation: eqBounce 0.65s infinite ease-in-out 0.0s; }
+    .eq-active .eq-bar:nth-child(2) { animation: eqBounce 0.55s infinite ease-in-out 0.15s; }
+    .eq-active .eq-bar:nth-child(3) { animation: eqBounce 0.75s infinite ease-in-out 0.3s; }
+    .eq-active .eq-bar:nth-child(4) { animation: eqBounce 0.50s infinite ease-in-out 0.1s; }
+    .eq-active .eq-bar:nth-child(5) { animation: eqBounce 0.68s infinite ease-in-out 0.25s; }
+    .eq-active .eq-bar:nth-child(6) { animation: eqBounce 0.58s infinite ease-in-out 0.05s; }
+    .eq-active .eq-bar:nth-child(7) { animation: eqBounce 0.72s infinite ease-in-out 0.2s; }
+  </style>
+</head>
+<body class="bg-obsidian text-slate-100 font-sans antialiased selection:bg-amber-500/30 selection:text-amber-200 overflow-x-hidden">
+
+  <!-- Toast Notification Container (Replaces alert) -->
+  <div id="toast-container" class="fixed top-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+  <!-- Top Navigation Header -->
+  <header class="sticky top-0 z-40 bg-obsidian/90 backdrop-blur-md border-b border-slate-800/80">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
+      <!-- Brand Identity -->
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-400 via-amber-500 to-amber-700 flex items-center justify-center shadow-lg shadow-amber-500/20 shrink-0">
+          <svg class="w-6 h-6 text-slate-950" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 6.75c0 8.284 6.716 15 15 15h2.25a2.25 2.25 0 002.25-2.25v-1.372c0-.516-.351-.966-.852-1.091l-4.423-1.106c-.44-.11-.902.055-1.173.417l-.97 1.293c-.282.376-.769.542-1.21.38a12.035 12.035 0 01-7.143-7.143c-.162-.441.004-.928.38-1.21l1.293-.97c.363-.271.527-.734.417-1.173L6.963 3.102a1.125 1.125 0 00-1.091-.852H4.5A2.25 2.25 0 002.25 4.5v2.25z" />
+          </svg>
+        </div>
+        <div class="truncate">
+          <div class="flex items-center gap-2">
+            <h1 class="font-display font-bold text-base sm:text-lg tracking-tight text-white truncate">
+              SHRAYNEX <span class="text-amber-400">AI Call Agent</span>
+            </h1>
+            <span class="hidden md:inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-medium bg-amber-500/10 text-amber-300 border border-amber-500/25">
+              Golden Team
+            </span>
+          </div>
+          <p class="text-xs text-slate-400 truncate">
+            Connected to <a href="https://www.rkyshree.in" target="_blank" rel="noopener" class="text-amber-400 hover:underline">rkyshree.in</a> &amp; <a href="https://www.rkyshree.in/Resell" target="_blank" rel="noopener" class="text-amber-400 hover:underline">/Resell</a>
+          </p>
+        </div>
+      </div>
+
+      <!-- Right Controls: Verified Caller ID & SIM Bridge Guide -->
+      <div class="flex items-center gap-2 sm:gap-3 shrink-0">
+        <button id="open-callerid-modal-btn" type="button" class="flex items-center gap-2 px-3 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700/80 text-xs sm:text-sm transition">
+          <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+          <span class="hidden sm:inline text-slate-400">Caller ID:</span>
+          <span id="header-caller-number" class="font-mono font-semibold text-white">+91 98765 43210</span>
+        </button>
+
+        <button id="open-sim-bridge-btn" type="button" class="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/30 text-amber-300 text-xs sm:text-sm font-medium transition">
+          <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 1.5H8.25A2.25 2.25 0 006 3.75v16.5a2.25 2.25 0 002.25 2.25h7.5A2.25 2.25 0 0018 20.25V3.75a2.25 2.25 0 00-2.25-2.25H13.5m-3 0V3h3V1.5m-3 0h3m-3 18.75h3" />
+          </svg>
+          <span class="hidden md:inline">Connect Original SIM</span>
+          <span class="md:hidden">SIM Setup</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+
+    <!-- Top Info Banner explaining Original Number Caller ID + Live AI Voice -->
+    <div class="rounded-2xl bg-gradient-to-r from-slate-900 via-slate-900 to-amber-950/30 border border-slate-800 p-4 sm:p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+      <div class="space-y-1">
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
+            100% Natural Human-Like Voice
+          </span>
+          <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-500/15 text-amber-300 border border-amber-500/30">
+            6 Indian Languages Supported
+          </span>
+        </div>
+        <h2 class="font-display font-bold text-lg sm:text-xl text-white">
+          Apne Original Number Se AI Voice Call Karein — Hindi, English, Bhojpuri, Telugu, Urdu &amp; Marathi Mein
+        </h2>
+        <p class="text-xs sm:text-sm text-slate-400 max-w-3xl">
+          Is studio se aap turant <strong>Live Real-Time AI Phone Call</strong> test kar sakte hain jo <span class="text-slate-200">rkyshree.in</span> aur <span class="text-slate-200">rkyshree.in/Resell</span> ke baare mein bilkul asli insaan ki tarah baat karta hai, aur <button type="button" id="inline-sim-link" class="text-amber-400 underline hover:text-amber-300">Verified Caller ID Bridge</button> se seedha aapke apne mobile number se customers ko call lagata hai.
+        </p>
+      </div>
+      <div class="flex flex-wrap sm:flex-nowrap items-center gap-2 shrink-0">
+        <div class="px-3.5 py-2 rounded-xl bg-slate-950/80 border border-slate-800 text-center">
+          <div class="text-[11px] text-slate-400">Active Knowledge</div>
+          <div class="text-xs font-semibold text-amber-400">rkyshree.in + /Resell</div>
+        </div>
+        <div class="px-3.5 py-2 rounded-xl bg-slate-950/80 border border-slate-800 text-center">
+          <div class="text-[11px] text-slate-400">Voice Engine</div>
+          <div class="text-xs font-semibold text-emerald-400">Gemini Live Native Audio</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Primary 12-Column Grid -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+      <!-- LEFT COLUMN (7 Cols): Call Configuration & Multilingual Studio -->
+      <div class="lg:col-span-7 space-y-5">
+
+        <!-- Card 1: Caller ID & Lead Target -->
+        <section class="rounded-2xl bg-card border border-slate-800/90 p-5 shadow-xl">
+          <div class="flex items-center justify-between gap-2 mb-4">
+            <div class="flex items-center gap-2.5">
+              <span class="w-7 h-7 rounded-lg bg-amber-500/15 text-amber-400 font-display font-bold text-sm flex items-center justify-center border border-amber-500/30">1</span>
+              <h3 class="font-display font-bold text-base sm:text-lg text-white">Original Number &amp; Customer Details</h3>
+            </div>
+            <span class="text-xs text-emerald-400 font-medium flex items-center gap-1">
+              <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.857-9.809a.75.75 0 00-1.214-.882l-3.483 4.79-1.88-1.88a.75.75 0 10-1.06 1.061l2.5 2.5a.75.75 0 001.137-.089l4-5.5z" clip-rule="evenodd"/></svg>
+              Caller ID Masked
+            </span>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <!-- Your Original Caller Number -->
+            <div>
+              <label for="your-number-input" class="block text-xs font-medium text-slate-300 mb-1.5">
+                Aapka Original Mobile Number (Caller ID)
+              </label>
+              <div class="relative flex items-center">
+                <input id="your-number-input" type="tel" value="+91 98765 43210" placeholder="+91 98XXXXXXXX"
+                  class="w-full rounded-xl bg-slate-950 border border-slate-700 focus:border-amber-500 focus:ring-2 focus:ring-amber-500/20 px-3.5 py-2.5 text-sm font-mono text-white outline-none transition" />
+                <button id="verify-number-btn" type="button" class="absolute right-2 px-2.5 py-1 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-500/30 text-[11px] font-semibold transition">
+                  Verified ✓
+                </button>
+              </div>
+              <p class="text-[11px] text-slate-400 mt-1">Customer ke phone par yahi number dikhega.</p>
+            </div>
+
+            <!-- Customer Name -->
+            <div>
+              <label for="customer-name-input" class="block text-xs font-medium text-slate-300 mb-1.5">
+                Customer / Lead Ka Naam
+              </label>
+              <input id="customer-name-input" type="text" value="Rahul Sharma" placeholder="e.g. Rahul Sharma"
+                class="w-full rounded-xl bg-slate-950 border border-slate-700 focus:border-amber-500 focus:ring-2 focus:ring-amber-500/20 px-3.5 py-2.5 text-sm text-white outline-none transition" />
+              <p class="text-[11px] text-slate-400 mt-1">AI call par customer ko unke naam se bulayega.</p>
+            </div>
+
+            <!-- Customer Phone Number -->
+            <div>
+              <label for="customer-phone-input" class="block text-xs font-medium text-slate-300 mb-1.5">
+                Customer Mobile Number (Jisko Call Karna Hai)
+              </label>
+              <input id="customer-phone-input" type="tel" value="+91 91234 56789" placeholder="+91 9XXXXXXXXX"
+                class="w-full rounded-xl bg-slate-950 border border-slate-700 focus:border-amber-500 focus:ring-2 focus:ring-amber-500/20 px-3.5 py-2.5 text-sm font-mono text-white outline-none transition" />
+            </div>
+
+            <!-- Quick Sample Leads Selector -->
+            <div>
+              <label for="sample-lead-select" class="block text-xs font-medium text-slate-300 mb-1.5">
+                Quick Demo Lead Preset (Auto-Set Language)
+              </label>
+              <select id="sample-lead-select" class="w-full rounded-xl bg-slate-950 border border-slate-700 focus:border-amber-500 px-3.5 py-2.5 text-sm text-white outline-none transition">
+                <option value="hindi">Rahul Sharma — Hindi (Resell Earning Inquiry)</option>
+                <option value="bhojpuri">Ramesh Yadav — Bhojpuri (Part-Time Kamai)</option>
+                <option value="telugu">Karthik Reddy — Telugu (Demat &amp; Resell)</option>
+                <option value="urdu">Zaid Khan — Urdu (Zero Investment Work)</option>
+                <option value="marathi">Sneha Patil — Marathi (Credit Card &amp; Resell)</option>
+                <option value="english">Vikram Nair — English (Partner Onboarding)</option>
+              </select>
+            </div>
+          </div>
+        </section>
+
+        <!-- Card 2: Language & Natural Human Voice Selection -->
+        <section class="rounded-2xl bg-card border border-slate-800/90 p-5 shadow-xl">
+          <div class="flex items-center justify-between gap-2 mb-4">
+            <div class="flex items-center gap-2.5">
+              <span class="w-7 h-7 rounded-lg bg-amber-500/15 text-amber-400 font-display font-bold text-sm flex items-center justify-center border border-amber-500/30">2</span>
+              <h3 class="font-display font-bold text-base sm:text-lg text-white">Bhasha (Language) &amp; Asli Human Voice</h3>
+            </div>
+            <span class="text-xs text-slate-400">Auto-adapts to customer's language</span>
+          </div>
+
+          <!-- 6 Language Selector Grid -->
+          <label class="block text-xs font-medium text-slate-300 mb-2">Baat Karne Ki Bhasha Chunein (6 Languages):</label>
+          <div id="language-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5 mb-5">
+            <!-- Buttons injected/enhanced via JS -->
+          </div>
+
+          <!-- Voice Persona Selector -->
+          <label class="block text-xs font-medium text-slate-300 mb-2">AI Agent Ki Awaaz (100% Natural Tone):</label>
+          <div id="voice-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 mb-5">
+            <!-- Voice options rendered via JS -->
+          </div>
+
+          <!-- Campaign Pitch / Script Goal -->
+          <div>
+            <div class="flex items-center justify-between mb-2">
+              <label class="text-xs font-medium text-slate-300">Call Ka Topic / Script Mode:</label>
+              <span class="text-[11px] text-amber-400">Synced with rkyshree.in</span>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 mb-3" id="campaign-mode-buttons">
+              <button type="button" data-mode="resell" class="mode-btn active-mode text-left p-3 rounded-xl border border-amber-500 bg-amber-500/10 transition">
+                <div class="text-xs font-bold text-amber-300">1. Resell Partner Pitch</div>
+                <div class="text-[11px] text-slate-300 mt-0.5">rkyshree.in/Resell earning</div>
+              </button>
+              <button type="button" data-mode="demat" class="mode-btn text-left p-3 rounded-xl border border-slate-800 bg-slate-950/70 hover:border-slate-700 transition">
+                <div class="text-xs font-bold text-white">2. Demat &amp; SIP Guide</div>
+                <div class="text-[11px] text-slate-400 mt-0.5">Upstox, Bajaj, StockGro</div>
+              </button>
+              <button type="button" data-mode="creditcard" class="mode-btn text-left p-3 rounded-xl border border-slate-800 bg-slate-950/70 hover:border-slate-700 transition">
+                <div class="text-xs font-bold text-white">3. Credit Card Advisor</div>
+                <div class="text-[11px] text-slate-400 mt-0.5">SBI, HDFC, Axis, IDFC</div>
+              </button>
+            </div>
+
+            <!-- Custom Extra Instructions -->
+            <div>
+              <label for="custom-instruction-input" class="block text-xs font-medium text-slate-400 mb-1">
+                Extra Custom Offer / Note (Optional — AI isko call par bolega):
+              </label>
+              <input id="custom-instruction-input" type="text"
+                value="Aaj free registration karne par first Demat referral pe ₹500 extra bonus milega."
+                placeholder="Koi special offer ya baat likhein..."
+                class="w-full rounded-xl bg-slate-950 border border-slate-800 focus:border-amber-500 px-3.5 py-2 text-xs sm:text-sm text-slate-200 outline-none transition" />
+            </div>
+          </div>
+        </section>
+
+        <!-- Primary CTA Bar -->
+        <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+          <button id="start-call-btn" type="button"
+            class="flex-1 py-4 px-6 rounded-2xl bg-gradient-to-r from-emerald-500 to-emerald-600 hover:from-emerald-400 hover:to-emerald-500 text-slate-950 font-display font-extrabold text-base sm:text-lg shadow-lg shadow-emerald-500/25 flex items-center justify-center gap-3 transition transform active:scale-[0.99]">
+            <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24">
+              <path d="M20.01 15.38c-1.23 0-2.42-.2-3.53-.56a.977.977 0 00-1.01.24l-1.57 1.97c-2.83-1.35-5.48-3.9-6.89-6.83l1.95-1.66c.27-.28.35-.67.24-1.02-.37-1.11-.56-2.3-.56-3.53 0-.54-.45-.99-.99-.99H4.19C3.65 3 3 3.24 3 3.99 3 13.28 10.73 21 20.01 21c.71 0 .99-.63.99-1.18v-3.45c0-.54-.45-.99-.99-.99z"/>
+            </svg>
+            <span>Start Live AI Call Now (Speak &amp; Listen)</span>
+          </button>
+
+          <button id="queue-outbound-btn" type="button"
+            class="py-4 px-5 rounded-2xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-amber-300 font-semibold text-sm flex items-center justify-center gap-2 transition">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+            <span>Add to Auto-Dial Queue</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- RIGHT COLUMN (5 Cols): Realistic Smartphone Call Screen & Live Transcript -->
+      <div class="lg:col-span-5">
+        <div class="rounded-[2rem] bg-gradient-to-b from-slate-900 via-slate-950 to-obsidian border-2 border-slate-800 shadow-2xl overflow-hidden flex flex-col">
+
+          <!-- Smartphone Status Bar -->
+          <div class="px-6 pt-3 pb-2 flex items-center justify-between text-[11px] text-slate-400 border-b border-slate-800/60 bg-slate-950/70">
+            <span class="font-mono font-semibold text-slate-300">Jio 5G • VoLTE HD</span>
+            <div class="flex items-center gap-1.5">
+              <span id="call-mode-badge" class="px-2 py-0.5 rounded-full bg-slate-800 text-slate-300 text-[10px] font-medium">
+                Standby
+              </span>
+            </div>
+          </div>
+
+          <!-- Active Call Header Display -->
+          <div class="p-6 text-center relative bg-gradient-to-b from-amber-500/5 to-transparent">
+            <!-- Caller ID Tag -->
+            <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-slate-900 border border-slate-800 text-[11px] text-slate-300 mb-4">
+              <span class="text-slate-400">Calling via:</span>
+              <span id="phone-caller-id-display" class="font-mono font-semibold text-amber-400">+91 98765 43210</span>
+            </div>
+
+            <!-- Pulsing Avatar -->
+            <div class="relative w-24 h-24 mx-auto mb-3 flex items-center justify-center">
+              <div id="avatar-pulse-ring" class="hidden absolute inset-0 rounded-full bg-emerald-500/30 animate-ripple"></div>
+              <div class="relative w-20 h-20 rounded-full bg-gradient-to-br from-amber-400 to-amber-600 flex items-center justify-center text-slate-950 font-display font-extrabold text-2xl shadow-lg shadow-amber-500/20">
+                <span id="phone-avatar-initials">RS</span>
+              </div>
+            </div>
+
+            <h4 id="phone-customer-name" class="font-display font-bold text-xl text-white">Rahul Sharma</h4>
+            <p id="phone-customer-number" class="font-mono text-xs text-slate-400 mt-0.5">+91 91234 56789</p>
+
+            <!-- Status & Timer -->
+            <div class="mt-3 flex items-center justify-center gap-2">
+              <span id="call-status-dot" class="w-2 h-2 rounded-full bg-slate-500"></span>
+              <span id="call-status-text" class="text-xs font-medium text-slate-300">Ready to Dial • Hindi (Aarav)</span>
+              <span id="call-timer" class="font-mono text-xs font-bold text-emerald-400 hidden">00:00</span>
+            </div>
+
+            <!-- Live Audio Waveform Equalizer -->
+            <div id="audio-equalizer" class="mt-4 h-8 flex items-center justify-center gap-1.5">
+              <div class="eq-bar bg-amber-400/50"></div>
+              <div class="eq-bar bg-amber-400/70"></div>
+              <div class="eq-bar bg-emerald-400"></div>
+              <div class="eq-bar bg-amber-400"></div>
+              <div class="eq-bar bg-emerald-400"></div>
+              <div class="eq-bar bg-amber-400/70"></div>
+              <div class="eq-bar bg-amber-400/50"></div>
+            </div>
+          </div>
+
+          <!-- Live Call Transcript Box -->
+          <div class="px-4 pb-3">
+            <div class="flex items-center justify-between mb-1.5 px-1">
+              <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Live Call Conversation</span>
+              <button id="clear-transcript-btn" type="button" class="text-[11px] text-slate-500 hover:text-slate-300">Clear</button>
+            </div>
+            <div id="transcript-box" class="h-56 overflow-y-auto rounded-2xl bg-slate-950/90 border border-slate-800/90 p-3.5 space-y-2.5 text-xs">
+              <div class="text-center text-slate-500 py-8 px-4">
+                <p class="font-medium text-slate-400 mb-1">AI Call Agent Ready Hai</p>
+                <p>Click <span class="text-emerald-400 font-semibold">"Start Live AI Call Now"</span> to talk using your microphone, or tap any customer reply below during the call.</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Quick Customer Test Prompts (Works during active call even without mic!) -->
+          <div class="px-4 pb-3">
+            <div class="text-[11px] text-slate-400 mb-1.5 px-1">Simulate Customer Reply (Tap to Speak/Send):</div>
+            <div id="quick-replies-container" class="flex flex-wrap gap-1.5">
+              <!-- Populated dynamically based on selected language -->
+            </div>
+          </div>
+
+          <!-- In-Call Text Input (For silent testing or noisy rooms) -->
+          <form id="in-call-text-form" class="px-4 pb-4 flex items-center gap-2">
+            <input id="in-call-text-input" type="text" placeholder="Type customer reply during call..."
+              class="flex-1 rounded-xl bg-slate-900 border border-slate-800 focus:border-amber-500 px-3 py-2 text-xs text-white outline-none" />
+            <button type="submit" class="px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-semibold text-xs transition">
+              Send
+            </button>
+          </form>
+
+          <!-- Smartphone Call Action Controls -->
+          <div class="px-6 py-4 bg-slate-900/90 border-t border-slate-800 flex items-center justify-around">
+            <!-- Mute Mic Button -->
+            <button id="toggle-mute-btn" type="button" disabled
+              class="flex flex-col items-center gap-1 text-slate-400 hover:text-white disabled:opacity-40 transition">
+              <div id="mute-icon-wrap" class="w-11 h-11 rounded-full bg-slate-800 flex items-center justify-center">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M12 18.75a6 6 0 006-6v-1.5m-6 7.5a6 6 0 01-6-6v-1.5m6 7.5v3.75m-3.75 0h7.5M12 15.75a3 3 0 01-3-3V4.5a3 3 0 116 0v8.25a3 3 0 01-3 3z" />
+                </svg>
+              </div>
+              <span id="mute-label" class="text-[10px] font-medium">Mute</span>
+            </button>
+
+            <!-- End Call Button -->
+            <button id="end-call-btn" type="button" disabled
+              class="flex flex-col items-center gap-1 text-rose-400 disabled:opacity-40 transition">
+              <div class="w-14 h-14 rounded-full bg-rose-600 hover:bg-rose-500 text-white flex items-center justify-center shadow-lg shadow-rose-600/30">
+                <svg class="w-6 h-6 rotate-[135deg]" fill="currentColor" viewBox="0 0 24 24">
+                  <path d="M20.01 15.38c-1.23 0-2.42-.2-3.53-.56a.977.977 0 00-1.01.24l-1.57 1.97c-2.83-1.35-5.48-3.9-6.89-6.83l1.95-1.66c.27-.28.35-.67.24-1.02-.37-1.11-.56-2.3-.56-3.53 0-.54-.45-.99-.99-.99H4.19C3.65 3 3 3.24 3 3.99 3 13.28 10.73 21 20.01 21c.71 0 .99-.63.99-1.18v-3.45c0-.54-.45-.99-.99-.99z"/>
+                </svg>
+              </div>
+              <span class="text-[10px] font-semibold">End Call</span>
+            </button>
+
+            <!-- Share Resell Link Button -->
+            <button id="send-resell-link-btn" type="button"
+              class="flex flex-col items-center gap-1 text-slate-400 hover:text-amber-300 transition">
+              <div class="w-11 h-11 rounded-full bg-slate-800 flex items-center justify-center">
+                <svg class="w-5 h-5 text-amber-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M7.217 10.907a2.25 2.25 0 100 2.186m0-2.186c.18.324.283.696.283 1.093s-.103.77-.283 1.093m0-2.186l9.566-5.314m-9.566 7.5l9.566 5.314m0 0a2.25 2.25 0 103.935 2.186 2.25 2.25 0 00-3.935-2.186zm0-12.814a2.25 2.25 0 103.933-2.185 2.25 2.25 0 00-3.933 2.185z" />
+                </svg>
+              </div>
+              <span class="text-[10px] font-medium">Copy Link</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bottom Section: Outbound Campaign Queue & Call Logs -->
+    <section class="rounded-2xl bg-card border border-slate-800/90 p-5 shadow-xl">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+        <div>
+          <h3 class="font-display font-bold text-base sm:text-lg text-white">Outbound Call Queue &amp; Recent AI Call Logs</h3>
+          <p class="text-xs text-slate-400">Har call aapke Verified Caller ID se log hoti hai aur customer ko WhatsApp link bhejne ka option milta hai.</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <span class="px-3 py-1 rounded-full bg-slate-900 border border-slate-700 text-xs text-slate-300">
+            Total Calls Today: <strong id="total-calls-count" class="text-amber-400">4</strong>
+          </span>
+        </div>
+      </div>
+
+      <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse text-xs sm:text-sm">
+          <thead>
+            <tr class="border-b border-slate-800 text-slate-400 text-xs uppercase">
+              <th class="py-3 px-3">Customer</th>
+              <th class="py-3 px-3">Caller ID Used</th>
+              <th class="py-3 px-3">Language</th>
+              <th class="py-3 px-3">Topic</th>
+              <th class="py-3 px-3">Status</th>
+              <th class="py-3 px-3 text-right">Actions</th>
+            </tr>
+          </thead>
+          <tbody id="call-logs-tbody" class="divide-y divide-slate-800/70">
+            <!-- Populated by JS -->
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- MODAL 1: Verify Original Mobile Number (Caller ID) -->
+  <div id="callerid-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4">
+    <div class="bg-card border border-slate-700 rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="font-display font-bold text-lg text-white">Verify Original Caller ID Number</h3>
+        <button type="button" class="close-modal-btn text-slate-400 hover:text-white p-1">✕</button>
+      </div>
+      <p class="text-xs text-slate-300 leading-relaxed">
+        Apna original Indian mobile number enter karein. OTP verification ke baad jab bhi AI agent customer ko call karega, unki screen par <strong>aapka hi original number</strong> dikhega.
+      </p>
+      <div class="space-y-3">
+        <div>
+          <label class="block text-xs font-medium text-slate-300 mb-1">Original Mobile Number</label>
+          <input id="modal-phone-input" type="tel" value="+91 98765 43210" class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3.5 py-2.5 text-sm font-mono text-white outline-none focus:border-amber-500" />
+        </div>
+        <div id="otp-box" class="hidden space-y-2">
+          <label class="block text-xs font-medium text-emerald-300">6-Digit Verification OTP (Demo OTP: 482910)</label>
+          <input id="modal-otp-input" type="text" value="482910" maxlength="6" class="w-full rounded-xl bg-slate-950 border border-emerald-500/50 px-3.5 py-2.5 text-sm font-mono text-white tracking-widest outline-none" />
+        </div>
+      </div>
+      <div class="flex items-center justify-end gap-2 pt-2">
+        <button type="button" class="close-modal-btn px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-300">Cancel</button>
+        <button id="send-otp-btn" type="button" class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-bold">Send OTP</button>
+        <button id="confirm-otp-btn" type="button" class="hidden px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-bold">Verify &amp; Activate Caller ID</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 2: Real SIM / Telephony Bridge Deployment Guide (Twilio / Exotel / SIP Trunk) -->
+  <div id="sim-bridge-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4">
+    <div class="bg-card border border-slate-700 rounded-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto p-6 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+        <div>
+          <h3 class="font-display font-bold text-lg text-white">Apne Original Number Se Real Telecom Call Kaise Connect Karein?</h3>
+          <p class="text-xs text-slate-400">Live SIM / SIP Trunk + Gemini Live WebSocket Bridge Setup</p>
+        </div>
+        <button type="button" class="close-modal-btn text-slate-400 hover:text-white p-1.5">✕</button>
+      </div>
+
+      <div class="space-y-3 text-xs text-slate-300 leading-relaxed">
+        <div class="p-3.5 rounded-xl bg-amber-500/10 border border-amber-500/30 text-amber-200">
+          <strong>Important Architecture:</strong> Browser web app se aap abhi direct mic/speaker par AI call test kar sakte hain. Real mobile network (Jio/Airtel/Vi) par customer ke phone par aapke original number se call bhejne ke liye <strong>Exotel / Twilio / Plivo Verified Caller ID</strong> ko niche diye gaye 30-line Node.js WebSocket bridge se joda jata hai:
+        </div>
+
+        <ol class="list-decimal list-inside space-y-1.5 text-slate-300">
+          <li><strong>Step 1 (Caller ID Verification):</strong> Exotel (India) ya Twilio account mein <em>Verified Caller IDs</em> mein apna original mobile number (<span class="font-mono text-amber-400">+91 XXXXX XXXXX</span>) OTP se verify karein.</li>
+          <li><strong>Step 2 (Media Stream Bridge):</strong> Niche diya gaya Node.js bridge server run karein jo customer ki phone call audio ko <code>gemini-3.1-flash-live-preview</code> se real-time connect karta hai.</li>
+          <li><strong>Step 3 (Trigger Calls):</strong> Jab bhi aap is dashboard se <em>"Dial via Telecom Bridge"</em> dabayenge, customer ke mobile par aapke original number se ring jayegi aur AI unse Hindi, Bhojpuri, Telugu, Urdu, Marathi ya English mein baat karega!</li>
+        </ol>
+
+        <div class="relative">
+          <div class="flex items-center justify-between bg-slate-950 px-3.5 py-2 rounded-t-xl border border-b-0 border-slate-800">
+            <span class="font-mono text-[11px] text-amber-400">telephony-bridge-server.js (Twilio / Exotel + Gemini Live)</span>
+            <button id="copy-bridge-code-btn" type="button" class="px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 text-[11px] text-white font-medium">
+              Copy Code
+            </button>
+          </div>
+          <pre id="bridge-code-block" class="p-3.5 rounded-b-xl bg-slate-950 border border-slate-800 font-mono text-[11px] text-emerald-300 overflow-x-auto leading-normal">// Node.js Bridge: Connects Verified Original Caller ID -> Gemini Live AI Voice
+import express from 'express';
+import { WebSocketServer } from 'ws';
+import twilio from 'twilio';
+import { GoogleGenAI, Modality } from '@google/genai';
+
+const app = express();
+const client = twilio(process.env.TWILIO_SID, process.env.TWILIO_TOKEN);
+const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY });
+
+// 1. Trigger Outbound Call showing YOUR Original Mobile Number
+app.post('/api/call', express.json(), async (req, res) => {
+  const { customerPhone, yourVerifiedNumber, language } = req.body;
+  const call = await client.calls.create({
+    to: customerPhone,
+    from: yourVerifiedNumber, // Shows your exact verified mobile number!
+    twiml: `&lt;Response&gt;&lt;Connect&gt;&lt;Stream url="wss://${req.headers.host}/media-stream?lang=${language}" /&gt;&lt;/Connect&gt;&lt;/Response&gt;`
+  });
+  res.json({ success: true, callSid: call.sid });
+});</pre>
+        </div>
+      </div>
+
+      <div class="flex justify-end pt-2">
+        <button type="button" class="close-modal-btn px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs">
+          Got It, Back to AI Call Studio
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Interactive AI Voice & Telephony Controller Script -->
+  <script type="module">
+    import { GoogleGenAI, Modality } from 'https://esm.sh/@google/genai';
+
+    // =========================================================================
+    // 1. CONFIGURATION & MULTILINGUAL KNOWLEDGE BASE FOR RKYSHREE.IN
+    // =========================================================================
+    const LANGUAGES = [
+      {
+        id: 'hindi',
+        name: 'हिंदी (Hindi)',
+        badge: 'Natural Hinglish',
+        greeting: 'Namaste ji! Main SHRAYNEX Golden Team, rkyshree.in se bol raha hoon. Kaise hain aap?',
+        quickReplies: [
+          'Haan ji bataiye, kya kaam hai?',
+          'rkyshree.in/Resell se paise kaise kamate hain?',
+          'Kya isme koi paisa lagta hai?',
+          'Mujhe Demat account kholna hai'
+        ],
+        stylePrompt: `Speak in natural, warm, everyday Indian Hindi (with natural Hinglish words like Demat account, Credit card, Resell, KYC, link). Sound like a real friendly human advisor from India, NOT a robotic translator. Use respectful "ji" and warm conversational pauses.`
+      },
+      {
+        id: 'english',
+        name: 'English (India)',
+        badge: 'Warm Indian English',
+        greeting: 'Hello! This is from SHRAYNEX Golden Team at rkyshree.in. How are you doing today?',
+        quickReplies: [
+          'Hi, tell me about the Resell program.',
+          'How much commission can I earn?',
+          'Which Demat accounts are available?',
+          'Send me the registration link.'
+        ],
+        stylePrompt: `Speak in warm, polite, natural Indian English. Keep sentences short, friendly, and conversational like a real Indian business advisor on a phone call.`
+      },
+      {
+        id: 'bhojpuri',
+        name: 'भोजपुरी (Bhojpuri)',
+        badge: 'Asli Bhojpuri',
+        greeting: 'Pranam bhaya! Hum SHRAYNEX Golden Team, rkyshree.in se bolat bani. Ka haal ba, sab badhiya?',
+        quickReplies: [
+          'Pranam, batai ka baat ba?',
+          'Eme kamai kaise hola bhaya?',
+          'Kono paisa bhi lagi ka?',
+          'Link bhej di humra WhatsApp pe'
+        ],
+        stylePrompt: `Speak in authentic, respectful, sweet Bhojpuri (Purvanchali/Bihari conversational style). Address the caller warmly as "bhaya" or "ji". Example tone: "Ji bhaya, ekdum zero kharcha ba, rkyshree.in/Resell pe free account banake Demat aur Credit card ke link share kare ke ba, aur seedha bank khata mein paisa aayi!"`
+      },
+      {
+        id: 'telugu',
+        name: 'తెలుగు (Telugu)',
+        badge: 'Conversational Telugu',
+        greeting: 'Namaskaram andi! Nenu SHRAYNEX Golden Team, rkyshree.in nundi matladutunnanu. Meeru ela unnaru andi?',
+        quickReplies: [
+          'Namaskaram, cheppandi enti vishayam?',
+          'Resell dwara income ela vastundi?',
+          'Deeniki emaina investment kavala?',
+          'Demat account open cheyali'
+        ],
+        stylePrompt: `Speak in polite, natural conversational Telugu using respectful "andi". Explain rkyshree.in and rkyshree.in/Resell clearly in natural Telugu mixed with standard English financial terms (Demat, Credit Card, KYC, Commission).`
+      },
+      {
+        id: 'urdu',
+        name: 'اردو (Urdu)',
+        badge: 'Polite Urdu',
+        greeting: 'Assalam-o-Alaikum! Main SHRAYNEX Golden Team, rkyshree.in se baat kar raha hoon. Aap kaise hain janaab?',
+        quickReplies: [
+          'Walaikum Assalam, ji farmaiye?',
+          'Resell program se earning kaise hoti hai?',
+          'Kya ismein koi fees lagti hai?',
+          'Mujhe link bhej dijiye'
+        ],
+        stylePrompt: `Speak in courteous, warm, natural conversational Urdu (Hindustani/Urdu register). Use polite expressions like "Assalam-o-Alaikum", "Ji bilkul", "Janaab", "Bina kisi investment ke".`
+      },
+      {
+        id: 'marathi',
+        name: 'मराठी (Marathi)',
+        badge: 'Natural Marathi',
+        greeting: 'Namaskar! Mi SHRAYNEX Golden Team, rkyshree.in madhun bolat aahe. Kase aahat tumhi?',
+        quickReplies: [
+          'Namaskar, bola kay kaam hote?',
+          'Resell madhun paise kase kamavayche?',
+          'Kahi investment lagte ka?',
+          'Mala link pathva'
+        ],
+        stylePrompt: `Speak in warm, natural conversational Marathi. Use polite Marathi expressions like "Ho nakki", "Ekdum free aahe", "Gharbaslya changli kamai karu shakta".`
+      }
+    ];
+
+    const VOICES = [
+      { id: 'Puck', agentName: 'Aarav', gender: 'Male', desc: 'Friendly, confident & energetic Indian advisor' },
+      { id: 'Zephyr', agentName: 'Priya', gender: 'Female', desc: 'Warm, clear & natural conversational voice' },
+      { id: 'Fenrir', agentName: 'Rohan', gender: 'Male', desc: 'Deep, trustworthy & persuasive sales closer' },
+      { id: 'Kore', agentName: 'Ananya', gender: 'Female', desc: 'Calm, polite & reassuring financial guide' }
+    ];
+
+    const RKYSHREE_KNOWLEDGE = `
+    BUSINESS IDENTITY:
+    - Brand: SHRAYNEX | Golden Team Digital Ecosystem
+    - Official Website: https://www.rkyshree.in
+    - Reseller Portal: https://www.rkyshree.in/Resell
+
+    WHAT RKYSHREE.IN OFFERS:
+    1. Resell & Earn Program (rkyshree.in/Resell):
+       - Zero investment, 100% free registration.
+       - 4 Easy Steps:
+         Step 1: Register for free on rkyshree.in/Resell.
+         Step 2: Complete quick digital KYC using Aadhaar Card & PAN Card.
+         Step 3: Share official links of Top Demat Accounts & Credit Cards with friends, family, or social media leads.
+         Step 4: Earn direct bank payouts/commissions on every successful account opening or card approval.
+       - Realistic earning potential: ₹15,000 to ₹45,000+ per month working part-time 1–2 hours daily.
+    2. Top Demat Accounts (rkyshree.in):
+       - Upstox, Bajaj Broking, StockGro (plus beginner guides for Zerodha, Groww, Angel One).
+       - Fast 10-minute paperless online opening. Required docs: PAN Card, Aadhaar linked with mobile number, Bank Account, and Signature on white paper.
+       - Start investing or SIP with as little as ₹100 or ₹500.
+    3. Top Credit Cards (rkyshree.in):
+       - SBI (SimplySAVE, Cashback, IRCTC, Prime), HDFC (Swiggy, Tata Neu, MoneyBack+, Freedom, Millennia/Indigo), Axis (Flipkart, My Zone, ACE, Select), IDFC FIRST (WOW, Power, Earn), IndusInd Bank, OneCard, Kiwi, Scapia, Amex.
+    4. Smart Calculators & Share Market Education:
+       - Free SIP, Lumpsum, EMI, and FD calculators on rkyshree.in, plus beginner Candlestick & Share Market Master Guide in Hindi/English.
+    `;
+
+    // =========================================================================
+    // 2. APPLICATION STATE
+    // =========================================================================
+    const state = {
+      selectedLang: LANGUAGES[0],
+      selectedVoice: VOICES[0],
+      campaignMode: 'resell',
+      isCallActive: false,
+      isMuted: false,
+      callSeconds: 0,
+      timerInterval: null,
+      liveSessionPromise: null,
+      activeSession: null,
+      inputAudioContext: null,
+      outputAudioContext: null,
+      mediaStream: null,
+      workletNode: null,
+      nextStartTime: 0,
+      audioSources: new Set(),
+      micAvailable: true,
+      currentInputTranscript: '',
+      currentOutputTranscript: '',
+      callLogs: [
+        { name: 'Amit Kumar', phone: '+91 98112 34098', callerId: '+91 98765 43210', lang: 'Hindi', topic: 'Resell Partner', status: 'Interested • Link Sent' },
+        { name: 'Pankaj Tiwari', phone: '+91 94501 88210', callerId: '+91 98765 43210', lang: 'Bhojpuri', topic: 'Resell Partner', status: 'KYC In Progress' },
+        { name: 'Sai Charan', phone: '+91 90004 71239', callerId: '+91 98765 43210', lang: 'Telugu', topic: 'Demat Account', status: 'Account Opened' },
+        { name: 'Farhan Siddiqui', phone: '+91 97654 11209', callerId: '+91 98765 43210', lang: 'Urdu', topic: 'Credit Card', status: 'Callback 6 PM' }
+      ]
+    };
+
+    // =========================================================================
+    // 3. DOM ELEMENTS
+    // =========================================================================
+    const els = {
+      yourNumberInput: document.getElementById('your-number-input'),
+      headerCallerNumber: document.getElementById('header-caller-number'),
+      phoneCallerIdDisplay: document.getElementById('phone-caller-id-display'),
+      customerNameInput: document.getElementById('customer-name-input'),
+      customerPhoneInput: document.getElementById('customer-phone-input'),
+      sampleLeadSelect: document.getElementById('sample-lead-select'),
+      languageGrid: document.getElementById('language-grid'),
+      voiceGrid: document.getElementById('voice-grid'),
+      customInstructionInput: document.getElementById('custom-instruction-input'),
+      startCallBtn: document.getElementById('start-call-btn'),
+      endCallBtn: document.getElementById('end-call-btn'),
+      toggleMuteBtn: document.getElementById('toggle-mute-btn'),
+      muteLabel: document.getElementById('mute-label'),
+      muteIconWrap: document.getElementById('mute-icon-wrap'),
+      phoneCustomerName: document.getElementById('phone-customer-name'),
+      phoneCustomerNumber: document.getElementById('phone-customer-number'),
+      phoneAvatarInitials: document.getElementById('phone-avatar-initials'),
+      avatarPulseRing: document.getElementById('avatar-pulse-ring'),
+      callStatusDot: document.getElementById('call-status-dot'),
+      callStatusText: document.getElementById('call-status-text'),
+      callTimer: document.getElementById('call-timer'),
+      callModeBadge: document.getElementById('call-mode-badge'),
+      audioEqualizer: document.getElementById('audio-equalizer'),
+      transcriptBox: document.getElementById('transcript-box'),
+      quickRepliesContainer: document.getElementById('quick-replies-container'),
+      inCallTextForm: document.getElementById('in-call-text-form'),
+      inCallTextInput: document.getElementById('in-call-text-input'),
+      callLogsTbody: document.getElementById('call-logs-tbody'),
+      totalCallsCount: document.getElementById('total-calls-count')
+    };
+
+    // =========================================================================
+    // 4. TOAST & CLIPBOARD HELPERS (No alert/confirm, iframe-safe copy)
+    // =========================================================================
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      const colors = {
+        success: 'bg-emerald-950/95 border-emerald-500/50 text-emerald-200',
+        warning: 'bg-amber-950/95 border-amber-500/50 text-amber-200',
+        error: 'bg-rose-950/95 border-rose-500/50 text-rose-200',
+        info: 'bg-slate-900/95 border-slate-700 text-slate-200'
+      };
+      toast.className = `pointer-events-auto rounded-xl border px-4 py-3 text-xs font-medium shadow-xl backdrop-blur-md transition-all duration-300 ${colors[type] || colors.info}`;
+      toast.textContent = message;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transform = 'translateY(-6px)';
+        setTimeout(() => toast.remove(), 300);
+      }, 3600);
+    }
+
+    function copyTextSafe(text, successMsg) {
+      const textarea = document.createElement('textarea');
+      textarea.value = text;
+      textarea.style.position = 'fixed';
+      textarea.style.opacity = '0';
+      document.body.appendChild(textarea);
+      textarea.select();
+      try {
+        document.execCommand('copy');
+        showToast(successMsg || 'Copied to clipboard!', 'success');
+      } catch (err) {
+        showToast('Could not copy automatically. Please select and copy manually.', 'warning');
+      }
+      document.body.removeChild(textarea);
+    }
+
+    // =========================================================================
+    // 5. PCM AUDIO ENCODING / DECODING & RING-BACK TONE
+    // =========================================================================
+    function decodeBase64(base64) {
+      const binaryString = atob(base64);
+      const len = binaryString.length;
+      const bytes = new Uint8Array(len);
+      for (let i = 0; i < len; i++) {
+        bytes[i] = binaryString.charCodeAt(i);
+      }
+      return bytes;
+    }
+
+    function encodeBase64(bytes) {
+      let binary = '';
+      const len = bytes.byteLength;
+      for (let i = 0; i < len; i++) {
+        binary += String.fromCharCode(bytes[i]);
+      }
+      return btoa(binary);
+    }
+
+    async function decodePcmAudioData(data, ctx, sampleRate, numChannels) {
+      const dataInt16 = new Int16Array(data.buffer);
+      const frameCount = dataInt16.length / numChannels;
+      const buffer = ctx.createBuffer(numChannels, frameCount, sampleRate);
+      for (let channel = 0; channel < numChannels; channel++) {
+        const channelData = buffer.getChannelData(channel);
+        for (let i = 0; i < frameCount; i++) {
+          channelData[i] = dataInt16[i * numChannels + channel] / 32768.0;
+        }
+      }
+      return buffer;
+    }
+
+    function createPcmBlob(float32Data) {
+      const len = float32Data.length;
+      const int16 = new Int16Array(len);
+      for (let i = 0; i < len; i++) {
+        const clamped = Math.max(-1, Math.min(1, float32Data[i]));
+        int16[i] = clamped * 32768;
+      }
+      return {
+        data: encodeBase64(new Uint8Array(int16.buffer)),
+        mimeType: 'audio/pcm;rate=16000'
+      };
+    }
+
+    // Realistic Indian Phone Ring-Back Tone using Web Audio API
+    function playRingbackTone() {
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc1 = ctx.createOscillator();
+        const osc2 = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc1.frequency.value = 400;
+        osc2.frequency.value = 450;
+        gain.gain.setValueAtTime(0.06, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 1.1);
+        osc1.connect(gain);
+        osc2.connect(gain);
+        gain.connect(ctx.destination);
+        osc1.start();
+        osc2.start();
+        osc1.stop(ctx.currentTime + 1.1);
+        osc2.stop(ctx.currentTime + 1.1);
+      } catch (e) {
+        // Ignore if autoplay blocked before gesture
+      }
+    }
+
+    // =========================================================================
+    // 6. SYSTEM PROMPT BUILDER (100% REALISTIC HUMAN PHONE CALL PERSONA)
+    // =========================================================================
+    function buildSystemInstruction() {
+      const customerName = els.customerNameInput.value.trim() || 'Ji';
+      const customNote = els.customInstructionInput.value.trim();
+      const modeFocus = {
+        resell: 'Primary goal: Invite the customer to become a free Resell Partner at https://www.rkyshree.in/Resell where they can earn ₹15,000–₹45,000/month with zero investment by completing Aadhaar/PAN KYC and sharing Demat & Credit Card links.',
+        demat: 'Primary goal: Help the customer open a free Demat account (Upstox, Bajaj Broking, or StockGro) via https://www.rkyshree.in in 10 minutes and explain how easy it is to start SIP or investing with ₹100–₹500.',
+        creditcard: 'Primary goal: Help the customer choose and apply for the best lifetime-free or cashback Credit Card (SBI, HDFC, Axis, IDFC FIRST, IndusInd, OneCard) on https://www.rkyshree.in.'
+      }[state.campaignMode];
+
+      return `You are ${state.selectedVoice.agentName}, a real, warm, friendly human partner advisor calling on behalf of SHRAYNEX Golden Team (https://www.rkyshree.in and https://www.rkyshree.in/Resell).
+You are currently on a live phone call with ${customerName}.
+
+CRITICAL REALISM RULES (MUST FOLLOW):
+1. NEVER say you are an AI, bot, or virtual assistant. You are a real human advisor named ${state.selectedVoice.agentName}.
+2. Keep every response SHORT, crisp, and natural for a real phone call (1 to 3 short sentences max per turn). Never give long essays or bullet lists over the phone.
+3. ${state.selectedLang.stylePrompt}
+4. If the customer switches language mid-call (between Hindi, English, Bhojpuri, Telugu, Urdu, or Marathi), seamlessly switch to their language while staying warm and natural!
+5. Start the call immediately by greeting ${customerName} warmly in ${state.selectedLang.name}, introducing yourself from SHRAYNEX Golden Team (rkyshree.in), and asking a short engaging question.
+6. ${modeFocus}
+${customNote ? `7. Special Offer to mention naturally when relevant: ${customNote}` : ''}
+
+KNOWLEDGE BASE:
+${RKYSHREE_KNOWLEDGE}`;
+    }
+
+    // =========================================================================
+    // 7. LIVE CALL ENGINE (GEMINI LIVE API + FALLBACK)
+    // =========================================================================
+    async function startLiveCall() {
+      if (state.isCallActive) return;
+
+      const customerName = els.customerNameInput.value.trim() || 'Customer';
+      const customerPhone = els.customerPhoneInput.value.trim() || '+91 91234 56789';
+      const yourCallerId = els.yourNumberInput.value.trim() || '+91 98765 43210';
+
+      state.isCallActive = true;
+      state.isMuted = false;
+      state.callSeconds = 0;
+      state.nextStartTime = 0;
+      state.currentInputTranscript = '';
+      state.currentOutputTranscript = '';
+
+      updateCallUIState('ringing');
+      playRingbackTone();
+
+      // Clear transcript & show dialing message
+      els.transcriptBox.innerHTML = '';
+      appendTranscriptBubble('system', `Dialing ${customerName} (${customerPhone}) from your verified number ${yourCallerId}...`);
+
+      try {
+        const apiKey = ""; // Canvas injects key automatically
+        const ai = new GoogleGenAI({ apiKey });
+
+        // Initialize Output AudioContext (24kHz Gemini output)
+        state.outputAudioContext = new (window.AudioContext || window.webkitAudioContext)();
+        if (state.outputAudioContext.state === 'suspended') {
+          await state.outputAudioContext.resume();
+        }
+
+        // Try capturing microphone for 2-way real-time voice
+        state.micAvailable = false;
+        try {
+          state.inputAudioContext = new (window.AudioContext || window.webkitAudioContext)({ sampleRate: 16000 });
+          const workletCode = `
+            class RecorderProcessor extends AudioWorkletProcessor {
+              process(inputs) {
+                const input = inputs[0];
+                if (input && input.length > 0 && input[0]) {
+                  this.port.postMessage(input[0]);
+                }
+                return true;
+              }
+            }
+            registerProcessor('recorder-processor', RecorderProcessor);
+          `;
+          const workletBlob = new Blob([workletCode], { type: 'application/javascript' });
+          const workletUrl = URL.createObjectURL(workletBlob);
+          await state.inputAudioContext.audioWorklet.addModule(workletUrl);
+
+          state.mediaStream = await navigator.mediaDevices.getUserMedia({
+            audio: {
+              channelCount: 1,
+              echoCancellation: true,
+              noiseSuppression: true,
+              autoGainControl: true
+            }
+          });
+          state.micAvailable = true;
+        } catch (micErr) {
+          state.micAvailable = false;
+          showToast('Microphone access unavailable — switched to Interactive Voice + Quick Reply mode.', 'warning');
+        }
+
+        const sessionPromise = ai.live.connect({
+          model: 'gemini-3.1-flash-live-preview',
+          callbacks: {
+            onopen: () => {
+              updateCallUIState('connected');
+              startCallTimer();
+
+              // Stream mic audio if available
+              if (state.micAvailable && state.mediaStream && state.inputAudioContext) {
+                const source = state.inputAudioContext.createMediaStreamSource(state.mediaStream);
+                state.workletNode = new AudioWorkletNode(state.inputAudioContext, 'recorder-processor');
+                state.workletNode.port.onmessage = (event) => {
+                  if (state.isMuted || !state.isCallActive) return;
+                  const pcmBlob = createPcmBlob(event.data);
+                  sessionPromise.then((session) => {
+                    session.sendRealtimeInput({ audio: pcmBlob });
+                  });
+                };
+                source.connect(state.workletNode);
+                state.workletNode.connect(state.inputAudioContext.destination);
+              }
+
+              // Trigger the AI agent to speak the natural opening greeting as soon as customer picks up!
+              sessionPromise.then((session) => {
+                session.sendRealtimeInput({
+                  text: `(The customer ${customerName} just picked up the phone and said "Hello?". Greet them warmly right now in ${state.selectedLang.name} and introduce SHRAYNEX Golden Team rkyshree.in!)`
+                });
+              });
+            },
+            onmessage: async (message) => {
+              // 1. Handle real-time transcriptions
+              if (message.serverContent?.outputTranscription) {
+                state.currentOutputTranscript += message.serverContent.outputTranscription.text;
+              } else if (message.serverContent?.inputTranscription) {
+                state.currentInputTranscript += message.serverContent.inputTranscription.text;
+              }
+
+              if (message.serverContent?.turnComplete) {
+                const userSaid = state.currentInputTranscript.trim();
+                const aiSaid = state.currentOutputTranscript.trim();
+                if (userSaid && !userSaid.startsWith('(The customer')) {
+                  appendTranscriptBubble('customer', userSaid);
+                }
+                if (aiSaid) {
+                  appendTranscriptBubble('agent', aiSaid);
+                }
+                state.currentInputTranscript = '';
+                state.currentOutputTranscript = '';
+                els.audioEqualizer.classList.remove('eq-active');
+              }
+
+              // 2. Handle real-time PCM audio output from Gemini Live
+              const base64Audio = message.serverContent?.modelTurn?.parts?.[0]?.inlineData?.data;
+              if (base64Audio && state.outputAudioContext) {
+                els.audioEqualizer.classList.add('eq-active');
+                state.nextStartTime = Math.max(state.nextStartTime, state.outputAudioContext.currentTime);
+                const audioBuffer = await decodePcmAudioData(
+                  decodeBase64(base64Audio),
+                  state.outputAudioContext,
+                  24000,
+                  1
+                );
+                const source = state.outputAudioContext.createBufferSource();
+                source.buffer = audioBuffer;
+                source.connect(state.outputAudioContext.destination);
+                source.addEventListener('ended', () => {
+                  state.audioSources.delete(source);
+                  if (state.audioSources.size === 0) {
+                    els.audioEqualizer.classList.remove('eq-active');
+                  }
+                });
+                source.start(state.nextStartTime);
+                state.nextStartTime += audioBuffer.duration;
+                state.audioSources.add(source);
+              }
+
+              // 3. Handle barge-in / interruption when customer speaks over AI
+              if (message.serverContent?.interrupted) {
+                for (const src of state.audioSources.values()) {
+                  try { src.stop(); } catch (e) {}
+                  state.audioSources.delete(src);
+                }
+                state.nextStartTime = 0;
+                els.audioEqualizer.classList.remove('eq-active');
+              }
+            },
+            onerror: (err) => {
+              console.debug('Live API stream error:', err);
+              showToast('Connection interrupted. Ending call cleanly.', 'warning');
+              endLiveCall();
+            },
+            onclose: () => {
+              if (state.isCallActive) {
+                endLiveCall();
+              }
+            }
+          },
+          config: {
+            responseModalities: [Modality.AUDIO],
+            speechConfig: {
+              voiceConfig: {
+                prebuiltVoiceConfig: { voiceName: state.selectedVoice.id }
+              }
+            },
+            outputAudioTranscription: {},
+            inputAudioTranscription: {},
+            systemInstruction: buildSystemInstruction()
+          }
+        });
+
+        state.liveSessionPromise = sessionPromise;
+        state.activeSession = await sessionPromise;
+      } catch (err) {
+        console.debug('Live connection fallback:', err);
+        showToast('Could not connect Live Audio session. Check network permissions and try again.', 'error');
+        endLiveCall();
+      }
+    }
+
+    function sendCustomerTextTurn(text) {
+      if (!text.trim()) return;
+      if (!state.isCallActive || !state.liveSessionPromise) {
+        showToast('Pehle "Start Live AI Call Now" button dabayein!', 'warning');
+        return;
+      }
+      appendTranscriptBubble('customer', text.trim());
+      state.liveSessionPromise.then((session) => {
+        session.sendRealtimeInput({ text: text.trim() });
+      });
+    }
+
+    function endLiveCall() {
+      if (!state.isCallActive) return;
+
+      const customerName = els.customerNameInput.value.trim() || 'Customer';
+      const customerPhone = els.customerPhoneInput.value.trim() || '+91 91234 56789';
+      const yourCallerId = els.yourNumberInput.value.trim() || '+91 98765 43210';
+      const durationStr = formatDuration(state.callSeconds);
+
+      state.isCallActive = false;
+      clearInterval(state.timerInterval);
+
+      // Stop audio playback
+      for (const src of state.audioSources.values()) {
+        try { src.stop(); } catch (e) {}
+      }
+      state.audioSources.clear();
+      state.nextStartTime = 0;
+
+      // Close mic & audio contexts
+      if (state.workletNode) {
+        try { state.workletNode.disconnect(); } catch (e) {}
+        state.workletNode = null;
+      }
+      if (state.mediaStream) {
+        state.mediaStream.getTracks().forEach(t => t.stop());
+        state.mediaStream = null;
+      }
+      if (state.inputAudioContext) {
+        try { state.inputAudioContext.close(); } catch (e) {}
+        state.inputAudioContext = null;
+      }
+      if (state.outputAudioContext) {
+        try { state.outputAudioContext.close(); } catch (e) {}
+        state.outputAudioContext = null;
+      }
+
+      // Close Live API Session
+      if (state.activeSession) {
+        try { state.activeSession.close(); } catch (e) {}
+        state.activeSession = null;
+      }
+      state.liveSessionPromise = null;
+
+      updateCallUIState('ended');
+      appendTranscriptBubble('system', `Call ended (${durationStr}). Logged to dashboard.`);
+
+      // Add to Call Logs
+      const topicLabel = state.campaignMode === 'resell' ? 'Resell Partner' : state.campaignMode === 'demat' ? 'Demat & SIP' : 'Credit Card';
+      state.callLogs.unshift({
+        name: customerName,
+        phone: customerPhone,
+        callerId: yourCallerId,
+        lang: state.selectedLang.name.split(' ')[0],
+        topic: topicLabel,
+        status: `Completed (${durationStr})`
+      });
+      renderCallLogs();
+    }
+
+    // =========================================================================
+    // 8. UI RENDERING & STATE UPDATES
+    // =========================================================================
+    function formatDuration(sec) {
+      const m = String(Math.floor(sec / 60)).padStart(2, '0');
+      const s = String(sec % 60).padStart(2, '0');
+      return `${m}:${s}`;
+    }
+
+    function startCallTimer() {
+      clearInterval(state.timerInterval);
+      state.callSeconds = 0;
+      els.callTimer.textContent = '00:00';
+      els.callTimer.classList.remove('hidden');
+      state.timerInterval = setInterval(() => {
+        state.callSeconds++;
+        els.callTimer.textContent = formatDuration(state.callSeconds);
+      }, 1000);
+    }
+
+    function updateCallUIState(status) {
+      const customerName = els.customerNameInput.value.trim() || 'Rahul Sharma';
+      const customerPhone = els.customerPhoneInput.value.trim() || '+91 91234 56789';
+      const initials = customerName.split(' ').map(n => n[0]).join('').slice(0, 2).toUpperCase() || 'RS';
+
+      els.phoneCustomerName.textContent = customerName;
+      els.phoneCustomerNumber.textContent = customerPhone;
+      els.phoneAvatarInitials.textContent = initials;
+
+      if (status === 'ringing') {
+        els.startCallBtn.disabled = true;
+        els.startCallBtn.classList.add('opacity-50', 'cursor-not-allowed');
+        els.endCallBtn.disabled = false;
+        els.toggleMuteBtn.disabled = false;
+        els.avatarPulseRing.classList.remove('hidden');
+        els.callStatusDot.className = 'w-2 h-2 rounded-full bg-amber-400 animate-ping';
+        els.callStatusText.textContent = `Ringing ${customerPhone}...`;
+        els.callModeBadge.textContent = 'Ringing...';
+        els.callModeBadge.className = 'px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 text-[10px] font-semibold';
+      } else if (status === 'connected') {
+        els.callStatusDot.className = 'w-2 h-2 rounded-full bg-emerald-400 animate-pulse';
+        els.callStatusText.textContent = `Connected • ${state.selectedVoice.agentName} (${state.selectedLang.name.split(' ')[0]})`;
+        els.callModeBadge.textContent = state.micAvailable ? 'Live 2-Way Voice' : 'Voice + Text Mode';
+        els.callModeBadge.className = 'px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 text-[10px] font-semibold';
+      } else {
+        els.startCallBtn.disabled = false;
+        els.startCallBtn.classList.remove('opacity-50', 'cursor-not-allowed');
+        els.endCallBtn.disabled = true;
+        els.toggleMuteBtn.disabled = true;
+        els.avatarPulseRing.classList.add('hidden');
+        els.audioEqualizer.classList.remove('eq-active');
+        els.callTimer.classList.add('hidden');
+        els.callStatusDot.className = 'w-2 h-2 rounded-full bg-slate-500';
+        els.callStatusText.textContent = `Ready • ${state.selectedLang.name.split(' ')[0]} (${state.selectedVoice.agentName})`;
+        els.callModeBadge.textContent = 'Standby';
+        els.callModeBadge.className = 'px-2 py-0.5 rounded-full bg-slate-800 text-slate-300 text-[10px] font-medium';
+      }
+    }
+
+    function appendTranscriptBubble(role, text) {
+      const div = document.createElement('div');
+      if (role === 'system') {
+        div.className = 'text-center text-[11px] text-slate-400 bg-slate-900/80 rounded-lg py-1.5 px-2.5 border border-slate-800/80';
+        div.textContent = text;
+      } else if (role === 'agent') {
+        div.className = 'flex flex-col items-start';
+        div.innerHTML = `
+          <span class="text-[10px] text-amber-400 font-semibold mb-0.5 ml-1">${state.selectedVoice.agentName} (SHRAYNEX AI)</span>
+          <div class="max-w-[88%] rounded-2xl rounded-tl-sm bg-slate-800/95 border border-slate-700/80 px-3 py-2 text-slate-100 leading-relaxed">
+            ${escapeHtml(text)}
+          </div>
+        `;
+      } else {
+        div.className = 'flex flex-col items-end';
+        div.innerHTML = `
+          <span class="text-[10px] text-emerald-400 font-semibold mb-0.5 mr-1">${escapeHtml(els.customerNameInput.value.trim() || 'Customer')}</span>
+          <div class="max-w-[88%] rounded-2xl rounded-tr-sm bg-emerald-600/20 border border-emerald-500/30 px-3 py-2 text-emerald-100 leading-relaxed">
+            ${escapeHtml(text)}
+          </div>
+        `;
+      }
+      els.transcriptBox.appendChild(div);
+      els.transcriptBox.scrollTop = els.transcriptBox.scrollHeight;
+    }
+
+    function escapeHtml(str) {
+      return str.replace(/[&<>"']/g, (m) => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[m]));
+    }
+
+    function renderLanguages() {
+      els.languageGrid.innerHTML = LANGUAGES.map(lang => {
+        const active = lang.id === state.selectedLang.id;
+        return `
+          <button type="button" data-lang-id="${lang.id}"
+            class="lang-card text-left p-3 rounded-xl border transition ${
+              active
+                ? 'border-amber-500 bg-amber-500/15 shadow-md shadow-amber-500/10'
+                : 'border-slate-800 bg-slate-950/70 hover:border-slate-700'
+            }">
+            <div class="flex items-center justify-between gap-1">
+              <span class="font-bold text-xs sm:text-sm ${active ? 'text-amber-300' : 'text-white'}">${lang.name}</span>
+              ${active ? '<span class="w-2 h-2 rounded-full bg-amber-400"></span>' : ''}
+            </div>
+            <div class="text-[10px] text-slate-400 mt-0.5">${lang.badge}</div>
+          </button>
+        `;
+      }).join('');
+
+      document.querySelectorAll('.lang-card').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const found = LANGUAGES.find(l => l.id === btn.dataset.langId);
+          if (found) {
+            state.selectedLang = found;
+            renderLanguages();
+            renderQuickReplies();
+            if (!state.isCallActive) updateCallUIState('standby');
+          }
+        });
+      });
+    }
+
+    function renderVoices() {
+      els.voiceGrid.innerHTML = VOICES.map(v => {
+        const active = v.id === state.selectedVoice.id;
+        return `
+          <button type="button" data-voice-id="${v.id}"
+            class="voice-card text-left p-3 rounded-xl border transition flex items-start gap-3 ${
+              active
+                ? 'border-emerald-500 bg-emerald-500/10'
+                : 'border-slate-800 bg-slate-950/70 hover:border-slate-700'
+            }">
+            <div class="w-8 h-8 rounded-lg ${active ? 'bg-emerald-500 text-slate-950' : 'bg-slate-800 text-slate-300'} font-bold text-xs flex items-center justify-center shrink-0">
+              ${v.agentName[0]}
+            </div>
+            <div class="min-w-0">
+              <div class="flex items-center gap-1.5">
+                <span class="font-bold text-xs text-white">${v.agentName}</span>
+                <span class="text-[10px] px-1.5 py-0.2 rounded bg-slate-800 text-slate-300">${v.gender}</span>
+              </div>
+              <p class="text-[11px] text-slate-400 truncate mt-0.5">${v.desc}</p>
+            </div>
+          </button>
+        `;
+      }).join('');
+
+      document.querySelectorAll('.voice-card').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const found = VOICES.find(v => v.id === btn.dataset.voiceId);
+          if (found) {
+            state.selectedVoice = found;
+            renderVoices();
+            if (!state.isCallActive) updateCallUIState('standby');
+          }
+        });
+      });
+    }
+
+    function renderQuickReplies() {
+      els.quickRepliesContainer.innerHTML = state.selectedLang.quickReplies.map(reply => `
+        <button type="button" class="quick-reply-btn px-2.5 py-1 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700/80 text-[11px] text-slate-200 transition text-left">
+          "${escapeHtml(reply)}"
+        </button>
+      `).join('');
+
+      document.querySelectorAll('.quick-reply-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const text = btn.textContent.trim().replace(/^"|"$/g, '');
+          sendCustomerTextTurn(text);
+        });
+      });
+    }
+
+    function renderCallLogs() {
+      els.totalCallsCount.textContent = state.callLogs.length;
+      els.callLogsTbody.innerHTML = state.callLogs.map((log, idx) => `
+        <tr class="hover:bg-slate-900/50 transition">
+          <td class="py-3 px-3">
+            <div class="font-semibold text-white">${escapeHtml(log.name)}</div>
+            <div class="font-mono text-[11px] text-slate-400">${escapeHtml(log.phone)}</div>
+          </td>
+          <td class="py-3 px-3 font-mono text-xs text-amber-400">${escapeHtml(log.callerId)}</td>
+          <td class="py-3 px-3">
+            <span class="px-2 py-0.5 rounded-md bg-slate-800 text-slate-200 text-xs">${escapeHtml(log.lang)}</span>
+          </td>
+          <td class="py-3 px-3 text-slate-300 text-xs">${escapeHtml(log.topic)}</td>
+          <td class="py-3 px-3">
+            <span class="px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 text-[11px] font-medium">
+              ${escapeHtml(log.status)}
+            </span>
+          </td>
+          <td class="py-3 px-3 text-right space-x-1.5">
+            <button type="button" data-redial-idx="${idx}" class="redial-btn px-2.5 py-1 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 text-xs font-semibold transition">
+              Call Again
+            </button>
+            <button type="button" data-wa-idx="${idx}" class="wa-share-btn px-2.5 py-1 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 text-xs font-semibold transition">
+              Copy Resell Link
+            </button>
+          </td>
+        </tr>
+      `).join('');
+
+      document.querySelectorAll('.redial-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const item = state.callLogs[Number(btn.dataset.redialIdx)];
+          if (item) {
+            els.customerNameInput.value = item.name;
+            els.customerPhoneInput.value = item.phone;
+            updateCallUIState('standby');
+            startLiveCall();
+          }
+        });
+      });
+
+      document.querySelectorAll('.wa-share-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const item = state.callLogs[Number(btn.dataset.waIdx)];
+          const msg = `Namaste ${item.name} ji! SHRAYNEX Golden Team (rkyshree.in) mein aapka swagat hai. Free registration karke daily earning shuru karne ke liye yahan click karein: https://www.rkyshree.in/Resell`;
+          copyTextSafe(msg, `WhatsApp invite message for ${item.name} copied!`);
+        });
+      });
+    }
+
+    // =========================================================================
+    // 9. EVENT LISTENERS & MODALS
+    // =========================================================================
+    function syncCallerIdDisplays(val) {
+      const cleaned = val.trim() || '+91 98765 43210';
+      els.headerCallerNumber.textContent = cleaned;
+      els.phoneCallerIdDisplay.textContent = cleaned;
+    }
+
+    els.yourNumberInput.addEventListener('input', (e) => {
+      syncCallerIdDisplays(e.target.value);
+    });
+
+    els.customerNameInput.addEventListener('input', () => {
+      if (!state.isCallActive) updateCallUIState('standby');
+    });
+
+    els.customerPhoneInput.addEventListener('input', () => {
+      if (!state.isCallActive) updateCallUIState('standby');
+    });
+
+    els.sampleLeadSelect.addEventListener('change', (e) => {
+      const presets = {
+        hindi: { name: 'Rahul Sharma', phone: '+91 91234 56789', lang: 'hindi' },
+        bhojpuri: { name: 'Ramesh Yadav', phone: '+91 94512 77890', lang: 'bhojpuri' },
+        telugu: { name: 'Karthik Reddy', phone: '+91 90001 44556', lang: 'telugu' },
+        urdu: { name: 'Zaid Khan', phone: '+91 98201 33445', lang: 'urdu' },
+        marathi: { name: 'Sneha Patil', phone: '+91 97640 88991', lang: 'marathi' },
+        english: { name: 'Vikram Nair', phone: '+91 98450 22334', lang: 'english' }
+      };
+      const chosen = presets[e.target.value];
+      if (chosen) {
+        els.customerNameInput.value = chosen.name;
+        els.customerPhoneInput.value = chosen.phone;
+        state.selectedLang = LANGUAGES.find(l => l.id === chosen.lang) || LANGUAGES[0];
+        renderLanguages();
+        renderQuickReplies();
+        if (!state.isCallActive) updateCallUIState('standby');
+      }
+    });
+
+    // Campaign Mode Switcher
+    document.querySelectorAll('.mode-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.mode-btn').forEach(b => {
+          b.classList.remove('active-mode', 'border-amber-500', 'bg-amber-500/10');
+          b.classList.add('border-slate-800', 'bg-slate-950/70');
+        });
+        btn.classList.add('active-mode', 'border-amber-500', 'bg-amber-500/10');
+        btn.classList.remove('border-slate-800', 'bg-slate-950/70');
+        state.campaignMode = btn.dataset.mode;
+      });
+    });
+
+    els.startCallBtn.addEventListener('click', startLiveCall);
+    els.endCallBtn.addEventListener('click', endLiveCall);
+
+    els.toggleMuteBtn.addEventListener('click', () => {
+      state.isMuted = !state.isMuted;
+      els.muteLabel.textContent = state.isMuted ? 'Unmute' : 'Mute';
+      els.muteIconWrap.className = state.isMuted
+        ? 'w-11 h-11 rounded-full bg-rose-500/20 border border-rose-500 text-rose-300 flex items-center justify-center'
+        : 'w-11 h-11 rounded-full bg-slate-800 flex items-center justify-center';
+      showToast(state.isMuted ? 'Microphone muted' : 'Microphone active', 'info');
+    });
+
+    els.inCallTextForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const val = els.inCallTextInput.value;
+      els.inCallTextInput.value = '';
+      sendCustomerTextTurn(val);
+    });
+
+    document.getElementById('clear-transcript-btn').addEventListener('click', () => {
+      els.transcriptBox.innerHTML = '';
+    });
+
+    document.getElementById('send-resell-link-btn').addEventListener('click', () => {
+      copyTextSafe('https://www.rkyshree.in/Resell', 'Copied https://www.rkyshree.in/Resell to clipboard!');
+    });
+
+    document.getElementById('queue-outbound-btn').addEventListener('click', () => {
+      const name = els.customerNameInput.value.trim() || 'Lead';
+      const phone = els.customerPhoneInput.value.trim() || '+91 90000 00000';
+      const callerId = els.yourNumberInput.value.trim() || '+91 98765 43210';
+      state.callLogs.unshift({
+        name,
+        phone,
+        callerId,
+        lang: state.selectedLang.name.split(' ')[0],
+        topic: state.campaignMode === 'resell' ? 'Resell Partner' : state.campaignMode === 'demat' ? 'Demat & SIP' : 'Credit Card',
+        status: 'Queued for Auto-Dial'
+      });
+      renderCallLogs();
+      showToast(`${name} (${phone}) added to Auto-Dial Queue from ${callerId}!`, 'success');
+    });
+
+    // Modals Logic
+    const callerIdModal = document.getElementById('callerid-modal');
+    const simBridgeModal = document.getElementById('sim-bridge-modal');
+
+    document.getElementById('open-callerid-modal-btn').addEventListener('click', () => {
+      document.getElementById('modal-phone-input').value = els.yourNumberInput.value;
+      callerIdModal.classList.remove('hidden');
+      callerIdModal.classList.add('flex');
+    });
+
+    document.getElementById('verify-number-btn').addEventListener('click', () => {
+      document.getElementById('modal-phone-input').value = els.yourNumberInput.value;
+      callerIdModal.classList.remove('hidden');
+      callerIdModal.classList.add('flex');
+    });
+
+    document.getElementById('send-otp-btn').addEventListener('click', () => {
+      document.getElementById('otp-box').classList.remove('hidden');
+      document.getElementById('send-otp-btn').classList.add('hidden');
+      document.getElementById('confirm-otp-btn').classList.remove('hidden');
+      showToast('Verification OTP sent to your original mobile number!', 'info');
+    });
+
+    document.getElementById('confirm-otp-btn').addEventListener('click', () => {
+      const newNum = document.getElementById('modal-phone-input').value.trim();
+      if (newNum) {
+        els.yourNumberInput.value = newNum;
+        syncCallerIdDisplays(newNum);
+        showToast(`Verified! Outbound AI calls will now display ${newNum}.`, 'success');
+      }
+      callerIdModal.classList.add('hidden');
+      callerIdModal.classList.remove('flex');
+    });
+
+    const openSimModal = () => {
+      simBridgeModal.classList.remove('hidden');
+      simBridgeModal.classList.add('flex');
+    };
+    document.getElementById('open-sim-bridge-btn').addEventListener('click', openSimModal);
+    document.getElementById('inline-sim-link').addEventListener('click', openSimModal);
+
+    document.getElementById('copy-bridge-code-btn').addEventListener('click', () => {
+      const code = document.getElementById('bridge-code-block').textContent;
+      copyTextSafe(code, 'Telephony SIP/Twilio Bridge code copied!');
+    });
+
+    document.querySelectorAll('.close-modal-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        callerIdModal.classList.add('hidden');
+        callerIdModal.classList.remove('flex');
+        simBridgeModal.classList.add('hidden');
+        simBridgeModal.classList.remove('flex');
+      });
+    });
+
+    // Initialize App on Load
+    window.addEventListener('DOMContentLoaded', () => {
+      renderLanguages();
+      renderVoices();
+      renderQuickReplies();
+      renderCallLogs();
+      updateCallUIState('standby');
+    });
+  </script>
+</body>
+</html>
