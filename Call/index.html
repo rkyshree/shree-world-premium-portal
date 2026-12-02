@@ -602,6 +602,24 @@
 
       <div class="overflow-x-auto">
         <table class="w-full text-left border-collapse text-xs sm:text-sm">
+          <thead>
+            <tr class="border-b border-slate-800 text-[11px] uppercase tracking-wider text-slate-400">
+              <th class="py-2.5 px-3">Customer</th>
+              <th class="py-2.5 px-3">Caller ID</th>
+              <th class="py-2.5 px-3">Language</th>
+              <th class="py-2.5 px-3">Topic</th>
+              <th class="py-2.5 px-3">Status</th>
+              <th class="py-2.5 px-3 text-right">Actions</th>
+            </tr>
+          </thead>
+          <tbody id="call-logs-tbody" class="divide-y divide-slate-800/70">
+            <!-- Populated via JS -->
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
   <!-- MODAL 1: Permanent Caller ID Info / Optional Edit -->
   <div id="callerid-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4">
     <div class="bg-card border border-slate-700 rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4">
@@ -842,6 +860,7 @@ app.post('/api/call', express.json(), async (req, res) => {
       bridgeWebhookUrl: localStorage.getItem('rkyshree_bridge_url') || '',
       isCallActive: false,
       isMuted: false,
+      callEngineMode: 'live', // 'live' (WebSocket) or 'hd-fallback' (HTTP Flash + TTS + SpeechRecognition)
       callSeconds: 0,
       timerInterval: null,
       liveSessionPromise: null,
@@ -855,6 +874,9 @@ app.post('/api/call', express.json(), async (req, res) => {
       micAvailable: true,
       currentInputTranscript: '',
       currentOutputTranscript: '',
+      conversationHistory: [],
+      speechRecognition: null,
+      activeTtsAudio: null,
       callLogs: [
         { name: 'Amit Kumar', phone: '+91 98112 34098', callerId: PERMANENT_CALLER_ID, lang: 'Hindi', topic: 'Resell Partner', status: 'Interested • Link Sent' },
         { name: 'Pankaj Tiwari', phone: '+91 94501 88210', callerId: PERMANENT_CALLER_ID, lang: 'Bhojpuri', topic: 'Resell Partner', status: 'KYC In Progress' },
@@ -1016,6 +1038,25 @@ app.post('/api/call', express.json(), async (req, res) => {
       return new Blob([buffer], { type: 'audio/wav' });
     }
 
+    // Fetch helper with exponential backoff (1s, 2s, 4s)
+    async function fetchGeminiWithBackoff(url, payload) {
+      const delays = [1000, 2000, 4000];
+      for (let attempt = 0; attempt <= 3; attempt++) {
+        try {
+          const response = await fetch(url, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+          });
+          if (!response.ok) throw new Error(`HTTP ${response.status}`);
+          return await response.json();
+        } catch (err) {
+          if (attempt === 3) throw err;
+          await new Promise(r => setTimeout(r, delays[attempt]));
+        }
+      }
+    }
+
     // =========================================================================
     // 5B. VOICE SAMPLE AUDITION ("🔊 Awaaz Sunein" BEFORE CALLING)
     // =========================================================================
@@ -1125,36 +1166,234 @@ app.post('/api/call', express.json(), async (req, res) => {
     }
 
     // =========================================================================
-    // 6. SYSTEM PROMPT BUILDER (100% REALISTIC HUMAN PHONE CALL PERSONA)
+    // 7. LIVE CALL ENGINE (GEMINI LIVE API + AUTOMATIC HD VOICE FALLBACK)
     // =========================================================================
-    function buildSystemInstruction() {
-      const customerName = els.customerNameInput.value.trim() || 'Ji';
-      const customNote = els.customInstructionInput.value.trim();
-      const modeFocus = {
-        resell: 'Primary goal: Invite the customer to become a free Resell Partner at https://www.rkyshree.in/Resell where they can earn ₹15,000–₹45,000/month with zero investment by completing Aadhaar/PAN KYC and sharing Demat & Credit Card links.',
-        demat: 'Primary goal: Help the customer open a free Demat account (Upstox, Bajaj Broking, or StockGro) via https://www.rkyshree.in in 10 minutes and explain how easy it is to start SIP or investing with ₹100–₹500.',
-        creditcard: 'Primary goal: Help the customer choose and apply for the best lifetime-free or cashback Credit Card (SBI, HDFC, Axis, IDFC FIRST, IndusInd, OneCard) on https://www.rkyshree.in.'
-      }[state.campaignMode];
-
-      return `You are ${state.selectedVoice.agentName}, a real, warm, friendly human partner advisor calling on behalf of SHRAYNEX Golden Team (https://www.rkyshree.in and https://www.rkyshree.in/Resell).
-You are currently on a live phone call with ${customerName}.
-
-CRITICAL REALISM RULES (MUST FOLLOW):
-1. NEVER say you are an AI, bot, or virtual assistant. You are a real human advisor named ${state.selectedVoice.agentName}.
-2. Keep every response SHORT, crisp, and natural for a real phone call (1 to 3 short sentences max per turn). Never give long essays or bullet lists over the phone.
-3. ${state.selectedLang.stylePrompt}
-4. If the customer switches language mid-call (between Hindi, English, Bhojpuri, Telugu, Urdu, or Marathi), seamlessly switch to their language while staying warm and natural!
-5. Start the call immediately by greeting ${customerName} warmly in ${state.selectedLang.name}, introducing yourself from SHRAYNEX Golden Team (rkyshree.in), and asking a short engaging question.
-6. ${modeFocus}
-${customNote ? `7. Special Offer to mention naturally when relevant: ${customNote}` : ''}
-
-KNOWLEDGE BASE:
-${RKYSHREE_KNOWLEDGE}`;
+    function getSpeechRecognitionLangCode() {
+      const map = {
+        hindi: 'hi-IN',
+        english: 'en-IN',
+        bhojpuri: 'hi-IN',
+        telugu: 'te-IN',
+        urdu: 'ur-IN',
+        marathi: 'mr-IN'
+      };
+      return map[state.selectedLang.id] || 'hi-IN';
     }
 
-    // =========================================================================
-    // 7. LIVE CALL ENGINE (GEMINI LIVE API + FALLBACK)
-    // =========================================================================
+    // Speak AI reply aloud using Gemini 2.5 Flash TTS with selected Male/Female voice
+    async function speakAgentReplyHd(text) {
+      if (!state.isCallActive) return;
+
+      if (state.activeTtsAudio) {
+        try { state.activeTtsAudio.pause(); } catch (e) {}
+        state.activeTtsAudio = null;
+      }
+
+      els.audioEqualizer.classList.add('eq-active');
+      const apiKey = "";
+      const ttsUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-tts:generateContent?key=${apiKey}`;
+      const ttsPayload = {
+        contents: [{
+          parts: [{
+            text: `Speak naturally, warmly, and clearly like a real Indian phone advisor (not robotic): ${text}`
+          }]
+        }],
+        generationConfig: {
+          responseModalities: ["AUDIO"],
+          speechConfig: {
+            voiceConfig: {
+              prebuiltVoiceConfig: { voiceName: state.selectedVoice.id }
+            }
+          }
+        },
+        model: "gemini-2.5-flash-preview-tts"
+      };
+
+      try {
+        const result = await fetchGeminiWithBackoff(ttsUrl, ttsPayload);
+        if (!state.isCallActive) return;
+
+        const part = result?.candidates?.[0]?.content?.parts?.[0];
+        const audioData = part?.inlineData?.data;
+        const mimeType = part?.inlineData?.mimeType || 'audio/L16;rate=24000';
+
+        if (audioData) {
+          const rateMatch = mimeType.match(/rate=(\d+)/);
+          const sampleRate = rateMatch ? parseInt(rateMatch[1], 10) : 24000;
+          const pcmBytes = decodeBase64(audioData);
+          const pcm16 = new Int16Array(pcmBytes.buffer);
+          const wavBlob = pcmToWav(pcm16, sampleRate);
+          const audioUrl = URL.createObjectURL(wavBlob);
+
+          await new Promise((resolve) => {
+            const audio = new Audio(audioUrl);
+            state.activeTtsAudio = audio;
+            audio.onended = () => {
+              URL.revokeObjectURL(audioUrl);
+              state.activeTtsAudio = null;
+              els.audioEqualizer.classList.remove('eq-active');
+              resolve();
+            };
+            audio.onerror = () => {
+              URL.revokeObjectURL(audioUrl);
+              state.activeTtsAudio = null;
+              els.audioEqualizer.classList.remove('eq-active');
+              resolve();
+            };
+            audio.play().catch(() => {
+              els.audioEqualizer.classList.remove('eq-active');
+              resolve();
+            });
+          });
+          return;
+        }
+      } catch (err) {
+        // Fallback to browser SpeechSynthesis if TTS fetch fails
+        if ('speechSynthesis' in window && state.isCallActive) {
+          await new Promise((resolve) => {
+            const utter = new SpeechSynthesisUtterance(text);
+            utter.lang = getSpeechRecognitionLangCode();
+            utter.onend = () => {
+              els.audioEqualizer.classList.remove('eq-active');
+              resolve();
+            };
+            utter.onerror = () => {
+              els.audioEqualizer.classList.remove('eq-active');
+              resolve();
+            };
+            window.speechSynthesis.speak(utter);
+          });
+          return;
+        }
+      }
+      els.audioEqualizer.classList.remove('eq-active');
+    }
+
+    // Continuous microphone listener for HD Voice Call mode
+    function startHdSpeechRecognition() {
+      const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SpeechRecognition || !state.isCallActive) {
+        state.micAvailable = false;
+        return;
+      }
+
+      try {
+        if (state.speechRecognition) {
+          try { state.speechRecognition.stop(); } catch (e) {}
+        }
+        const recognition = new SpeechRecognition();
+        recognition.lang = getSpeechRecognitionLangCode();
+        recognition.continuous = false;
+        recognition.interimResults = false;
+
+        recognition.onstart = () => {
+          state.micAvailable = true;
+          if (state.isCallActive) {
+            els.callModeBadge.textContent = 'Connected • HD Voice';
+          }
+        };
+
+        recognition.onresult = (event) => {
+          if (!state.isCallActive || state.isMuted) return;
+          const transcript = event.results?.[0]?.[0]?.transcript?.trim();
+          if (transcript) {
+            appendTranscriptBubble('customer', transcript);
+            runHdFallbackTurn(transcript, false);
+          }
+        };
+
+        recognition.onerror = () => {
+          // Ignore no-speech errors and keep call alive
+        };
+
+        recognition.onend = () => {
+          if (state.isCallActive && state.callEngineMode === 'hd-fallback' && !state.activeTtsAudio) {
+            setTimeout(() => {
+              if (state.isCallActive && state.callEngineMode === 'hd-fallback') {
+                try { recognition.start(); } catch (e) {}
+              }
+            }, 350);
+          }
+        };
+
+        state.speechRecognition = recognition;
+        recognition.start();
+      } catch (e) {
+        state.micAvailable = false;
+      }
+    }
+
+    // Generate AI response via Gemini 3 Flash and speak it aloud
+    async function runHdFallbackTurn(userText, isOpeningGreeting = false) {
+      if (!state.isCallActive) return;
+
+      if (state.speechRecognition) {
+        try { state.speechRecognition.stop(); } catch (e) {}
+      }
+
+      const customerName = els.customerNameInput.value.trim() || 'Customer';
+      const promptText = isOpeningGreeting
+        ? `(The customer ${customerName} just picked up the phone and said "Hello?". Greet them warmly right now in ${state.selectedLang.name} and introduce SHRAYNEX Golden Team rkyshree.in in 2 short natural sentences!)`
+        : userText;
+
+      state.conversationHistory.push({
+        role: 'user',
+        parts: [{ text: promptText }]
+      });
+
+      const apiKey = "";
+      const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+      const payload = {
+        contents: state.conversationHistory,
+        systemInstruction: {
+          parts: [{ text: buildSystemInstruction() }]
+        }
+      };
+
+      try {
+        const result = await fetchGeminiWithBackoff(apiUrl, payload);
+        if (!state.isCallActive) return;
+
+        const replyText = result?.candidates?.[0]?.content?.parts?.[0]?.text?.trim()
+          || state.selectedLang.greeting;
+
+        state.conversationHistory.push({
+          role: 'model',
+          parts: [{ text: replyText }]
+        });
+
+        appendTranscriptBubble('agent', replyText);
+        await speakAgentReplyHd(replyText);
+
+        if (state.isCallActive && state.callEngineMode === 'hd-fallback') {
+          startHdSpeechRecognition();
+        }
+      } catch (err) {
+        if (!state.isCallActive) return;
+        const fallbackGreeting = state.selectedLang.greeting;
+        appendTranscriptBubble('agent', fallbackGreeting);
+        await speakAgentReplyHd(fallbackGreeting);
+        if (state.isCallActive && state.callEngineMode === 'hd-fallback') {
+          startHdSpeechRecognition();
+        }
+      }
+    }
+
+    // Smoothly switch to HD Voice Call Engine if WebSocket Live API cannot connect
+    function activateHdVoiceFallback(customerName, customerPhone, yourCallerId) {
+      if (!state.isCallActive || state.callEngineMode === 'hd-fallback') return;
+      state.callEngineMode = 'hd-fallback';
+      state.liveSessionPromise = null;
+      state.activeSession = null;
+
+      updateCallUIState('connected');
+      startCallTimer();
+      appendTranscriptBubble('system', `Connected! ${state.selectedVoice.agentName} (${yourCallerId}) is now speaking with ${customerName} (${customerPhone}).`);
+      showToast(`Call Connected! ${state.selectedVoice.agentName} is speaking now.`, 'success');
+
+      runHdFallbackTurn('', true);
+    }
+
     async function startLiveCall() {
       if (state.isCallActive) return;
 
@@ -1172,10 +1411,12 @@ ${RKYSHREE_KNOWLEDGE}`;
 
       state.isCallActive = true;
       state.isMuted = false;
+      state.callEngineMode = 'live';
       state.callSeconds = 0;
       state.nextStartTime = 0;
       state.currentInputTranscript = '';
       state.currentOutputTranscript = '';
+      state.conversationHistory = [];
 
       updateCallUIState('ringing');
       playRingbackTone();
@@ -1199,8 +1440,17 @@ ${RKYSHREE_KNOWLEDGE}`;
         })
           .then(r => r.json())
           .then(() => showToast(`Telecom Bridge triggered real call from ${yourCallerId} to ${customerPhone}!`, 'success'))
-          .catch(() => showToast('Telecom Bridge server unreachable — continuing in Live Browser Voice mode.', 'warning'));
+          .catch(() => showToast('Telecom Bridge server unreachable — continuing in Live Voice mode.', 'warning'));
       }
+
+      let liveConnected = false;
+
+      // Automatic 2.5s connection guarantee: if WebSocket Live API is blocked/slow, seamlessly connect HD Voice Engine!
+      const fallbackTimer = setTimeout(() => {
+        if (state.isCallActive && !liveConnected) {
+          activateHdVoiceFallback(customerName, customerPhone, yourCallerId);
+        }
+      }, 2500);
 
       try {
         const apiKey = ""; // Canvas injects key automatically
@@ -1243,22 +1493,25 @@ ${RKYSHREE_KNOWLEDGE}`;
           state.micAvailable = true;
         } catch (micErr) {
           state.micAvailable = false;
-          showToast('Microphone access unavailable — switched to Interactive Voice + Quick Reply mode.', 'warning');
         }
 
         const sessionPromise = ai.live.connect({
           model: 'gemini-3.1-flash-live-preview',
           callbacks: {
             onopen: () => {
+              if (!state.isCallActive || state.callEngineMode === 'hd-fallback') return;
+              liveConnected = true;
+              clearTimeout(fallbackTimer);
               updateCallUIState('connected');
               startCallTimer();
+              appendTranscriptBubble('system', `Connected! ${state.selectedVoice.agentName} (${yourCallerId}) is live on call with ${customerName}.`);
 
               // Stream mic audio if available
               if (state.micAvailable && state.mediaStream && state.inputAudioContext) {
                 const source = state.inputAudioContext.createMediaStreamSource(state.mediaStream);
                 state.workletNode = new AudioWorkletNode(state.inputAudioContext, 'recorder-processor');
                 state.workletNode.port.onmessage = (event) => {
-                  if (state.isMuted || !state.isCallActive) return;
+                  if (state.isMuted || !state.isCallActive || state.callEngineMode !== 'live') return;
                   const pcmBlob = createPcmBlob(event.data);
                   sessionPromise.then((session) => {
                     session.sendRealtimeInput({ audio: pcmBlob });
@@ -1276,6 +1529,7 @@ ${RKYSHREE_KNOWLEDGE}`;
               });
             },
             onmessage: async (message) => {
+              if (state.callEngineMode !== 'live') return;
               // 1. Handle real-time transcriptions
               if (message.serverContent?.outputTranscription) {
                 state.currentOutputTranscript += message.serverContent.outputTranscription.text;
@@ -1333,12 +1587,17 @@ ${RKYSHREE_KNOWLEDGE}`;
               }
             },
             onerror: (err) => {
-              console.debug('Live API stream error:', err);
-              showToast('Connection interrupted. Ending call cleanly.', 'warning');
-              endLiveCall();
+              console.debug('Live API stream error, switching to HD Voice Engine:', err);
+              clearTimeout(fallbackTimer);
+              if (state.isCallActive && !liveConnected) {
+                activateHdVoiceFallback(customerName, customerPhone, yourCallerId);
+              }
             },
             onclose: () => {
-              if (state.isCallActive) {
+              clearTimeout(fallbackTimer);
+              if (state.isCallActive && !liveConnected) {
+                activateHdVoiceFallback(customerName, customerPhone, yourCallerId);
+              } else if (state.isCallActive && state.callEngineMode === 'live') {
                 endLiveCall();
               }
             }
@@ -1359,22 +1618,28 @@ ${RKYSHREE_KNOWLEDGE}`;
         state.liveSessionPromise = sessionPromise;
         state.activeSession = await sessionPromise;
       } catch (err) {
-        console.debug('Live connection fallback:', err);
-        showToast('Could not connect Live Audio session. Check network permissions and try again.', 'error');
-        endLiveCall();
+        console.debug('Live WebSocket unavailable, activating HD Voice Engine:', err);
+        clearTimeout(fallbackTimer);
+        if (state.isCallActive && !liveConnected) {
+          activateHdVoiceFallback(customerName, customerPhone, yourCallerId);
+        }
       }
     }
 
     function sendCustomerTextTurn(text) {
       if (!text.trim()) return;
-      if (!state.isCallActive || !state.liveSessionPromise) {
-        showToast('Pehle "Start Live AI Call Now" button dabayein!', 'warning');
+      if (!state.isCallActive) {
+        showToast('Pehle "Direct Call Karein" button dabayein!', 'warning');
         return;
       }
       appendTranscriptBubble('customer', text.trim());
-      state.liveSessionPromise.then((session) => {
-        session.sendRealtimeInput({ text: text.trim() });
-      });
+      if (state.callEngineMode === 'live' && state.liveSessionPromise) {
+        state.liveSessionPromise.then((session) => {
+          session.sendRealtimeInput({ text: text.trim() });
+        });
+      } else {
+        runHdFallbackTurn(text.trim(), false);
+      }
     }
 
     function endLiveCall() {
@@ -1382,13 +1647,26 @@ ${RKYSHREE_KNOWLEDGE}`;
 
       const customerName = els.customerNameInput.value.trim() || 'Customer';
       const customerPhone = els.customerPhoneInput.value.trim() || '+91 91234 56789';
-      const yourCallerId = els.yourNumberInput.value.trim() || '+91 98765 43210';
+      const yourCallerId = els.yourNumberInput.value.trim() || PERMANENT_CALLER_ID;
       const durationStr = formatDuration(state.callSeconds);
 
       state.isCallActive = false;
       clearInterval(state.timerInterval);
 
-      // Stop audio playback
+      // Stop HD Fallback TTS & SpeechRecognition if active
+      if (state.activeTtsAudio) {
+        try { state.activeTtsAudio.pause(); } catch (e) {}
+        state.activeTtsAudio = null;
+      }
+      if ('speechSynthesis' in window) {
+        try { window.speechSynthesis.cancel(); } catch (e) {}
+      }
+      if (state.speechRecognition) {
+        try { state.speechRecognition.stop(); } catch (e) {}
+        state.speechRecognition = null;
+      }
+
+      // Stop WebSocket audio playback
       for (const src of state.audioSources.values()) {
         try { src.stop(); } catch (e) {}
       }
@@ -1847,10 +2125,10 @@ ${RKYSHREE_KNOWLEDGE}`;
       simBridgeModal.classList.remove('hidden');
       simBridgeModal.classList.add('flex');
     };
-    document.getElementById('open-sim-bridge-btn').addEventListener('click', openSimModal);
-    document.getElementById('inline-sim-link').addEventListener('click', openSimModal);
+    document.getElementById('open-sim-bridge-btn')?.addEventListener('click', openSimModal);
+    document.getElementById('inline-sim-link')?.addEventListener('click', openSimModal);
 
-    document.getElementById('copy-bridge-code-btn').addEventListener('click', () => {
+    document.getElementById('copy-bridge-code-btn')?.addEventListener('click', () => {
       const code = document.getElementById('bridge-code-block').textContent;
       copyTextSafe(code, 'Telephony SIP/Twilio Bridge code copied!');
     });
