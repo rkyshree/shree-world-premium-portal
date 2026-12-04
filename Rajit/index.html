@@ -1,49 +1,1308 @@
 <!doctype html>
 <html lang="hi">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>CCC Online Mock Test | SHRAYNEX</title>
-<style>
-:root{--navy:#10243e;--blue:#2563eb;--green:#16803c;--red:#dc2626;--gold:#f59e0b;--bg:#f3f6fb;--ink:#172033}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);font:16px/1.5 system-ui,-apple-system,"Noto Sans Devanagari",Arial,sans-serif;color:var(--ink)}
-header{background:linear-gradient(120deg,#10243e,#1d4e89);color:white;padding:18px 22px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
-.brand{font-weight:800;font-size:20px}.sub{font-size:12px;opacity:.85}.timer{background:#fff;color:#172033;border-radius:10px;padding:9px 15px;font-weight:800;font-variant-numeric:tabular-nums}
-.wrap{max-width:1100px;margin:22px auto;padding:0 14px}.notice{background:#fff7df;border:1px solid #f3d58b;padding:12px 15px;border-radius:12px;margin-bottom:16px;font-size:14px}
-.stats{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:15px}.stat{background:white;border:1px solid #e1e7ef;border-radius:10px;padding:9px 13px;font-size:14px}
-.layout{display:grid;grid-template-columns:minmax(0,1fr) 270px;gap:16px}.panel{background:white;border:1px solid #e0e6ef;border-radius:15px;overflow:hidden;box-shadow:0 5px 18px #14274408}
-.qhead{padding:14px 18px;background:#f8fafc;border-bottom:1px solid #e7edf5;display:flex;justify-content:space-between;gap:8px;font-weight:700}
-.qbody{padding:22px}.question{font-size:20px;font-weight:700;margin:0 0 20px}.option{display:flex;gap:12px;align-items:flex-start;border:1px solid #dce3ed;padding:13px 14px;border-radius:10px;margin:10px 0;cursor:pointer;transition:.15s}.option:hover{border-color:#8eb5f5;background:#f8fbff}.option.selected{border-color:var(--blue);background:#edf4ff}.letter{width:27px;height:27px;display:grid;place-items:center;border-radius:7px;background:#edf1f7;font-weight:800;flex-shrink:0}.selected .letter{background:var(--blue);color:white}
-.actions{display:flex;gap:9px;flex-wrap:wrap;padding:15px 18px;border-top:1px solid #e7edf5}.btn{border:0;border-radius:9px;padding:11px 15px;font-weight:700;cursor:pointer}.primary{background:var(--blue);color:white}.secondary{background:#e9eef6;color:#24344a}.review{background:#fff2cc;color:#7a4c00}.submit{background:var(--green);color:white;margin-left:auto}
-.sidebar{padding:16px}.sidebar h3{margin:0 0 10px;font-size:16px}.legend{display:grid;grid-template-columns:1fr 1fr;gap:7px;font-size:12px;margin:12px 0 15px}.legend span{display:flex;align-items:center;gap:6px}.dot{width:13px;height:13px;border-radius:4px;display:inline-block;background:#e8edf4;border:1px solid #ccd5e2}.dot.answered{background:#218447;border-color:#218447}.dot.reviewing{background:#f3b51b;border-color:#f3b51b}.dot.current{background:#2563eb;border-color:#2563eb}
-.palette{display:grid;grid-template-columns:repeat(5,1fr);gap:7px}.num{border:1px solid #cbd5e1;background:#f1f5f9;border-radius:7px;padding:8px 0;font-weight:700;cursor:pointer}.num.answered{background:#218447;color:white;border-color:#218447}.num.reviewing{background:#f3b51b;color:#222;border-color:#f3b51b}.num.current{outline:3px solid #93c5fd;border-color:#2563eb}
-.progress{height:8px;background:#e8edf4;border-radius:20px;overflow:hidden;margin:10px 0}.bar{height:100%;background:#16803c;width:0}
-.result{display:none;padding:24px}.score{font-size:38px;font-weight:900;color:#176b38}.reviewlist{margin-top:18px}.reviewitem{padding:13px;border:1px solid #e2e8f0;border-radius:10px;margin:10px 0}.correct{color:#16743a;font-weight:700}.wrong{color:#c62828;font-weight:700}
-footer{text-align:center;color:#65748a;font-size:12px;padding:20px}
-@media(max-width:780px){.layout{grid-template-columns:1fr}.sidebar{order:-1}.palette{grid-template-columns:repeat(10,1fr)}.question{font-size:18px}.qbody{padding:17px}.submit{margin-left:0}}
-</style></head>
-<body>
-<header><div><div class="brand">SHRAYNEX • CCC MOCK TEST</div><div class="sub">Practice interface | 100 प्रश्न • 90 मिनट • 100 अंक</div></div><div class="timer" id="timer">90:00</div></header>
-<div class="wrap">
-<div class="notice"><b>महत्वपूर्ण:</b> यह CCC तैयारी के लिए अभ्यास मॉक टेस्ट है, NIELIT का लाइव/आधिकारिक परीक्षा पोर्टल नहीं और प्रश्न वास्तविक पेपर की गारंटी नहीं हैं। परीक्षा शुरू करने के लिए “टेस्ट शुरू करें” दबाएं।</div>
-<div class="stats"><div class="stat">कुल प्रश्न: <b id="total">100</b></div><div class="stat">उत्तर दिए: <b id="done">0</b></div><div class="stat">चिह्नित: <b id="marked">0</b></div><div class="stat">बाकी: <b id="left">100</b></div></div>
-<div class="layout">
-<section class="panel" id="exam">
-<div class="qhead"><span id="qcount">प्रश्न 1 / 100</span><span>अधिकतम अंक: 1</span></div>
-<div class="qbody"><p class="question" id="question">टेस्ट शुरू करने के लिए नीचे बटन दबाएं।</p><div id="options"></div></div>
-<div class="actions"><button class="btn secondary" id="prev">← पिछला</button><button class="btn review" id="mark">★ समीक्षा के लिए</button><button class="btn secondary" id="clear">उत्तर हटाएं</button><button class="btn primary" id="next">अगला →</button><button class="btn submit" id="submit">टेस्ट जमा करें</button></div>
-</section>
-<aside class="panel sidebar"><h3>प्रश्न सूची (Question Palette)</h3><div class="legend"><span><i class="dot answered"></i> उत्तर दिया</span><span><i class="dot reviewing"></i> समीक्षा</span><span><i class="dot current"></i> वर्तमान</span><span><i class="dot"></i> बाकी</span></div><div class="progress"><div class="bar" id="bar"></div></div><div class="palette" id="palette"></div><button class="btn primary" style="width:100%;margin-top:15px" id="start">टेस्ट शुरू करें</button></aside>
-</div>
-<section class="panel result" id="result"></section>
-</div><footer>SHRAYNEX • CCC अभ्यास टेस्ट • इंटरनेट के बिना भी चलता है (एक HTML फाइल)</footer>
-<script>
-const QUESTIONS = [{"q": "कंप्यूटर का मस्तिष्क किसे कहा जाता है?", "o": ["CPU", "RAM", "Monitor", "Keyboard"], "a": 0, "e": "CPU निर्देशों को प्रोसेस करता है।"}, {"q": "CPU का पूरा नाम क्या है?", "o": ["Central Processing Unit", "Computer Personal Unit", "Central Program Utility", "Control Processing User"], "a": 0, "e": "CPU = Central Processing Unit."}, {"q": "कंप्यूटर में डेटा अस्थायी रूप से कहाँ रहता है?", "o": ["ROM", "RAM", "Hard Disk", "DVD"], "a": 1, "e": "RAM अस्थायी/volatile memory है।"}, {"q": "कौन-सी मेमोरी बिजली बंद होने पर डेटा खो देती है?", "o": ["ROM", "SSD", "RAM", "DVD"], "a": 2, "e": "RAM volatile होती है।"}, {"q": "इनमें से इनपुट डिवाइस कौन-सा है?", "o": ["Monitor", "Printer", "Keyboard", "Speaker"], "a": 2, "e": "Keyboard से डेटा इनपुट किया जाता है।"}, {"q": "इनमें से आउटपुट डिवाइस कौन-सा है?", "o": ["Mouse", "Scanner", "Microphone", "Monitor"], "a": 3, "e": "Monitor आउटपुट दिखाता है।"}, {"q": "कंप्यूटर की स्थायी मेमोरी का उदाहरण है?", "o": ["RAM", "ROM", "Cache", "Register"], "a": 1, "e": "ROM non-volatile memory है।"}, {"q": "1 Byte में कितने Bits होते हैं?", "o": ["4", "8", "16", "32"], "a": 1, "e": "1 Byte = 8 Bits."}, {"q": "कंप्यूटर में फाइल सेव करने की शॉर्टकट कुंजी?", "o": ["Ctrl+S", "Ctrl+P", "Ctrl+X", "Ctrl+A"], "a": 0, "e": "Ctrl+S सेव करता है।"}, {"q": "कॉपी करने की शॉर्टकट कुंजी?", "o": ["Ctrl+V", "Ctrl+C", "Ctrl+Z", "Ctrl+N"], "a": 1, "e": "Ctrl+C कॉपी।"}, {"q": "पेस्ट करने की शॉर्टकट कुंजी?", "o": ["Ctrl+P", "Ctrl+X", "Ctrl+V", "Ctrl+S"], "a": 2, "e": "Ctrl+V पेस्ट।"}, {"q": "Undo की शॉर्टकट कुंजी?", "o": ["Ctrl+Y", "Ctrl+Z", "Ctrl+U", "Ctrl+D"], "a": 1, "e": "Ctrl+Z पिछला कार्य वापस करता है।"}, {"q": "कंप्यूटर को बंद करने की प्रक्रिया क्या कहलाती है?", "o": ["Restart", "Shutdown", "Refresh", "Sleep"], "a": 1, "e": "Shutdown सिस्टम को बंद करता है।"}, {"q": "Operating System का उदाहरण कौन-सा है?", "o": ["Windows", "MS Word", "Google", "Excel"], "a": 0, "e": "Windows एक OS है।"}, {"q": "GUI का पूरा नाम क्या है?", "o": ["General User Internet", "Graphical User Interface", "Global Utility Interface", "Graphic Unit Input"], "a": 1, "e": "GUI = Graphical User Interface."}, {"q": "डेस्कटॉप पर छोटे प्रतीक क्या कहलाते हैं?", "o": ["Icons", "Files", "Rows", "Cells"], "a": 0, "e": "आइकन ऐप/फाइल का प्रतीक होता है।"}, {"q": "Recycle Bin का उपयोग किसलिए होता है?", "o": ["फाइल प्रिंट", "हटाई गई फाइलें अस्थायी रखना", "इंटरनेट चलाना", "फाइल स्कैन"], "a": 1, "e": "Deleted files अक्सर Recycle Bin में जाती हैं।"}, {"q": "फाइल का नाम बदलने के लिए Windows में सामान्य कुंजी?", "o": ["F1", "F2", "F5", "F12"], "a": 1, "e": "F2 Rename के लिए।"}, {"q": "कंप्यूटर में फोल्डर का उपयोग?", "o": ["फाइल व्यवस्थित करना", "वीडियो चलाना", "प्रिंट करना", "नेटवर्क हटाना"], "a": 0, "e": "Folder फाइलों को व्यवस्थित करता है।"}, {"q": "कंप्यूटर वायरस क्या है?", "o": ["हार्डवेयर", "हानिकारक प्रोग्राम", "इनपुट डिवाइस", "ऑपरेटिंग सिस्टम"], "a": 1, "e": "Virus नुकसान पहुंचाने वाला malware है।"}, {"q": "MS Word किस प्रकार का सॉफ्टवेयर है?", "o": ["Word Processing", "Spreadsheet", "Database", "Browser"], "a": 0, "e": "Word दस्तावेज बनाने/संपादित करने के लिए।"}, {"q": "Word में नया दस्तावेज बनाने की शॉर्टकट?", "o": ["Ctrl+N", "Ctrl+O", "Ctrl+M", "Ctrl+W"], "a": 0, "e": "Ctrl+N नया दस्तावेज।"}, {"q": "Bold करने की शॉर्टकट कुंजी?", "o": ["Ctrl+I", "Ctrl+B", "Ctrl+E", "Ctrl+L"], "a": 1, "e": "Ctrl+B Bold."}, {"q": "Italic करने की शॉर्टकट कुंजी?", "o": ["Ctrl+B", "Ctrl+U", "Ctrl+I", "Ctrl+R"], "a": 2, "e": "Ctrl+I Italic."}, {"q": "Underline की शॉर्टकट कुंजी?", "o": ["Ctrl+U", "Ctrl+J", "Ctrl+K", "Ctrl+T"], "a": 0, "e": "Ctrl+U Underline."}, {"q": "Word में spelling जांचने की कुंजी?", "o": ["F2", "F7", "F9", "F11"], "a": 1, "e": "F7 spelling/grammar जांच।"}, {"q": "दस्तावेज प्रिंट करने की शॉर्टकट?", "o": ["Ctrl+P", "Ctrl+R", "Ctrl+F", "Ctrl+H"], "a": 0, "e": "Ctrl+P Print."}, {"q": "Word में टेक्स्ट खोजने की शॉर्टकट?", "o": ["Ctrl+G", "Ctrl+F", "Ctrl+D", "Ctrl+Q"], "a": 1, "e": "Ctrl+F Find."}, {"q": "पेज के बीच खाली पेज/अगला पेज शुरू करने के लिए?", "o": ["Page Break", "WordArt", "Mail Merge", "ClipArt"], "a": 0, "e": "Page Break अगला पेज शुरू करता है।"}, {"q": "Mail Merge का उपयोग?", "o": ["एक जैसे पत्र कई लोगों को अलग विवरण सहित", "चित्र संपादन", "गणना", "वेब ब्राउज"], "a": 0, "e": "Mail Merge व्यक्तिगत पत्र/लेबल बनाता है।"}, {"q": "MS Excel किसलिए उपयोग होता है?", "o": ["Spreadsheet व गणना", "चित्र बनाना", "ईमेल भेजना", "ऑपरेटिंग सिस्टम"], "a": 0, "e": "Excel डेटा और गणना के लिए।"}, {"q": "Excel में पंक्ति को क्या कहते हैं?", "o": ["Column", "Row", "Cell", "Sheet"], "a": 1, "e": "Row क्षैतिज होती है।"}, {"q": "Excel में कॉलम किस दिशा में होते हैं?", "o": ["क्षैतिज", "ऊर्ध्वाधर", "तिरछे", "गोल"], "a": 1, "e": "Columns vertical होते हैं।"}, {"q": "Excel में Row और Column के मिलन को?", "o": ["Range", "Cell", "Formula", "Workbook"], "a": 1, "e": "Intersection एक Cell होता है।"}, {"q": "Excel में formula किस चिह्न से शुरू होता है?", "o": ["+", "=", "#", "@"], "a": 1, "e": "Formula बराबर (=) से शुरू होता है।"}, {"q": "SUM का उपयोग?", "o": ["औसत", "जोड़", "सबसे बड़ा", "गिनती"], "a": 1, "e": "SUM संख्याओं का योग करता है।"}, {"q": "AVERAGE फ़ंक्शन क्या देता है?", "o": ["योग", "औसत", "न्यूनतम", "टेक्स्ट"], "a": 1, "e": "AVERAGE arithmetic mean देता है।"}, {"q": "Excel फाइल का सामान्य आधुनिक एक्सटेंशन?", "o": [" .docx", ".xlsx", ".pptx", ".txt"], "a": 1, "e": "Excel workbook .xlsx होता है।"}, {"q": "Excel में Ctrl+1 किसलिए?", "o": ["Format Cells", "Save", "Print", "Copy"], "a": 0, "e": "Ctrl+1 Format Cells संवाद।"}, {"q": "किस फ़ंक्शन से सबसे बड़ी संख्या मिलती है?", "o": ["MIN", "MAX", "COUNT", "SUM"], "a": 1, "e": "MAX maximum value देता है।"}, {"q": "PowerPoint का उपयोग?", "o": ["Presentation", "Spreadsheet", "Email", "Operating system"], "a": 0, "e": "PowerPoint स्लाइड प्रस्तुति बनाता है।"}, {"q": "नई स्लाइड जोड़ने की शॉर्टकट?", "o": ["Ctrl+M", "Ctrl+L", "Ctrl+Shift+S", "Alt+F4"], "a": 0, "e": "PowerPoint में Ctrl+M नई स्लाइड।"}, {"q": "Slide Show शुरू से चलाने की कुंजी?", "o": ["F5", "F2", "F7", "F12"], "a": 0, "e": "F5 शुरू से slideshow चलाता है।"}, {"q": "प्रस्तुति में पेज को क्या कहते हैं?", "o": ["Cell", "Slide", "Record", "Sheet"], "a": 1, "e": "PowerPoint में Slide होती है।"}, {"q": "Internet क्या है?", "o": ["एक कंप्यूटर", "विश्वव्यापी नेटवर्कों का नेटवर्क", "केवल वेबसाइट", "प्रिंटर"], "a": 1, "e": "Internet interconnected networks है।"}, {"q": "WWW का पूरा नाम?", "o": ["World Wide Web", "Wide World Window", "Web World Work", "World Web Wire"], "a": 0, "e": "WWW = World Wide Web."}, {"q": "वेबसाइट खोलने के लिए किसका उपयोग?", "o": ["Browser", "Compiler", "Calculator", "Paint"], "a": 0, "e": "Browser वेबसाइट खोलता है।"}, {"q": "इनमें से वेब ब्राउज़र कौन-सा है?", "o": ["Google Chrome", "MS Excel", "Windows", "Notepad"], "a": 0, "e": "Chrome एक browser है।"}, {"q": "URL का पूरा नाम?", "o": ["Uniform Resource Locator", "Universal Record Link", "User Routing List", "Uniform Read Language"], "a": 0, "e": "URL वेब पते को दर्शाता है।"}, {"q": "HTTPS में S का अर्थ?", "o": ["System", "Secure", "Server", "Search"], "a": 1, "e": "HTTPS सुरक्षित encrypted connection दर्शाता है।"}, {"q": "वेबसाइट के पते में .in किससे संबंधित है?", "o": ["भारत का डोमेन", "ईमेल पासवर्ड", "फाइल फॉर्मेट", "प्रोग्रामिंग"], "a": 0, "e": ".in भारत का country-code domain है।"}, {"q": "Search Engine का उदाहरण?", "o": ["Google", "Windows", "Word", "Bluetooth"], "a": 0, "e": "Google search engine है।"}, {"q": "डाउनलोड का अर्थ?", "o": ["अपने डिवाइस से इंटरनेट पर भेजना", "इंटरनेट से डिवाइस पर लेना", "फाइल हटाना", "प्रिंट करना"], "a": 1, "e": "Download इंटरनेट से स्थानीय डिवाइस पर।"}, {"q": "Upload का अर्थ?", "o": ["डिवाइस से इंटरनेट/सर्वर पर भेजना", "फाइल खोलना", "फाइल प्रिंट", "कंप्यूटर बंद"], "a": 0, "e": "Upload स्थानीय डिवाइस से सर्वर पर।"}, {"q": "Email में CC का अर्थ?", "o": ["Carbon Copy", "Computer Code", "Copy Control", "Central Contact"], "a": 0, "e": "CC अन्य प्राप्तकर्ता को कॉपी भेजता है।"}, {"q": "Email में BCC का लाभ?", "o": ["पता सभी को दिखाना", "प्राप्तकर्ताओं के पते छिपाना", "मेल हटाना", "फाइल संपीड़ित"], "a": 1, "e": "BCC में दूसरे recipients के पते छिपे रहते हैं।"}, {"q": "Email के साथ भेजी गई फाइल?", "o": ["Attachment", "Browser", "Bookmark", "Cookie"], "a": 0, "e": "Attachment ईमेल के साथ फाइल।"}, {"q": "ईमेल पते में सामान्यतः कौन-सा चिह्न होता है?", "o": ["#", "@", "%", "*"], "a": 1, "e": "ईमेल में @ होता है।"}, {"q": "Spam Email क्या है?", "o": ["अनचाहा/अवांछित मेल", "सरकारी मेल", "ऑफलाइन मेल", "ड्राफ्ट"], "a": 0, "e": "Spam unsolicited email है।"}, {"q": "OTP का पूरा नाम?", "o": ["One Time Password", "Online Transfer Pin", "Open Text Protocol", "One Type Program"], "a": 0, "e": "OTP एक बार उपयोग होने वाला पासकोड।"}, {"q": "मजबूत पासवर्ड में क्या होना चाहिए?", "o": ["केवल नाम", "जन्मतिथि", "अक्षर, अंक और विशेष चिह्न का मिश्रण", "123456"], "a": 2, "e": "मजबूत, अलग और लंबा पासवर्ड रखें।"}, {"q": "Phishing क्या है?", "o": ["ऑनलाइन धोखाधड़ी से जानकारी चुराने का प्रयास", "फाइल सेव", "कंप्यूटर प्रिंट", "नेटवर्क गति"], "a": 0, "e": "Phishing नकली संदेश/वेबसाइट से जानकारी चुराता है।"}, {"q": "किसी सार्वजनिक Wi-Fi पर बैंकिंग करना?", "o": ["हमेशा सुरक्षित", "सावधानी/विश्वसनीय नेटवर्क जरूरी", "पासवर्ड साझा करें", "OTP पोस्ट करें"], "a": 1, "e": "Public Wi-Fi पर संवेदनशील काम में सावधानी रखें।"}, {"q": "Digital payment का उदाहरण?", "o": ["UPI", "कागजी पत्र", "टाइपराइटर", "फ्लॉपी"], "a": 0, "e": "UPI डिजिटल भुगतान प्रणाली है।"}, {"q": "UPI PIN किसे बताना चाहिए?", "o": ["किसी को भी", "केवल दुकानदार", "किसी को नहीं", "सोशल मीडिया पर"], "a": 2, "e": "UPI PIN गोपनीय रखें।"}, {"q": "QR Code क्या कर सकता है?", "o": ["कोडित जानकारी/लिंक पढ़ना", "केवल प्रिंट", "कंप्यूटर बंद", "RAM बढ़ाना"], "a": 0, "e": "QR में URL या अन्य डेटा हो सकता है।"}, {"q": "Aadhaar OTP किसके साथ साझा करें?", "o": ["कॉल करने वाले अजनबी", "किसी को नहीं, केवल भरोसेमंद अधिकृत प्रक्रिया", "सोशल मीडिया", "सभी मित्र"], "a": 1, "e": "OTP गोपनीय जानकारी है।"}, {"q": "DigiLocker का उपयोग?", "o": ["डिजिटल दस्तावेज रखना/प्राप्त करना", "गेम खेलना", "वीडियो एडिट", "वायरस बनाना"], "a": 0, "e": "DigiLocker दस्तावेजों का डिजिटल प्लेटफॉर्म है।"}, {"q": "Cloud Storage का उदाहरण?", "o": ["Google Drive", "Keyboard", "CPU", "Printer"], "a": 0, "e": "Google Drive cloud storage है।"}, {"q": "कंप्यूटर में स्क्रीनशॉट की कुंजी (Windows)?", "o": ["Print Screen", "Caps Lock", "Num Lock", "Esc"], "a": 0, "e": "Print Screen स्क्रीन कैप्चर कर सकती है।"}, {"q": "Bluetooth किस प्रकार की तकनीक है?", "o": ["कम दूरी वायरलेस संचार", "केवल तार", "प्रिंटिंग भाषा", "OS"], "a": 0, "e": "Bluetooth short-range wireless है।"}, {"q": "Wi-Fi का उपयोग?", "o": ["वायरलेस नेटवर्क कनेक्शन", "कागज काटना", "स्कैनिंग ही", "फाइल नाम"], "a": 0, "e": "Wi-Fi वायरलेस नेटवर्किंग है।"}, {"q": "Printer का कार्य?", "o": ["Soft copy बनाना", "Hard copy प्रिंट करना", "डेटा गणना", "नेटवर्क सुरक्षा"], "a": 1, "e": "Printer कागज पर output देता है।"}, {"q": "Scanner का कार्य?", "o": ["कागज/चित्र को डिजिटल रूप में लेना", "आवाज बजाना", "कंप्यूटर बंद", "टेक्स्ट हटाना"], "a": 0, "e": "Scanner दस्तावेज digitize करता है।"}, {"q": "कंप्यूटर में स्क्रीन पर दिखाई देने वाला आउटपुट?", "o": ["Hard copy", "Soft copy", "Paper copy", "Printed copy"], "a": 1, "e": "स्क्रीन आउटपुट soft copy है।"}, {"q": "कंप्यूटर की भौतिक वस्तुएं?", "o": ["Software", "Hardware", "Data", "Internet"], "a": 1, "e": "Hardware tangible components हैं।"}, {"q": "Application software का उदाहरण?", "o": ["MS Word", "CPU", "RAM", "Mouse"], "a": 0, "e": "Word application software है।"}, {"q": "Open-source software का अर्थ?", "o": ["स्रोत कोड उपलब्ध लाइसेंस के अनुसार उपयोग/संशोधन योग्य", "हमेशा वायरस", "केवल भुगतान", "हार्डवेयर"], "a": 0, "e": "Open-source में source code उपलब्ध होता है।"}, {"q": "कंप्यूटर में डेटा की सबसे छोटी इकाई?", "o": ["Byte", "Bit", "KB", "MB"], "a": 1, "e": "Bit binary digit है।"}, {"q": "1024 KB सामान्यतः कितने MB?", "o": ["1 MB", "10 MB", "100 MB", "0.1 MB"], "a": 0, "e": "परंपरागत कंप्यूटर माप में 1024 KB = 1 MB."}, {"q": "कंप्यूटर में 0 और 1 किस प्रणाली के अंक?", "o": ["Decimal", "Binary", "Octal", "Roman"], "a": 1, "e": "Binary में 0 और 1 होते हैं।"}, {"q": "Notepad किस प्रकार का प्रोग्राम?", "o": ["Text editor", "Spreadsheet", "Browser", "Presentation"], "a": 0, "e": "Notepad साधारण text editor है।"}, {"q": "Paint का उपयोग?", "o": ["चित्र बनाना/संपादित करना", "ईमेल", "गणना", "वेबसाइट होस्ट"], "a": 0, "e": "Paint basic drawing tool है।"}, {"q": "Taskbar सामान्यतः कहाँ होता है?", "o": ["Windows desktop के किनारे/नीचे", "BIOS में", "Excel cell में", "ईमेल में"], "a": 0, "e": "Taskbar apps और system controls दिखाता है।"}, {"q": "Alt+Tab का उपयोग?", "o": ["खुली विंडो बदलना", "कंप्यूटर बंद", "फाइल सेव", "टेक्स्ट bold"], "a": 0, "e": "Alt+Tab open applications switch करता है।"}, {"q": "Ctrl+A का अर्थ?", "o": ["Select All", "Save As", "Print", "Undo"], "a": 0, "e": "Ctrl+A सभी सामग्री चुनता है।"}, {"q": "Ctrl+X का अर्थ?", "o": ["Copy", "Cut", "Paste", "Find"], "a": 1, "e": "Ctrl+X कट करता है।"}, {"q": "Ctrl+W सामान्यतः?", "o": ["वर्तमान विंडो/दस्तावेज बंद", "फाइल प्रिंट", "नया फोल्डर", "Bold"], "a": 0, "e": "Ctrl+W वर्तमान tab/document बंद कर सकता है।"}, {"q": "कंप्यूटर को पुनः चालू करना?", "o": ["Shutdown", "Restart", "Log off", "Lock"], "a": 1, "e": "Restart बंद करके फिर चालू करता है।"}, {"q": "भारत में डिजिटल साक्षरता का उद्देश्य?", "o": ["डिजिटल सेवाओं का सुरक्षित उपयोग", "केवल गेम", "कागज बढ़ाना", "नेटवर्क बंद"], "a": 0, "e": "Digital literacy तकनीक का सक्षम व सुरक्षित उपयोग।"}, {"q": "e-Governance का अर्थ?", "o": ["सरकारी सेवाओं में ICT का उपयोग", "केवल निजी व्यापार", "ईमेल बंद", "कंप्यूटर बिक्री"], "a": 0, "e": "e-Governance डिजिटल माध्यम से सरकारी सेवा।"}, {"q": "Online form भरते समय क्या जांचें?", "o": ["जानकारी और वेबसाइट की प्रामाणिकता", "OTP सार्वजनिक करें", "गलत नाम", "सभी खाली छोड़ें"], "a": 0, "e": "सही विवरण और official website जांचें।"}, {"q": "किसी अनजान लिंक पर क्लिक करने से पहले?", "o": ["लिंक/स्रोत जांचें", "तुरंत पासवर्ड डालें", "OTP भेजें", "डाउनलोड चालू"], "a": 0, "e": "Phishing से बचने के लिए URL सत्यापित करें।"}, {"q": "Backup का अर्थ?", "o": ["डेटा की अतिरिक्त सुरक्षित कॉपी", "डेटा हटाना", "स्क्रीन बंद", "प्रिंट"], "a": 0, "e": "Backup डेटा खोने पर recovery में मदद करता है।"}, {"q": "Antivirus का उद्देश्य?", "o": ["Malware पहचान/रोकने में मदद", "फाइल टाइप करना", "इंटरनेट स्पीड निश्चित बढ़ाना", "प्रिंट"], "a": 0, "e": "Antivirus सुरक्षा में मदद करता है।"}, {"q": "कंप्यूटर में लॉगिन पासवर्ड क्यों?", "o": ["अनधिकृत पहुंच रोकने के लिए", "स्क्रीन रंग बदलने", "फाइल प्रिंट", "बैटरी बढ़ाने"], "a": 0, "e": "Password access control का हिस्सा है।"}, {"q": "ऑनलाइन खरीदारी में सुरक्षित तरीका?", "o": ["विश्वसनीय वेबसाइट और सुरक्षित भुगतान", "PIN/OTP विक्रेता को बताना", "पब्लिक पोस्ट में कार्ड विवरण", "अज्ञात ऐप"], "a": 0, "e": "विश्वसनीय merchant और सुरक्षित payment अपनाएं।"}, {"q": "भारत की आपातकालीन हेल्पलाइन सामान्य नंबर?", "o": ["112", "1000", "555", "9999"], "a": 0, "e": "112 भारत का एकीकृत आपातकालीन नंबर है।"}, {"q": "कंप्यूटर में हिंदी टाइपिंग के लिए?", "o": ["Hindi keyboard/input tool", "केवल calculator", "speaker", "printer"], "a": 0, "e": "हिंदी input layout/IME उपयोग कर सकते हैं।"}, {"q": "Presentation में प्रभाव/गतिशीलता?", "o": ["Transition/Animation", "Formula", "Cell", "Mail Merge"], "a": 0, "e": "Transitions स्लाइड बदलने के प्रभाव; animations वस्तुओं पर।"}];
-let current=0, answers=Array(QUESTIONS.length).fill(null), marked=Array(QUESTIONS.length).fill(false), started=false, submitted=false, seconds=90*60, tick=null;
-const $=id=>document.getElementById(id);
-function palette(){ $('palette').innerHTML='';QUESTIONS.forEach((_,i)=>{let b=document.createElement('button');b.className='num';b.textContent=i+1;b.onclick=()=>{current=i;render()};$('palette').appendChild(b)}); }
-function updateStats(){let n=answers.filter(x=>x!==null).length,m=marked.filter(Boolean).length;$('done').textContent=n;$('marked').textContent=m;$('left').textContent=QUESTIONS.length-n;$('bar').style.width=(n/QUESTIONS.length*100)+'%';[...$('palette').children].forEach((b,i)=>{b.className='num'+(answers[i]!==null?' answered':'')+(marked[i]?' reviewing':'')+(i===current?' current':'')});}
-function render(){if(submitted)return;let q=QUESTIONS[current];$('qcount').textContent=`प्रश्न ${current+1} / ${QUESTIONS.length}`;$('question').textContent=q.q;$('options').innerHTML='';q.o.forEach((text,i)=>{let label=document.createElement('label');label.className='option'+(answers[current]===i?' selected':'');label.innerHTML=`<span class="letter">${'ABCD'[i]}</span><span></span>`;label.children[1].textContent=text;label.onclick=()=>{if(!started||submitted)return;answers[current]=i;render()};$('options').appendChild(label)});$('mark').textContent=marked[current]?'★ समीक्षा हटाएं':'★ समीक्षा के लिए';$('prev').disabled=current===0;$('next').disabled=current===QUESTIONS.length-1;updateStats();}
-function start(){if(started)return;started=true;$('start').disabled=true;$('start').textContent='परीक्षा जारी है';tick=setInterval(()=>{seconds--;let m=Math.floor(seconds/60),s=seconds%60;$('timer').textContent=String(m).padStart(2,'0')+':'+String(s).padStart(2,'0');if(seconds<=0){clearInterval(tick);finish(true)}},1000);render();}
-function finish(auto=false){if(submitted)return;if(!auto&&!confirm('क्या आप टेस्ट जमा करना चाहते हैं? जमा करने के बाद उत्तर बदले नहीं जा सकेंगे।'))return;submitted=true;clearInterval(tick);let score=0;QUESTIONS.forEach((q,i)=>{if(answers[i]===q.a)score++});$('exam').style.display='none';document.querySelector('.sidebar').style.display='none';$('result').style.display='block';let pct=Math.round(score/QUESTIONS.length*100);$('result').innerHTML=`<h2>आपका टेस्ट परिणाम</h2><div class="score">${score} / ${QUESTIONS.length}</div><p><b>प्रतिशत:</b> ${pct}% &nbsp; | &nbsp; <b>अनुत्तरित:</b> ${answers.filter(a=>a===null).length}</p><p>${pct>=50?'अच्छा अभ्यास! लगातार रिविजन करें।':'अभी और अभ्यास करें; गलत उत्तरों को दोबारा पढ़ें।'} यह अभ्यास स्कोर है, आधिकारिक NIELIT परिणाम/ग्रेड नहीं।</p><button class="btn primary" onclick="showReview()">सभी उत्तर और सही जवाब देखें</button><button class="btn secondary" onclick="location.reload()">फिर से टेस्ट दें</button><div class="reviewlist" id="reviewlist"></div>`;window.showReview=()=>{let box=$('reviewlist');box.innerHTML='<h3>उत्तर समीक्षा</h3>';QUESTIONS.forEach((q,i)=>{let d=document.createElement('div');d.className='reviewitem';d.innerHTML=`<b>Q${i+1}. ${q.q}</b><p class="${answers[i]===q.a?'correct':'wrong'}">आपका उत्तर: ${answers[i]===null?'नहीं दिया':q.o[answers[i]]}</p><p class="correct">सही उत्तर: ${q.o[q.a]}</p><small>${q.e}</small>`;box.appendChild(d)})};}
-$('prev').onclick=()=>{current--;render()};$('next').onclick=()=>{current++;render()};$('mark').onclick=()=>{marked[current]=!marked[current];render()};$('clear').onclick=()=>{answers[current]=null;render()};$('submit').onclick=()=>finish(false);$('start').onclick=start;
-palette();render();</script></body></html>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SHRAYNEX • CCC Online CBT Mock Test Portal</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter & Noto Sans Devanagari for crisp bilingual rendering -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Noto+Sans+Devanagari:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', '"Noto Sans Devanagari"', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            navy: {
+              900: '#0b192c',
+              800: '#10243e',
+              700: '#1d4e89',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    /* Custom scrollbars & print refinements */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #f1f5f9;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+
+    /* Real CBT Palette Badge Shapes */
+    .cbt-not-visited {
+      background-color: #f1f5f9;
+      color: #334155;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+    }
+    .cbt-not-answered {
+      background-color: #ef4444;
+      color: #ffffff;
+      border: 1px solid #dc2626;
+      border-radius: 8px 8px 18px 18px;
+    }
+    .cbt-answered {
+      background-color: #16a34a;
+      color: #ffffff;
+      border: 1px solid #15803d;
+      border-radius: 18px 18px 8px 8px;
+    }
+    .cbt-marked {
+      background-color: #7c3aed;
+      color: #ffffff;
+      border: 1px solid #6d28d9;
+      border-radius: 9999px;
+    }
+    .cbt-answered-marked {
+      background-color: #7c3aed;
+      color: #ffffff;
+      border: 1px solid #6d28d9;
+      border-radius: 9999px;
+      position: relative;
+    }
+    .cbt-answered-marked::after {
+      content: '';
+      position: absolute;
+      bottom: -2px;
+      right: -2px;
+      width: 11px;
+      height: 11px;
+      background-color: #22c55e;
+      border: 2px solid #ffffff;
+      border-radius: 9999px;
+    }
+    .cbt-current {
+      box-shadow: 0 0 0 3px #93c5fd, 0 2px 6px rgba(37, 99, 235, 0.35);
+      transform: scale(1.06);
+      z-index: 10;
+    }
+
+    @media print {
+      .no-print {
+        display: none !important;
+      }
+      body {
+        background: #ffffff !important;
+      }
+    }
+  </style>
+</head>
+<body class="bg-slate-100 text-slate-800 antialiased min-h-screen flex flex-col selection:bg-blue-100 selection:text-blue-900">
+
+  <!-- ==================== TOP EXAM HEADER ==================== -->
+  <header class="bg-gradient-to-r from-navy-900 via-navy-800 to-navy-700 text-white shadow-md sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 py-3 flex items-center justify-between gap-3">
+      <!-- Brand Identity -->
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-white/10 border border-white/20 flex items-center justify-center font-black text-lg sm:text-xl tracking-tight text-amber-300 shrink-0 shadow-inner">
+          SX
+        </div>
+        <div class="min-w-0">
+          <div class="flex items-center gap-2 flex-wrap">
+            <h1 class="font-extrabold text-base sm:text-lg tracking-wide truncate">SHRAYNEX • CCC CBT PORTAL</h1>
+            <span class="hidden md:inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-500/20 text-emerald-200 border border-emerald-400/30">
+              PRACTICE SIMULATION
+            </span>
+          </div>
+          <p class="text-[11px] sm:text-xs text-slate-200/90 truncate">
+            Course on Computer Concepts (CCC) • 100 प्रश्न • 90 मिनट • 100 अंक
+          </p>
+        </div>
+      </div>
+
+      <!-- Right Controls: Font Resize, Fullscreen & Live Timer -->
+      <div class="flex items-center gap-2 sm:gap-3 shrink-0">
+        <!-- Font Size Controls (Visible during exam) -->
+        <div id="fontControls" class="hidden sm:flex items-center bg-white/10 border border-white/15 rounded-xl p-1 text-xs font-bold">
+          <button type="button" onclick="changeFontSize(-1)" title="फ़ॉन्ट छोटा करें" class="px-2 py-1 rounded-lg hover:bg-white/15 transition">A-</button>
+          <button type="button" onclick="changeFontSize(0)" title="सामान्य फ़ॉन्ट" class="px-2 py-1 rounded-lg hover:bg-white/15 transition">A</button>
+          <button type="button" onclick="changeFontSize(1)" title="फ़ॉन्ट बड़ा करें" class="px-2 py-1 rounded-lg hover:bg-white/15 transition">A+</button>
+        </div>
+
+        <!-- Fullscreen Toggle -->
+        <button type="button" id="fullscreenBtn" onclick="toggleFullscreen()" title="फुलस्क्रीन मोड" class="hidden md:inline-flex items-center gap-1.5 bg-white/10 hover:bg-white/20 border border-white/15 text-xs font-semibold px-3 py-2 rounded-xl transition no-print">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 8V4h4M20 8V4h-4M4 16v4h4M20 16v4h-4"/>
+          </svg>
+          <span>फुलस्क्रीन</span>
+        </button>
+
+        <!-- Countdown Timer Box -->
+        <div id="timerBox" class="bg-white text-slate-900 rounded-xl px-3 sm:px-4 py-1.5 sm:py-2 shadow-sm border border-slate-200 flex items-center gap-2">
+          <svg class="w-4 h-4 sm:w-5 sm:h-5 text-blue-600 shrink-0" id="timerIcon" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <circle cx="12" cy="12" r="9"/>
+            <path stroke-linecap="round" d="M12 7v5l3 2"/>
+          </svg>
+          <div class="leading-tight">
+            <div class="text-[10px] font-semibold uppercase tracking-wider text-slate-500 hidden sm:block">शेष समय</div>
+            <div id="timer" class="font-extrabold text-sm sm:text-lg tabular-nums tracking-tight">90:00</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== MAIN CONTENT AREA ==================== -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-4 sm:py-6">
+
+    <!-- Disclaimer Banner -->
+    <div class="bg-amber-50 border border-amber-200/90 text-amber-950 rounded-2xl px-4 py-3 mb-4 sm:mb-6 flex items-start gap-3 shadow-xs no-print">
+      <svg class="w-5 h-5 text-amber-600 shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m9-.75a9 9 0 11-18 0 9 9 0 0118 0zm-9 3.75h.008v.008H12v-.008z"/>
+      </svg>
+      <p class="text-xs sm:text-sm leading-relaxed">
+        <strong class="font-bold">महत्वपूर्ण सूचना:</strong> यह CCC परीक्षा तैयारी के लिए बनाया गया अभ्यास CBT मॉक टेस्ट पोर्टल है। यह NIELIT का आधिकारिक लाइव परीक्षा पोर्टल नहीं है और प्रश्न वास्तविक परीक्षा पेपर की गारंटी नहीं हैं।
+      </p>
+    </div>
+
+    <!-- ==================== VIEW 1: CANDIDATE LOGIN & CBT INSTRUCTIONS ==================== -->
+    <section id="instructionView" class="max-w-4xl mx-auto">
+      <div class="bg-white rounded-2xl border border-slate-200/90 shadow-sm overflow-hidden">
+        <!-- Top Banner -->
+        <div class="bg-slate-50 border-b border-slate-200 px-5 sm:px-8 py-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <span class="inline-block text-xs font-bold uppercase tracking-wider text-blue-600 bg-blue-50 border border-blue-200 px-2.5 py-1 rounded-lg mb-1.5">
+              सामान्य निर्देश (General Instructions)
+            </span>
+            <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">CCC ऑनलाइन कंप्यूटर आधारित परीक्षा (CBT)</h2>
+          </div>
+          <div class="flex items-center gap-3 bg-white border border-slate-200 rounded-xl px-3.5 py-2.5 shadow-2xs">
+            <div class="w-10 h-10 rounded-full bg-blue-600 text-white font-bold flex items-center justify-center text-sm shrink-0">
+              CCC
+            </div>
+            <div class="text-xs">
+              <div class="text-slate-500">परीक्षा कोड</div>
+              <div class="font-bold text-slate-800">SHRAYNEX-CCC-100</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="p-5 sm:p-8 space-y-6">
+          <!-- Candidate Info Input -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 bg-slate-50/80 p-4 rounded-xl border border-slate-200/80">
+            <div>
+              <label for="candidateNameInput" class="block text-xs font-bold text-slate-700 mb-1.5">
+                अभ्यर्थी का नाम (Candidate Name)
+              </label>
+              <input
+                type="text"
+                id="candidateNameInput"
+                placeholder="अपना नाम लिखें (वैकल्पिक)"
+                maxlength="40"
+                class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm font-medium text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition"
+              />
+            </div>
+            <div>
+              <label for="candidateRollInput" class="block text-xs font-bold text-slate-700 mb-1.5">
+                अभ्यास रोल नंबर (Practice Roll No.)
+              </label>
+              <input
+                type="text"
+                id="candidateRollInput"
+                value="CCC2026-0104"
+                maxlength="20"
+                class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm font-mono font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition"
+              />
+            </div>
+          </div>
+
+          <!-- Exam Summary Cards -->
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+            <div class="rounded-xl border border-slate-200 p-3.5 text-center bg-white">
+              <div class="text-xs text-slate-500 font-medium">कुल प्रश्न</div>
+              <div class="text-xl font-black text-slate-900 mt-0.5">100</div>
+            </div>
+            <div class="rounded-xl border border-slate-200 p-3.5 text-center bg-white">
+              <div class="text-xs text-slate-500 font-medium">कुल समय</div>
+              <div class="text-xl font-black text-blue-600 mt-0.5">90 मिनट</div>
+            </div>
+            <div class="rounded-xl border border-slate-200 p-3.5 text-center bg-white">
+              <div class="text-xs text-slate-500 font-medium">अधिकतम अंक</div>
+              <div class="text-xl font-black text-emerald-600 mt-0.5">100</div>
+            </div>
+            <div class="rounded-xl border border-slate-200 p-3.5 text-center bg-white">
+              <div class="text-xs text-slate-500 font-medium">नकारात्मक अंकन</div>
+              <div class="text-xl font-black text-slate-800 mt-0.5">कोई नहीं (0)</div>
+            </div>
+          </div>
+
+          <!-- Instructions List -->
+          <div class="space-y-3 text-sm text-slate-700">
+            <h3 class="font-bold text-base text-slate-900">कृपया निम्नलिखित निर्देशों को ध्यानपूर्वक पढ़ें:</h3>
+            <ul class="space-y-2.5 list-disc pl-5 leading-relaxed">
+              <li>इस मॉक टेस्ट में कुल <strong>100 बहुविकल्पीय प्रश्न (MCQs)</strong> हैं और कुल अवधि <strong>90 मिनट</strong> है।</li>
+              <li>प्रत्येक सही उत्तर के लिए <strong>1 अंक</strong> दिया जाएगा। गलत उत्तर के लिए <strong>कोई नकारात्मक अंक (Negative Marking) नहीं</strong> है।</li>
+              <li>स्क्रीन के शीर्ष दाएं कोने में उलटी गिनती टाइमर (Countdown Timer) चलता रहेगा। समय समाप्त होने पर परीक्षा स्वतः जमा (Auto-Submit) हो जाएगी।</li>
+              <li>असली CBT परीक्षा की तरह प्रश्न पैलेट में प्रत्येक प्रश्न की स्थिति अलग-अलग रंगों से दिखाई देगी:</li>
+            </ul>
+
+            <!-- Palette Symbol Legend Guide -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5 pt-2">
+              <div class="flex items-center gap-3 p-2.5 rounded-xl bg-slate-50 border border-slate-200/80 text-xs font-medium">
+                <span class="w-7 h-7 flex items-center justify-center font-bold cbt-not-visited shrink-0">1</span>
+                <span>आपने अभी तक प्रश्न नहीं देखा है।</span>
+              </div>
+              <div class="flex items-center gap-3 p-2.5 rounded-xl bg-slate-50 border border-slate-200/80 text-xs font-medium">
+                <span class="w-7 h-7 flex items-center justify-center font-bold cbt-not-answered shrink-0">2</span>
+                <span>आपने प्रश्न का उत्तर नहीं दिया है।</span>
+              </div>
+              <div class="flex items-center gap-3 p-2.5 rounded-xl bg-slate-50 border border-slate-200/80 text-xs font-medium">
+                <span class="w-7 h-7 flex items-center justify-center font-bold cbt-answered shrink-0">3</span>
+                <span>आपने प्रश्न का उत्तर दे दिया है।</span>
+              </div>
+              <div class="flex items-center gap-3 p-2.5 rounded-xl bg-slate-50 border border-slate-200/80 text-xs font-medium">
+                <span class="w-7 h-7 flex items-center justify-center font-bold cbt-marked shrink-0">4</span>
+                <span>समीक्षा के लिए चिह्नित (बिना उत्तर)।</span>
+              </div>
+              <div class="flex items-center gap-3 p-2.5 rounded-xl bg-slate-50 border border-slate-200/80 text-xs font-medium sm:col-span-2">
+                <span class="w-7 h-7 flex items-center justify-center font-bold cbt-answered-marked shrink-0">5</span>
+                <span>उत्तर दिया गया और समीक्षा के लिए चिह्नित (मूल्यांकन में शामिल होगा)।</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Declaration Checkbox -->
+          <div class="bg-blue-50/70 border border-blue-200 rounded-xl p-4">
+            <label class="flex items-start gap-3 cursor-pointer select-none">
+              <input type="checkbox" id="agreeCheck" checked class="mt-1 w-4 h-4 rounded border-slate-300 text-blue-600 focus:ring-blue-500 cursor-pointer" />
+              <span class="text-xs sm:text-sm text-slate-800 font-medium leading-relaxed">
+                मैंने सभी निर्देशों को ध्यानपूर्वक पढ़ और समझ लिया है। मैं इस अभ्यास मॉक टेस्ट को शुरू करने के लिए तैयार हूँ।
+              </span>
+            </label>
+            <p id="agreeError" class="hidden text-xs font-semibold text-red-600 mt-2 pl-7">
+              कृपया परीक्षा शुरू करने से पहले उपरोक्त घोषणा बॉक्स पर टिक करें।
+            </p>
+          </div>
+
+          <!-- Start Button -->
+          <div class="flex flex-col sm:flex-row items-center justify-between gap-3 pt-2 border-t border-slate-200">
+            <div class="text-xs text-slate-500">
+              कीबोर्ड शॉर्टकट: विकल्प चुनने के लिए <kbd class="px-1.5 py-0.5 bg-slate-100 border border-slate-300 rounded text-slate-700 font-mono">A/B/C/D</kbd> और आगे बढ़ने के लिए <kbd class="px-1.5 py-0.5 bg-slate-100 border border-slate-300 rounded text-slate-700 font-mono">→</kbd>
+            </div>
+            <button
+              type="button"
+              id="startExamBtn"
+              class="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-blue-600 hover:bg-blue-700 active:scale-[0.99] text-white font-bold text-sm sm:text-base px-7 py-3.5 rounded-xl shadow-md shadow-blue-600/20 transition cursor-pointer"
+            >
+              <span>परीक्षा शुरू करें (Start Test)</span>
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3"/>
+              </svg>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 2: LIVE CBT EXAM WORKSPACE ==================== -->
+    <section id="examView" class="hidden">
+      <!-- Top Quick Stats Strip -->
+      <div class="grid grid-cols-2 sm:grid-cols-5 gap-2.5 mb-4">
+        <div class="bg-white border border-slate-200/90 rounded-xl px-3.5 py-2.5 flex items-center justify-between shadow-2xs">
+          <span class="text-xs font-medium text-slate-500">कुल प्रश्न</span>
+          <span class="font-extrabold text-slate-900 text-sm sm:text-base" id="statTotal">100</span>
+        </div>
+        <div class="bg-white border border-slate-200/90 rounded-xl px-3.5 py-2.5 flex items-center justify-between shadow-2xs">
+          <span class="text-xs font-medium text-emerald-700">उत्तर दिए</span>
+          <span class="font-extrabold text-emerald-700 text-sm sm:text-base" id="statAnswered">0</span>
+        </div>
+        <div class="bg-white border border-slate-200/90 rounded-xl px-3.5 py-2.5 flex items-center justify-between shadow-2xs">
+          <span class="text-xs font-medium text-red-600">उत्तर नहीं दिए</span>
+          <span class="font-extrabold text-red-600 text-sm sm:text-base" id="statNotAnswered">0</span>
+        </div>
+        <div class="bg-white border border-slate-200/90 rounded-xl px-3.5 py-2.5 flex items-center justify-between shadow-2xs">
+          <span class="text-xs font-medium text-purple-700">समीक्षा चिह्नित</span>
+          <span class="font-extrabold text-purple-700 text-sm sm:text-base" id="statMarked">0</span>
+        </div>
+        <div class="col-span-2 sm:col-span-1 bg-white border border-slate-200/90 rounded-xl px-3.5 py-2.5 flex items-center justify-between shadow-2xs">
+          <span class="text-xs font-medium text-slate-500">देखे नहीं गए</span>
+          <span class="font-extrabold text-slate-700 text-sm sm:text-base" id="statNotVisited">100</span>
+        </div>
+      </div>
+
+      <!-- Main 2-Column CBT Layout -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5 items-start">
+
+        <!-- LEFT COLUMN: QUESTION & OPTIONS PANEL (8 cols on lg) -->
+        <div class="lg:col-span-8 bg-white rounded-2xl border border-slate-200/90 shadow-sm overflow-hidden flex flex-col">
+          <!-- Question Sub-header -->
+          <div class="bg-slate-50 border-b border-slate-200 px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5">
+              <span class="bg-blue-600 text-white text-xs sm:text-sm font-extrabold px-3 py-1 rounded-lg" id="qCountBadge">
+                प्रश्न 1 / 100
+              </span>
+              <span class="text-xs font-semibold text-slate-500 hidden sm:inline">
+                प्रकार: बहुविकल्पीय (MCQ)
+              </span>
+            </div>
+            <div class="flex items-center gap-2 text-xs font-semibold">
+              <span class="px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200">
+                अंक: +1.00
+              </span>
+              <span class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-600 border border-slate-200">
+                नेगेटिव: 0.00
+              </span>
+            </div>
+          </div>
+
+          <!-- Question Text & Options Body -->
+          <div class="p-4 sm:p-7 flex-1 min-h-[340px] sm:min-h-[390px] flex flex-col justify-between">
+            <div>
+              <h2 id="questionText" class="text-lg sm:text-xl font-bold text-slate-900 leading-relaxed mb-6">
+                <!-- Question text injected via JS -->
+              </h2>
+
+              <!-- Options Container -->
+              <div id="optionsContainer" class="space-y-3" role="radiogroup" aria-label="प्रश्न विकल्प">
+                <!-- Options injected via JS -->
+              </div>
+            </div>
+
+            <!-- Subtle status helper -->
+            <div class="mt-6 pt-4 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
+              <span id="qStatusHint">स्थिति: देखा गया</span>
+              <span class="hidden sm:inline">विकल्प चुनने के बाद "सहेजें और अगला" दबाएं</span>
+            </div>
+          </div>
+
+          <!-- Real CBT Bottom Action Bar -->
+          <div class="bg-slate-50 border-t border-slate-200 px-4 sm:px-6 py-3.5 flex flex-wrap items-center gap-2.5">
+            <button
+              type="button"
+              id="prevBtn"
+              class="inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 disabled:opacity-40 disabled:pointer-events-none transition cursor-pointer"
+            >
+              <span>← पिछला</span>
+            </button>
+
+            <button
+              type="button"
+              id="clearBtn"
+              class="inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-white hover:bg-red-50 text-slate-700 hover:text-red-700 border border-slate-300 hover:border-red-200 transition cursor-pointer"
+            >
+              <span>उत्तर साफ़ करें</span>
+            </button>
+
+            <button
+              type="button"
+              id="markNextBtn"
+              class="inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-purple-600 hover:bg-purple-700 text-white shadow-2xs transition cursor-pointer"
+            >
+              <span id="markBtnLabel">★ समीक्षा व अगला</span>
+            </button>
+
+            <button
+              type="button"
+              id="saveNextBtn"
+              class="inline-flex items-center justify-center gap-1.5 px-4 sm:px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-blue-600 hover:bg-blue-700 text-white shadow-xs transition cursor-pointer ml-auto"
+            >
+              <span>सहेजें और अगला →</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- RIGHT COLUMN: CANDIDATE CARD & CBT QUESTION PALETTE (4 cols on lg) -->
+        <aside class="lg:col-span-4 space-y-4">
+          <!-- Candidate Profile Mini Card -->
+          <div class="bg-white rounded-2xl border border-slate-200/90 p-4 shadow-sm flex items-center gap-3.5">
+            <div id="candidateAvatar" class="w-11 h-11 rounded-xl bg-gradient-to-br from-blue-600 to-indigo-700 text-white font-extrabold flex items-center justify-center text-base shrink-0 shadow-xs">
+              अ
+            </div>
+            <div class="min-w-0 flex-1">
+              <div id="displayCandidateName" class="font-bold text-sm text-slate-900 truncate">अभ्यर्थी (Candidate)</div>
+              <div class="text-xs text-slate-500 font-mono truncate">रोल नं: <span id="displayCandidateRoll">CCC2026-0104</span></div>
+            </div>
+            <span class="px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200 text-[11px] font-bold shrink-0">
+              LIVE
+            </span>
+          </div>
+
+          <!-- Question Palette Card -->
+          <div class="bg-white rounded-2xl border border-slate-200/90 shadow-sm overflow-hidden">
+            <div class="bg-slate-50 border-b border-slate-200 px-4 py-3 flex items-center justify-between">
+              <h3 class="font-extrabold text-sm text-slate-900">प्रश्न सूची (Question Palette)</h3>
+              <span class="text-xs font-bold text-blue-600" id="progressPercentText">0% पूर्ण</span>
+            </div>
+
+            <div class="p-4">
+              <!-- Progress Bar -->
+              <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden mb-3.5">
+                <div id="progressBar" class="h-full bg-emerald-600 transition-all duration-300 rounded-full" style="width: 0%"></div>
+              </div>
+
+              <!-- 5-State CBT Legend -->
+              <div class="grid grid-cols-2 gap-2 text-[11px] font-medium text-slate-700 mb-4 pb-3.5 border-b border-slate-100">
+                <div class="flex items-center gap-2">
+                  <span class="w-5 h-5 flex items-center justify-center text-[10px] font-bold cbt-answered shrink-0" id="legAnswered">0</span>
+                  <span>उत्तर दिया</span>
+                </div>
+                <div class="flex items-center gap-2">
+                  <span class="w-5 h-5 flex items-center justify-center text-[10px] font-bold cbt-not-answered shrink-0" id="legNotAnswered">0</span>
+                  <span>उत्तर नहीं दिया</span>
+                </div>
+                <div class="flex items-center gap-2">
+                  <span class="w-5 h-5 flex items-center justify-center text-[10px] font-bold cbt-not-visited shrink-0" id="legNotVisited">100</span>
+                  <span>देखा नहीं गया</span>
+                </div>
+                <div class="flex items-center gap-2">
+                  <span class="w-5 h-5 flex items-center justify-center text-[10px] font-bold cbt-marked shrink-0" id="legMarked">0</span>
+                  <span>समीक्षा चिह्नित</span>
+                </div>
+                <div class="col-span-2 flex items-center gap-2">
+                  <span class="w-5 h-5 flex items-center justify-center text-[10px] font-bold cbt-answered-marked shrink-0" id="legAnsMarked">0</span>
+                  <span>उत्तर दिया और समीक्षा हेतु चिह्नित</span>
+                </div>
+              </div>
+
+              <!-- 1 to 100 Number Grid -->
+              <div id="paletteGrid" class="grid grid-cols-5 sm:grid-cols-10 lg:grid-cols-5 gap-2 max-h-[260px] lg:max-h-[300px] overflow-y-auto pr-1 py-1">
+                <!-- Palette buttons generated via JS -->
+              </div>
+
+              <!-- Final Submit Test Button -->
+              <div class="mt-4 pt-3.5 border-t border-slate-200">
+                <button
+                  type="button"
+                  id="openSubmitModalBtn"
+                  class="w-full py-3 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:scale-[0.99] text-white font-extrabold text-sm shadow-sm shadow-emerald-600/20 flex items-center justify-center gap-2 transition cursor-pointer"
+                >
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                  </svg>
+                  <span>परीक्षा जमा करें (Submit Test)</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </aside>
+
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 3: DETAILED RESULT & ANSWER REVIEW ==================== -->
+    <section id="resultView" class="hidden space-y-6">
+      <!-- Scorecard Summary Card -->
+      <div class="bg-white rounded-2xl border border-slate-200/90 shadow-sm overflow-hidden">
+        <div class="bg-gradient-to-r from-navy-900 to-navy-700 text-white px-5 sm:px-8 py-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <span class="inline-block text-xs font-bold uppercase tracking-wider bg-white/15 px-3 py-1 rounded-full mb-2">
+              परीक्षा परिणाम रिपोर्ट (Scorecard)
+            </span>
+            <h2 class="text-2xl sm:text-3xl font-black" id="resCandidateTitle">अभ्यर्थी का परिणाम</h2>
+            <p class="text-xs sm:text-sm text-slate-200 mt-1" id="resMetaInfo">रोल नंबर: CCC2026-0104 • लिया गया समय: 00:00</p>
+          </div>
+          <div class="flex items-center gap-3 no-print">
+            <button
+              type="button"
+              onclick="window.print()"
+              class="px-4 py-2.5 rounded-xl bg-white/15 hover:bg-white/25 border border-white/25 text-white text-xs sm:text-sm font-bold transition cursor-pointer"
+            >
+              🖨️ प्रिंट / PDF सेव करें
+            </button>
+            <button
+              type="button"
+              onclick="restartExam()"
+              class="px-4 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs sm:text-sm font-extrabold shadow-xs transition cursor-pointer"
+            >
+              ↻ फिर से टेस्ट दें
+            </button>
+          </div>
+        </div>
+
+        <div class="p-5 sm:p-8">
+          <!-- Main Score & Grade Row -->
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-5 mb-6">
+            <!-- Score Box -->
+            <div class="rounded-2xl bg-slate-50 border border-slate-200 p-5 flex flex-col justify-center items-center text-center">
+              <div class="text-xs font-bold uppercase tracking-wider text-slate-500">कुल प्राप्त अंक</div>
+              <div class="text-4xl sm:text-5xl font-black text-blue-600 my-2" id="resScoreBig">0 / 100</div>
+              <div class="text-sm font-bold text-slate-700" id="resPercentage">प्रतिशत: 0%</div>
+            </div>
+
+            <!-- CCC Grade Equivalent Box -->
+            <div class="rounded-2xl bg-slate-50 border border-slate-200 p-5 flex flex-col justify-center items-center text-center">
+              <div class="text-xs font-bold uppercase tracking-wider text-slate-500">अभ्यास CCC ग्रेड स्केल</div>
+              <div class="text-4xl sm:text-5xl font-black my-2" id="resGradeBadge">F</div>
+              <div id="resPassStatus" class="inline-flex items-center px-3 py-1 rounded-full text-xs font-extrabold">
+                अभ्यास आवश्यक
+              </div>
+            </div>
+
+            <!-- Breakdown Metrics -->
+            <div class="rounded-2xl bg-slate-50 border border-slate-200 p-5 flex flex-col justify-center space-y-2.5 text-sm">
+              <div class="flex justify-between items-center">
+                <span class="text-slate-600 font-medium">✅ सही उत्तर (Correct):</span>
+                <span class="font-extrabold text-emerald-600" id="resCorrect">0</span>
+              </div>
+              <div class="flex justify-between items-center">
+                <span class="text-slate-600 font-medium">❌ गलत उत्तर (Incorrect):</span>
+                <span class="font-extrabold text-red-600" id="resWrong">0</span>
+              </div>
+              <div class="flex justify-between items-center">
+                <span class="text-slate-600 font-medium">⚪ अनुत्तरित (Unattempted):</span>
+                <span class="font-extrabold text-slate-700" id="resSkipped">100</span>
+              </div>
+              <div class="flex justify-between items-center pt-2 border-t border-slate-200">
+                <span class="text-slate-600 font-medium">🎯 सटीकता (Accuracy):</span>
+                <span class="font-extrabold text-blue-600" id="resAccuracy">0%</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- CCC Grade Scale Reference & Disclaimer -->
+          <div class="bg-blue-50/70 border border-blue-200 rounded-xl p-4 text-xs sm:text-sm text-slate-700 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div>
+              <strong>CCC ग्रेड मानक (अभ्यास संदर्भ):</strong> S (≥85%), A (75-84%), B (65-74%), C (55-64%), D (50-54% उत्तीर्ण), F (&lt;50%)।
+            </div>
+            <span class="text-xs text-slate-500 shrink-0">*यह केवल अभ्यास मूल्यांकन है।</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Detailed Question-by-Question Answer Key & Explanations -->
+      <div class="bg-white rounded-2xl border border-slate-200/90 shadow-sm overflow-hidden">
+        <div class="bg-slate-50 border-b border-slate-200 px-5 sm:px-6 py-4 flex flex-col md:flex-row md:items-center justify-between gap-3">
+          <div>
+            <h3 class="text-lg font-extrabold text-slate-900">विस्तृत उत्तर कुंजी एवं व्याख्या (Answer Key & Solutions)</h3>
+            <p class="text-xs text-slate-500">सभी 100 प्रश्नों के सही उत्तर और संक्षिप्त स्पष्टीकरण देखें</p>
+          </div>
+
+          <!-- Filter Buttons & Search -->
+          <div class="flex flex-wrap items-center gap-2 no-print">
+            <button type="button" onclick="filterReview('all')" data-filter="all" class="rev-filter-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-blue-600 text-white cursor-pointer">
+              सभी (100)
+            </button>
+            <button type="button" onclick="filterReview('correct')" data-filter="correct" class="rev-filter-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-white text-slate-700 border border-slate-300 hover:bg-slate-100 cursor-pointer">
+              सही
+            </button>
+            <button type="button" onclick="filterReview('wrong')" data-filter="wrong" class="rev-filter-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-white text-slate-700 border border-slate-300 hover:bg-slate-100 cursor-pointer">
+              गलत
+            </button>
+            <button type="button" onclick="filterReview('skipped')" data-filter="skipped" class="rev-filter-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-white text-slate-700 border border-slate-300 hover:bg-slate-100 cursor-pointer">
+              छोड़े गए
+            </button>
+          </div>
+        </div>
+
+        <div id="reviewListContainer" class="p-4 sm:p-6 space-y-4">
+          <!-- Review items injected via JS -->
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ==================== CUSTOM SUBMIT CONFIRMATION MODAL ==================== -->
+  <div id="submitModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/60 backdrop-blur-xs p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full border border-slate-200 shadow-2xl overflow-hidden animate-[fadeIn_0.15s_ease-out]">
+      <div class="bg-slate-50 border-b border-slate-200 px-5 py-4 flex items-center justify-between">
+        <h3 class="font-extrabold text-base sm:text-lg text-slate-900">परीक्षा जमा करने की पुष्टि करें</h3>
+        <button type="button" onclick="closeSubmitModal()" class="text-slate-400 hover:text-slate-700 p-1 rounded-lg cursor-pointer">
+          ✕
+        </button>
+      </div>
+
+      <div class="p-5 space-y-4">
+        <p class="text-sm text-slate-600 leading-relaxed">
+          क्या आप वाकई अपना CCC मॉक टेस्ट जमा करना चाहते हैं? जमा करने के बाद आप किसी भी प्रश्न का उत्तर नहीं बदल सकेंगे।
+        </p>
+
+        <!-- Summary Table -->
+        <div class="rounded-xl border border-slate-200 overflow-hidden text-sm">
+          <div class="flex justify-between px-4 py-2.5 bg-slate-50 border-b border-slate-200">
+            <span class="text-slate-600">कुल प्रश्न</span>
+            <span class="font-bold text-slate-900">100</span>
+          </div>
+          <div class="flex justify-between px-4 py-2.5 border-b border-slate-100">
+            <span class="text-emerald-700 font-medium">उत्तर दिए गए (Answered)</span>
+            <span class="font-extrabold text-emerald-700" id="modalAnswered">0</span>
+          </div>
+          <div class="flex justify-between px-4 py-2.5 border-b border-slate-100">
+            <span class="text-red-600 font-medium">उत्तर नहीं दिए गए (Not Answered)</span>
+            <span class="font-extrabold text-red-600" id="modalNotAnswered">0</span>
+          </div>
+          <div class="flex justify-between px-4 py-2.5 border-b border-slate-100">
+            <span class="text-purple-700 font-medium">समीक्षा के लिए चिह्नित (Marked)</span>
+            <span class="font-extrabold text-purple-700" id="modalMarked">0</span>
+          </div>
+          <div class="flex justify-between px-4 py-2.5">
+            <span class="text-slate-500 font-medium">देखे नहीं गए (Not Visited)</span>
+            <span class="font-extrabold text-slate-700" id="modalNotVisited">100</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="bg-slate-50 border-t border-slate-200 px-5 py-3.5 flex items-center justify-end gap-2.5">
+        <button
+          type="button"
+          onclick="closeSubmitModal()"
+          class="px-4 py-2.5 rounded-xl bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 text-sm font-bold transition cursor-pointer"
+        >
+          वापस परीक्षा पर जाएं
+        </button>
+        <button
+          type="button"
+          onclick="confirmSubmitExam()"
+          class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-extrabold shadow-xs transition cursor-pointer"
+        >
+          हाँ, परीक्षा जमा करें
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== FOOTER ==================== -->
+  <footer class="text-center text-slate-500 text-xs py-5 px-4 border-t border-slate-200/80 bg-white mt-auto no-print">
+    SHRAYNEX • CCC Online Mock Test Portal • ऑफ़लाइन व मोबाइल-फ्रेंडली अभ्यास इंटरफ़ेस
+  </footer>
+
+  <!-- ==================== APPLICATION LOGIC ==================== -->
+  <script>
+    // Complete 100 CCC Question Bank with Hindi explanations
+    const QUESTIONS = [
+      {"q": "कंप्यूटर का मस्तिष्क किसे कहा जाता है?", "o": ["CPU", "RAM", "Monitor", "Keyboard"], "a": 0, "e": "CPU (Central Processing Unit) निर्देशों को प्रोसेस करता है।"},
+      {"q": "CPU का पूरा नाम क्या है?", "o": ["Central Processing Unit", "Computer Personal Unit", "Central Program Utility", "Control Processing User"], "a": 0, "e": "CPU = Central Processing Unit."},
+      {"q": "कंप्यूटर में डेटा अस्थायी रूप से कहाँ रहता है?", "o": ["ROM", "RAM", "Hard Disk", "DVD"], "a": 1, "e": "RAM (Random Access Memory) एक अस्थायी (volatile) मेमोरी है।"},
+      {"q": "कौन-सी मेमोरी बिजली बंद होने पर डेटा खो देती है?", "o": ["ROM", "SSD", "RAM", "DVD"], "a": 2, "e": "RAM volatile होती है, इसलिए पावर बंद होने पर डेटा मिट जाता है।"},
+      {"q": "इनमें से इनपुट डिवाइस कौन-सा है?", "o": ["Monitor", "Printer", "Keyboard", "Speaker"], "a": 2, "e": "Keyboard से कंप्यूटर में डेटा इनपुट किया जाता है।"},
+      {"q": "इनमें से आउटपुट डिवाइस कौन-सा है?", "o": ["Mouse", "Scanner", "Microphone", "Monitor"], "a": 3, "e": "Monitor स्क्रीन पर परिणाम (आउटपुट) दिखाता है।"},
+      {"q": "कंप्यूटर की स्थायी मेमोरी का उदाहरण है?", "o": ["RAM", "ROM", "Cache", "Register"], "a": 1, "e": "ROM (Read Only Memory) non-volatile स्थायी मेमोरी है।"},
+      {"q": "1 Byte में कितने Bits होते हैं?", "o": ["4", "8", "16", "32"], "a": 1, "e": "1 Byte = 8 Bits होता है।"},
+      {"q": "कंप्यूटर में फाइल सेव करने की शॉर्टकट कुंजी?", "o": ["Ctrl+S", "Ctrl+P", "Ctrl+X", "Ctrl+A"], "a": 0, "e": "Ctrl+S वर्तमान दस्तावेज़ या फाइल को सेव करता है।"},
+      {"q": "कॉपी करने की शॉर्टकट कुंजी?", "o": ["Ctrl+V", "Ctrl+C", "Ctrl+Z", "Ctrl+N"], "a": 1, "e": "Ctrl+C चयनित टेक्स्ट या फाइल को कॉपी करता है।"},
+      {"q": "पेस्ट करने की शॉर्टकट कुंजी?", "o": ["Ctrl+P", "Ctrl+X", "Ctrl+V", "Ctrl+S"], "a": 2, "e": "Ctrl+V क्लिपबोर्ड की सामग्री को पेस्ट करता है।"},
+      {"q": "Undo की शॉर्टकट कुंजी?", "o": ["Ctrl+Y", "Ctrl+Z", "Ctrl+U", "Ctrl+D"], "a": 1, "e": "Ctrl+Z पिछले कार्य को वापस (Undo) करता है।"},
+      {"q": "कंप्यूटर को बंद करने की प्रक्रिया क्या कहलाती है?", "o": ["Restart", "Shutdown", "Refresh", "Sleep"], "a": 1, "e": "Shutdown सिस्टम को सुरक्षित रूप से बंद करता है।"},
+      {"q": "Operating System का उदाहरण कौन-सा है?", "o": ["Windows", "MS Word", "Google", "Excel"], "a": 0, "e": "Windows एक सिस्टम सॉफ्टवेयर / ऑपरेटिंग सिस्टम है।"},
+      {"q": "GUI का पूरा नाम क्या है?", "o": ["General User Internet", "Graphical User Interface", "Global Utility Interface", "Graphic Unit Input"], "a": 1, "e": "GUI = Graphical User Interface."},
+      {"q": "डेस्कटॉप पर छोटे प्रतीक क्या कहलाते हैं?", "o": ["Icons", "Files", "Rows", "Cells"], "a": 0, "e": "आइकन (Icons) किसी ऐप, फोल्डर या फाइल का ग्राफिकल प्रतीक होते हैं।"},
+      {"q": "Recycle Bin का उपयोग किसलिए होता है?", "o": ["फाइल प्रिंट", "हटाई गई फाइलें अस्थायी रखना", "इंटरनेट चलाना", "फाइल स्कैन"], "a": 1, "e": "Deleted files अस्थायी रूप से Recycle Bin में जाती हैं जहाँ से उन्हें Restore किया जा सकता है।"},
+      {"q": "फाइल का नाम बदलने के लिए Windows में सामान्य कुंजी?", "o": ["F1", "F2", "F5", "F12"], "a": 1, "e": "F2 कुंजी का उपयोग फाइल या फोल्डर को Rename करने के लिए होता है।"},
+      {"q": "कंप्यूटर में फोल्डर का उपयोग?", "o": ["फाइल व्यवस्थित करना", "वीडियो चलाना", "प्रिंट करना", "नेटवर्क हटाना"], "a": 0, "e": "Folder (Directory) फाइलों को व्यवस्थित रूप से रखने में मदद करता है।"},
+      {"q": "कंप्यूटर वायरस क्या है?", "o": ["हार्डवेयर", "हानिकारक प्रोग्राम", "इनपुट डिवाइस", "ऑपरेटिंग सिस्टम"], "a": 1, "e": "Virus कंप्यूटर सिस्टम को नुकसान पहुंचाने वाला एक हानिकारक प्रोग्राम (Malware) है।"},
+      {"q": "MS Word किस प्रकार का सॉफ्टवेयर है?", "o": ["Word Processing", "Spreadsheet", "Database", "Browser"], "a": 0, "e": "MS Word दस्तावेज़ बनाने और संपादित करने वाला Word Processing सॉफ्टवेयर है।"},
+      {"q": "Word में नया दस्तावेज बनाने की शॉर्टकट?", "o": ["Ctrl+N", "Ctrl+O", "Ctrl+M", "Ctrl+W"], "a": 0, "e": "Ctrl+N से नया रिक्त दस्तावेज़ (New Document) खुलता है।"},
+      {"q": "Bold करने की शॉर्टकट कुंजी?", "o": ["Ctrl+I", "Ctrl+B", "Ctrl+E", "Ctrl+L"], "a": 1, "e": "Ctrl+B टेक्स्ट को गहरा (Bold) करता है।"},
+      {"q": "Italic करने की शॉर्टकट कुंजी?", "o": ["Ctrl+B", "Ctrl+U", "Ctrl+I", "Ctrl+R"], "a": 2, "e": "Ctrl+I टेक्स्ट को तिरछा (Italic) करता है।"},
+      {"q": "Underline की शॉर्टकट कुंजी?", "o": ["Ctrl+U", "Ctrl+J", "Ctrl+K", "Ctrl+T"], "a": 0, "e": "Ctrl+U टेक्स्ट के नीचे रेखा (Underline) खींचता है।"},
+      {"q": "Word में spelling जांचने की कुंजी?", "o": ["F2", "F7", "F9", "F11"], "a": 1, "e": "F7 कुंजी Spelling और Grammar की जांच करती है।"},
+      {"q": "दस्तावेज प्रिंट करने की शॉर्टकट?", "o": ["Ctrl+P", "Ctrl+R", "Ctrl+F", "Ctrl+H"], "a": 0, "e": "Ctrl+P प्रिंट डायलॉग बॉक्स खोलता है।"},
+      {"q": "Word में टेक्स्ट खोजने की शॉर्टकट?", "o": ["Ctrl+G", "Ctrl+F", "Ctrl+D", "Ctrl+Q"], "a": 1, "e": "Ctrl+F दस्तावेज़ में किसी शब्द को खोजने (Find) के लिए है।"},
+      {"q": "पेज के बीच खाली पेज/अगला पेज शुरू करने के लिए?", "o": ["Page Break", "WordArt", "Mail Merge", "ClipArt"], "a": 0, "e": "Page Break (Ctrl+Enter) वर्तमान स्थान से अगला पेज शुरू करता है।"},
+      {"q": "Mail Merge का उपयोग?", "o": ["एक जैसे पत्र कई लोगों को अलग विवरण सहित", "चित्र संपादन", "गणना", "वेब ब्राउज"], "a": 0, "e": "Mail Merge एक ही पत्र को कई प्राप्तकर्ताओं के अलग-अलग नाम व पते के साथ तैयार करता है।"},
+      {"q": "MS Excel किसलिए उपयोग होता है?", "o": ["Spreadsheet व गणना", "चित्र बनाना", "ईमेल भेजना", "ऑपरेटिंग सिस्टम"], "a": 0, "e": "MS Excel डेटा विश्लेषण, तालिका और गणितीय गणनाओं के लिए स्प्रेडशीट सॉफ्टवेयर है।"},
+      {"q": "Excel में पंक्ति को क्या कहते हैं?", "o": ["Column", "Row", "Cell", "Sheet"], "a": 1, "e": "Row क्षैतिज (Horizontal) पंक्ति होती है जिसे 1, 2, 3... से दर्शाते हैं।"},
+      {"q": "Excel में कॉलम किस दिशा में होते हैं?", "o": ["क्षैतिज", "ऊर्ध्वाधर", "तिरछे", "गोल"], "a": 1, "e": "Columns ऊर्ध्वाधर (Vertical) होते हैं जिन्हें A, B, C... से दर्शाते हैं।"},
+      {"q": "Excel में Row और Column के मिलन को?", "o": ["Range", "Cell", "Formula", "Workbook"], "a": 1, "e": "Row और Column के प्रतिच्छेदन (Intersection) को Cell कहते हैं।"},
+      {"q": "Excel में formula किस चिह्न से शुरू होता है?", "o": ["+", "=", "#", "@"], "a": 1, "e": "Excel में हर फॉर्मूला या फ़ंक्शन बराबर (=) चिह्न से शुरू होता है।"},
+      {"q": "SUM का उपयोग?", "o": ["औसत", "जोड़", "सबसे बड़ा", "गिनती"], "a": 1, "e": "SUM फ़ंक्शन दी गई संख्याओं का कुल योग निकालता है।"},
+      {"q": "AVERAGE फ़ंक्शन क्या देता है?", "o": ["योग", "औसत", "न्यूनतम", "टेक्स्ट"], "a": 1, "e": "AVERAGE फ़ंक्शन संख्याओं का अंकगणितीय औसत (Arithmetic Mean) देता है।"},
+      {"q": "Excel फाइल का सामान्य आधुनिक एक्सटेंशन?", "o": [".docx", ".xlsx", ".pptx", ".txt"], "a": 1, "e": "आधुनिक MS Excel वर्कबुक का फाइल एक्सटेंशन .xlsx होता है।"},
+      {"q": "Excel में Ctrl+1 किसलिए?", "o": ["Format Cells", "Save", "Print", "Copy"], "a": 0, "e": "Ctrl+1 से Format Cells डायलॉग बॉक्स खुलता है।"},
+      {"q": "किस फ़ंक्शन से सबसे बड़ी संख्या मिलती है?", "o": ["MIN", "MAX", "COUNT", "SUM"], "a": 1, "e": "MAX फ़ंक्शन रेंज में सबसे बड़ा मान (Maximum Value) लौटाता है।"},
+      {"q": "PowerPoint का उपयोग?", "o": ["Presentation", "Spreadsheet", "Email", "Operating system"], "a": 0, "e": "PowerPoint स्लाइड आधारित प्रस्तुति (Presentation) बनाने के लिए उपयोग होता है।"},
+      {"q": "नई स्लाइड जोड़ने की शॉर्टकट?", "o": ["Ctrl+M", "Ctrl+L", "Ctrl+Shift+S", "Alt+F4"], "a": 0, "e": "PowerPoint में Ctrl+M दबाने से नई स्लाइड जुड़ती है।"},
+      {"q": "Slide Show शुरू से चलाने की कुंजी?", "o": ["F5", "F2", "F7", "F12"], "a": 0, "e": "F5 कुंजी पहली स्लाइड से Slide Show प्रारंभ करती है।"},
+      {"q": "प्रस्तुति में पेज को क्या कहते हैं?", "o": ["Cell", "Slide", "Record", "Sheet"], "a": 1, "e": "PowerPoint प्रस्तुति के प्रत्येक पृष्ठ को Slide कहा जाता है।"},
+      {"q": "Internet क्या है?", "o": ["एक कंप्यूटर", "विश्वव्यापी नेटवर्कों का नेटवर्क", "केवल वेबसाइट", "प्रिंटर"], "a": 1, "e": "Internet दुनिया भर के आपस में जुड़े कंप्यूटर नेटवर्कों का विशाल नेटवर्क है।"},
+      {"q": "WWW का पूरा नाम?", "o": ["World Wide Web", "Wide World Window", "Web World Work", "World Web Wire"], "a": 0, "e": "WWW = World Wide Web."},
+      {"q": "वेबसाइट खोलने के लिए किसका उपयोग?", "o": ["Browser", "Compiler", "Calculator", "Paint"], "a": 0, "e": "Web Browser (जैसे Chrome, Edge, Firefox) वेबसाइट देखने का सॉफ्टवेयर है।"},
+      {"q": "इनमें से वेब ब्राउज़र कौन-सा है?", "o": ["Google Chrome", "MS Excel", "Windows", "Notepad"], "a": 0, "e": "Google Chrome एक लोकप्रिय वेब ब्राउज़र है।"},
+      {"q": "URL का पूरा नाम?", "o": ["Uniform Resource Locator", "Universal Record Link", "User Routing List", "Uniform Read Language"], "a": 0, "e": "URL = Uniform Resource Locator, जो किसी वेब संसाधन का पता दर्शाता है।"},
+      {"q": "HTTPS में S का अर्थ?", "o": ["System", "Secure", "Server", "Search"], "a": 1, "e": "HTTPS में S का अर्थ Secure होता है जो एन्क्रिप्टेड कनेक्शन दर्शाता है।"},
+      {"q": "वेबसाइट के पते में .in किससे संबंधित है?", "o": ["भारत का डोमेन", "ईमेल पासवर्ड", "फाइल फॉर्मेट", "प्रोग्रामिंग"], "a": 0, "e": ".in भारत का देश-कोड शीर्ष-स्तरीय डोमेन (ccTLD) है।"},
+      {"q": "Search Engine का उदाहरण?", "o": ["Google", "Windows", "Word", "Bluetooth"], "a": 0, "e": "Google एक सर्च इंजन है जो इंटरनेट पर जानकारी खोजने में मदद करता है।"},
+      {"q": "डाउनलोड का अर्थ?", "o": ["अपने डिवाइस से इंटरनेट पर भेजना", "इंटरनेट से डिवाइस पर लेना", "फाइल हटाना", "प्रिंट करना"], "a": 1, "e": "Download का अर्थ इंटरनेट/सर्वर से अपने डिवाइस पर डेटा प्राप्त करना है।"},
+      {"q": "Upload का अर्थ?", "o": ["डिवाइस से इंटरनेट/सर्वर पर भेजना", "फाइल खोलना", "फाइल प्रिंट", "कंप्यूटर बंद"], "a": 0, "e": "Upload का अर्थ अपने स्थानीय डिवाइस से इंटरनेट या सर्वर पर फाइल भेजना है।"},
+      {"q": "Email में CC का अर्थ?", "o": ["Carbon Copy", "Computer Code", "Copy Control", "Central Contact"], "a": 0, "e": "CC (Carbon Copy) के माध्यम से ईमेल की प्रति अन्य प्राप्तकर्ताओं को भेजी जाती है।"},
+      {"q": "Email में BCC का लाभ?", "o": ["पता सभी को दिखाना", "प्राप्तकर्ताओं के पते छिपाना", "मेल हटाना", "फाइल संपीड़ित"], "a": 1, "e": "BCC (Blind Carbon Copy) में अन्य प्राप्तकर्ताओं के ईमेल पते गोपनीय रहते हैं।"},
+      {"q": "Email के साथ भेजी गई फाइल?", "o": ["Attachment", "Browser", "Bookmark", "Cookie"], "a": 0, "e": "ईमेल संदेश के साथ संलग्न की गई फाइल को Attachment कहते हैं।"},
+      {"q": "ईमेल पते में सामान्यतः कौन-सा चिह्न होता है?", "o": ["#", "@", "%", "*"], "a": 1, "e": "प्रत्येक ईमेल पते में यूज़रनेम और डोमेन को अलग करने के लिए @ चिह्न होता है।"},
+      {"q": "Spam Email क्या है?", "o": ["अनचाहा/अवांछित मेल", "सरकारी मेल", "ऑफलाइन मेल", "ड्राफ्ट"], "a": 0, "e": "Spam बड़े पैमाने पर भेजे जाने वाले अनचाहे या प्रचारक ईमेल होते हैं।"},
+      {"q": "OTP का पूरा नाम?", "o": ["One Time Password", "Online Transfer Pin", "Open Text Protocol", "One Type Program"], "a": 0, "e": "OTP (One Time Password) एक बार उपयोग होने वाला सुरक्षा पासकोड है।"},
+      {"q": "मजबूत पासवर्ड में क्या होना चाहिए?", "o": ["केवल नाम", "जन्मतिथि", "अक्षर, अंक और विशेष चिह्न का मिश्रण", "123456"], "a": 2, "e": "बड़े-छोटे अक्षर, अंक और विशेष चिह्नों के मिश्रण वाला लंबा पासवर्ड सबसे सुरक्षित होता है।"},
+      {"q": "Phishing क्या है?", "o": ["ऑनलाइन धोखाधड़ी से जानकारी चुराने का प्रयास", "फाइल सेव", "कंप्यूटर प्रिंट", "नेटवर्क गति"], "a": 0, "e": "Phishing नकली ईमेल या वेबसाइट के ज़रिए पासवर्ड व बैंकिंग जानकारी चुराने की ठगी है।"},
+      {"q": "किसी सार्वजनिक Wi-Fi पर बैंकिंग करना?", "o": ["हमेशा सुरक्षित", "सावधानी/विश्वसनीय नेटवर्क जरूरी", "पासवर्ड साझा करें", "OTP पोस्ट करें"], "a": 1, "e": "Public Wi-Fi असुरक्षित हो सकता है, इसलिए बैंकिंग के लिए निजी/विश्वसनीय नेटवर्क का ही उपयोग करें।"},
+      {"q": "Digital payment का उदाहरण?", "o": ["UPI", "कागजी पत्र", "टाइपराइटर", "फ्लॉपी"], "a": 0, "e": "UPI (Unified Payments Interface) त्वरित डिजिटल भुगतान प्रणाली है।"},
+      {"q": "UPI PIN किसे बताना चाहिए?", "o": ["किसी को भी", "केवल दुकानदार", "किसी को नहीं", "सोशल मीडिया पर"], "a": 2, "e": "UPI PIN अत्यंत गोपनीय होता है, इसे कभी किसी के साथ साझा न करें।"},
+      {"q": "QR Code क्या कर सकता है?", "o": ["कोडित जानकारी/लिंक पढ़ना", "केवल प्रिंट", "कंप्यूटर बंद", "RAM बढ़ाना"], "a": 0, "e": "QR (Quick Response) कोड में वेबसाइट लिंक, भुगतान विवरण या टेक्स्ट संग्रहीत हो सकता है।"},
+      {"q": "Aadhaar OTP किसके साथ साझा करें?", "o": ["कॉल करने वाले अजनबी", "किसी को नहीं, केवल भरोसेमंद अधिकृत प्रक्रिया", "सोशल मीडिया", "सभी मित्र"], "a": 1, "e": "Aadhaar OTP केवल स्वयं द्वारा की जा रही अधिकृत डिजिटल प्रक्रिया में ही दर्ज करें।"},
+      {"q": "DigiLocker का उपयोग?", "o": ["डिजिटल दस्तावेज रखना/प्राप्त करना", "गेम खेलना", "वीडियो एडिट", "वायरस बनाना"], "a": 0, "e": "DigiLocker भारत सरकार का क्लाउड आधारित डिजिटल दस्तावेज़ वॉलेट है।"},
+      {"q": "Cloud Storage का उदाहरण?", "o": ["Google Drive", "Keyboard", "CPU", "Printer"], "a": 0, "e": "Google Drive इंटरनेट पर फाइलें सुरक्षित रखने वाली Cloud Storage सेवा है।"},
+      {"q": "कंप्यूटर में स्क्रीनशॉट की कुंजी (Windows)?", "o": ["Print Screen", "Caps Lock", "Num Lock", "Esc"], "a": 0, "e": "Print Screen (PrtScn) कुंजी से स्क्रीन का चित्र कैप्चर किया जाता है।"},
+      {"q": "Bluetooth किस प्रकार की तकनीक है?", "o": ["कम दूरी वायरलेस संचार", "केवल तार", "प्रिंटिंग भाषा", "OS"], "a": 0, "e": "Bluetooth कम दूरी (Short-Range) में डिवाइसों को जोड़ने की वायरलेस तकनीक है।"},
+      {"q": "Wi-Fi का उपयोग?", "o": ["वायरलेस नेटवर्क कनेक्शन", "कागज काटना", "स्कैनिंग ही", "फाइल नाम"], "a": 0, "e": "Wi-Fi (Wireless Fidelity) बिना तार के इंटरनेट और लोकल नेटवर्क से जोड़ता है।"},
+      {"q": "Printer का कार्य?", "o": ["Soft copy बनाना", "Hard copy प्रिंट करना", "डेटा गणना", "नेटवर्क सुरक्षा"], "a": 1, "e": "Printer डिजिटल दस्तावेज़ को कागज पर Hard Copy के रूप में छापता है।"},
+      {"q": "Scanner का कार्य?", "o": ["कागज/चित्र को डिजिटल रूप में लेना", "आवाज बजाना", "कंप्यूटर बंद", "टेक्स्ट हटाना"], "a": 0, "e": "Scanner भौतिक कागज या फोटो को स्कैन करके डिजिटल फाइल में बदलता है।"},
+      {"q": "कंप्यूटर में स्क्रीन पर दिखाई देने वाला आउटपुट?", "o": ["Hard copy", "Soft copy", "Paper copy", "Printed copy"], "a": 1, "e": "मॉनिटर की स्क्रीन पर दिखने वाला डिजिटल आउटपुट Soft Copy कहलाता है।"},
+      {"q": "कंप्यूटर की भौतिक वस्तुएं?", "o": ["Software", "Hardware", "Data", "Internet"], "a": 1, "e": "कंप्यूटर के वे भाग जिन्हें हम देख और छू सकते हैं, Hardware कहलाते हैं।"},
+      {"q": "Application software का उदाहरण?", "o": ["MS Word", "CPU", "RAM", "Mouse"], "a": 0, "e": "MS Word उपयोगकर्ता के विशिष्ट कार्य (दस्तावेज़ लेखन) के लिए बना Application Software है।"},
+      {"q": "Open-source software का अर्थ?", "o": ["स्रोत कोड उपलब्ध लाइसेंस के अनुसार उपयोग/संशोधन योग्य", "हमेशा वायरस", "केवल भुगतान", "हार्डवेयर"], "a": 0, "e": "Open-source सॉफ्टवेयर का सोर्स कोड सार्वजनिक रूप से उपलब्ध और संशोधित करने योग्य होता है।"},
+      {"q": "कंप्यूटर में डेटा की सबसे छोटी इकाई?", "o": ["Byte", "Bit", "KB", "MB"], "a": 1, "e": "Bit (Binary Digit - 0 या 1) कंप्यूटर डेटा की सबसे छोटी इकाई है।"},
+      {"q": "1024 KB सामान्यतः कितने MB?", "o": ["1 MB", "10 MB", "100 MB", "0.1 MB"], "a": 0, "e": "बाइनरी मेमोरी माप में 1024 Kilobytes (KB) = 1 Megabyte (MB) होता है।"},
+      {"q": "कंप्यूटर में 0 और 1 किस प्रणाली के अंक?", "o": ["Decimal", "Binary", "Octal", "Roman"], "a": 1, "e": "Binary संख्या प्रणाली का आधार 2 होता है और इसमें केवल 0 व 1 अंक होते हैं।"},
+      {"q": "Notepad किस प्रकार का प्रोग्राम?", "o": ["Text editor", "Spreadsheet", "Browser", "Presentation"], "a": 0, "e": "Notepad Windows में शामिल एक सरल सादा टेक्स्ट एडिटर (Text Editor) है।"},
+      {"q": "Paint का उपयोग?", "o": ["चित्र बनाना/संपादित करना", "ईमेल", "गणना", "वेबसाइट होस्ट"], "a": 0, "e": "MS Paint चित्र बनाने और बुनियादी इमेज एडिटिंग का टूल है।"},
+      {"q": "Taskbar सामान्यतः कहाँ होता है?", "o": ["Windows desktop के किनारे/नीचे", "BIOS में", "Excel cell में", "ईमेल में"], "a": 0, "e": "Taskbar सामान्यतः Windows डेस्कटॉप स्क्रीन के सबसे निचले हिस्से में स्थित होता है।"},
+      {"q": "Alt+Tab का उपयोग?", "o": ["खुली विंडो बदलना", "कंप्यूटर बंद", "फाइल सेव", "टेक्स्ट bold"], "a": 0, "e": "Alt+Tab शॉर्टकट से खुले हुए एप्लिकेशन या विंडो के बीच तेज़ी से स्विच किया जाता है।"},
+      {"q": "Ctrl+A का अर्थ?", "o": ["Select All", "Save As", "Print", "Undo"], "a": 0, "e": "Ctrl+A दस्तावेज़ या फोल्डर की सभी सामग्री को एक साथ चुनता है।"},
+      {"q": "Ctrl+X का अर्थ?", "o": ["Copy", "Cut", "Paste", "Find"], "a": 1, "e": "Ctrl+X चयनित सामग्री को मूल स्थान से हटाकर क्लिपबोर्ड में कट (Cut) करता है।"},
+      {"q": "Ctrl+W सामान्यतः?", "o": ["वर्तमान विंडो/दस्तावेज बंद", "फाइल प्रिंट", "नया फोल्डर", "Bold"], "a": 0, "e": "Ctrl+W सक्रिय ब्राउज़र टैब या वर्तमान दस्तावेज़ विंडो को बंद करता है।"},
+      {"q": "कंप्यूटर को पुनः चालू करना?", "o": ["Shutdown", "Restart", "Log off", "Lock"], "a": 1, "e": "Restart कंप्यूटर को बंद करके स्वतः दोबारा चालू (Reboot) करता है।"},
+      {"q": "भारत में डिजिटल साक्षरता का उद्देश्य?", "o": ["डिजिटल सेवाओं का सुरक्षित उपयोग", "केवल गेम", "कागज बढ़ाना", "नेटवर्क बंद"], "a": 0, "e": "डिजिटल साक्षरता नागरिकों को डिजिटल उपकरणों और ऑनलाइन सेवाओं के सुरक्षित उपयोग में सक्षम बनाती है।"},
+      {"q": "e-Governance का अर्थ?", "o": ["सरकारी सेवाओं में ICT का उपयोग", "केवल निजी व्यापार", "ईमेल बंद", "कंप्यूटर बिक्री"], "a": 0, "e": "e-Governance नागरिक सेवाओं को पारदर्शी व सुलभ बनाने हेतु सूचना एवं संचार प्रौद्योगिकी का उपयोग है।"},
+      {"q": "Online form भरते समय क्या जांचें?", "o": ["जानकारी और वेबसाइट की प्रामाणिकता", "OTP सार्वजनिक करें", "गलत नाम", "सभी खाली छोड़ें"], "a": 0, "e": "ऑनलाइन फॉर्म भरते समय आधिकारिक वेबसाइट (URL) और दर्ज विवरण की सही जांच करनी चाहिए।"},
+      {"q": "किसी अनजान लिंक पर क्लिक करने से पहले?", "o": ["लिंक/स्रोत जांचें", "तुरंत पासवर्ड डालें", "OTP भेजें", "डाउनलोड चालू"], "a": 0, "e": "संदिग्ध लिंक पर क्लिक करने से पहले भेजने वाले स्रोत और डोमेन नाम की पुष्टि करें।"},
+      {"q": "Backup का अर्थ?", "o": ["डेटा की अतिरिक्त सुरक्षित कॉपी", "डेटा हटाना", "स्क्रीन बंद", "प्रिंट"], "a": 0, "e": "महत्वपूर्ण डेटा की अतिरिक्त सुरक्षित प्रति बनाना Backup कहलाता है।"},
+      {"q": "Antivirus का उद्देश्य?", "o": ["Malware पहचान/रोकने में मदद", "फाइल टाइप करना", "इंटरनेट स्पीड निश्चित बढ़ाना", "प्रिंट"], "a": 0, "e": "Antivirus सॉफ्टवेयर कंप्यूटर को वायरस और मैलवेयर खतरों से बचाने में मदद करता है।"},
+      {"q": "कंप्यूटर में लॉगिन पासवर्ड क्यों?", "o": ["अनधिकृत पहुंच रोकने के लिए", "स्क्रीन रंग बदलने", "फाइल प्रिंट", "बैटरी बढ़ाने"], "a": 0, "e": "Login Password सिस्टम और व्यक्तिगत डेटा तक अनधिकृत पहुँच को रोकता है।"},
+      {"q": "ऑनलाइन खरीदारी में सुरक्षित तरीका?", "o": ["विश्वसनीय वेबसाइट और सुरक्षित भुगतान", "PIN/OTP विक्रेता को बताना", "पब्लिक पोस्ट में कार्ड विवरण", "अज्ञात ऐप"], "a": 0, "e": "हमेशा विश्वसनीय प्लेटफॉर्म (HTTPS) और सुरक्षित पेमेंट गेटवे का उपयोग करें।"},
+      {"q": "भारत की आपातकालीन हेल्पलाइन सामान्य नंबर?", "o": ["112", "1000", "555", "9999"], "a": 0, "e": "112 भारत का एकीकृत राष्ट्रीय आपातकालीन सहायता नंबर (ERSS) है।"},
+      {"q": "कंप्यूटर में हिंदी टाइपिंग के लिए?", "o": ["Hindi keyboard/input tool", "केवल calculator", "speaker", "printer"], "a": 0, "e": "हिंदी में टाइप करने के लिए Hindi Keyboard Layout (जैसे Inscript/Mangal) या IME टूल का उपयोग होता है।"},
+      {"q": "Presentation में प्रभाव/गतिशीलता?", "o": ["Transition/Animation", "Formula", "Cell", "Mail Merge"], "a": 0, "e": "स्लाइड बदलने के प्रभाव को Transition और स्लाइड के ऑब्जेक्ट्स की गति को Animation कहते हैं।"}
+    ];
+
+    // ==================== STATE MANAGEMENT ====================
+    const TOTAL_SECONDS = 90 * 60; // 90 Minutes
+    let current = 0;
+    let answers = Array(QUESTIONS.length).fill(null);
+    let visited = Array(QUESTIONS.length).fill(false);
+    let marked = Array(QUESTIONS.length).fill(false);
+    let started = false;
+    let submitted = false;
+    let secondsLeft = TOTAL_SECONDS;
+    let timerInterval = null;
+    let fontScale = 0; // -1, 0, +1
+    let currentFilter = 'all';
+
+    const el = (id) => document.getElementById(id);
+
+    // ==================== INITIALIZATION & START EXAM ====================
+    el('startExamBtn').addEventListener('click', () => {
+      const agreed = el('agreeCheck').checked;
+      if (!agreed) {
+        el('agreeError').classList.remove('hidden');
+        return;
+      }
+      el('agreeError').classList.add('hidden');
+
+      // Capture candidate name & roll
+      const rawName = el('candidateNameInput').value.trim();
+      const rawRoll = el('candidateRollInput').value.trim();
+      const candidateName = rawName || 'अभ्यर्थी (Candidate)';
+      const candidateRoll = rawRoll || 'CCC2026-0104';
+
+      el('displayCandidateName').textContent = candidateName;
+      el('displayCandidateRoll').textContent = candidateRoll;
+      el('candidateAvatar').textContent = candidateName.charAt(0).toUpperCase();
+
+      // Switch screens
+      el('instructionView').classList.add('hidden');
+      el('examView').classList.remove('hidden');
+      el('fontControls').classList.remove('hidden');
+      el('fontControls').classList.add('flex');
+
+      // Mark question 1 visited & start timer
+      started = true;
+      visited[0] = true;
+      buildPalette();
+      renderQuestion();
+      startTimer();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+
+    // ==================== TIMER LOGIC ====================
+    function startTimer() {
+      clearInterval(timerInterval);
+      timerInterval = setInterval(() => {
+        if (submitted) {
+          clearInterval(timerInterval);
+          return;
+        }
+        secondsLeft--;
+        updateTimerUI();
+
+        if (secondsLeft <= 0) {
+          clearInterval(timerInterval);
+          finalizeExam(true);
+        }
+      }, 1000);
+    }
+
+    function updateTimerUI() {
+      const mins = Math.floor(Math.max(0, secondsLeft) / 60);
+      const secs = Math.max(0, secondsLeft) % 60;
+      el('timer').textContent = `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+
+      const timerBox = el('timerBox');
+      const timerIcon = el('timerIcon');
+      if (secondsLeft <= 120) {
+        timerBox.className = 'bg-red-600 text-white rounded-xl px-3 sm:px-4 py-1.5 sm:py-2 shadow-sm border border-red-400 flex items-center gap-2 animate-pulse';
+        timerIcon.classList.remove('text-blue-600');
+        timerIcon.classList.add('text-white');
+      } else if (secondsLeft <= 600) {
+        timerBox.className = 'bg-amber-100 text-amber-950 rounded-xl px-3 sm:px-4 py-1.5 sm:py-2 shadow-sm border border-amber-300 flex items-center gap-2';
+        timerIcon.classList.remove('text-blue-600');
+        timerIcon.classList.add('text-amber-700');
+      }
+    }
+
+    // ==================== PALETTE & COUNTS ====================
+    function buildPalette() {
+      const grid = el('paletteGrid');
+      grid.innerHTML = '';
+      QUESTIONS.forEach((_, idx) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.textContent = idx + 1;
+        btn.setAttribute('aria-label', `प्रश्न ${idx + 1}`);
+        btn.addEventListener('click', () => goToQuestion(idx));
+        grid.appendChild(btn);
+      });
+    }
+
+    function getQuestionStatus(idx) {
+      const hasAns = answers[idx] !== null;
+      const isMark = marked[idx];
+      const isVis = visited[idx];
+
+      if (hasAns && isMark) return 'answered-marked';
+      if (isMark) return 'marked';
+      if (hasAns) return 'answered';
+      if (isVis) return 'not-answered';
+      return 'not-visited';
+    }
+
+    function updateStatsAndPalette() {
+      let cAnswered = 0;
+      let cNotAnswered = 0;
+      let cNotVisited = 0;
+      let cMarked = 0;
+      let cAnsMarked = 0;
+
+      const buttons = el('paletteGrid').children;
+
+      QUESTIONS.forEach((_, idx) => {
+        const st = getQuestionStatus(idx);
+        if (st === 'answered') cAnswered++;
+        else if (st === 'not-answered') cNotAnswered++;
+        else if (st === 'not-visited') cNotVisited++;
+        else if (st === 'marked') cMarked++;
+        else if (st === 'answered-marked') cAnsMarked++;
+
+        if (buttons[idx]) {
+          buttons[idx].className = `h-9 text-xs font-extrabold transition cursor-pointer flex items-center justify-center cbt-${st} ${idx === current ? 'cbt-current' : ''}`;
+        }
+      });
+
+      const totalAttempted = cAnswered + cAnsMarked;
+      const pct = Math.round((totalAttempted / QUESTIONS.length) * 100);
+
+      // Top cards
+      el('statTotal').textContent = QUESTIONS.length;
+      el('statAnswered').textContent = totalAttempted;
+      el('statNotAnswered').textContent = cNotAnswered;
+      el('statMarked').textContent = cMarked + cAnsMarked;
+      el('statNotVisited').textContent = cNotVisited;
+
+      // Sidebar legend counters
+      el('legAnswered').textContent = cAnswered;
+      el('legNotAnswered').textContent = cNotAnswered;
+      el('legNotVisited').textContent = cNotVisited;
+      el('legMarked').textContent = cMarked;
+      el('legAnsMarked').textContent = cAnsMarked;
+
+      // Progress bar
+      el('progressBar').style.width = `${pct}%`;
+      el('progressPercentText').textContent = `${pct}% पूर्ण`;
+
+      // Modal counters
+      el('modalAnswered').textContent = totalAttempted;
+      el('modalNotAnswered').textContent = cNotAnswered;
+      el('modalMarked').textContent = cMarked + cAnsMarked;
+      el('modalNotVisited').textContent = cNotVisited;
+    }
+
+    // ==================== RENDER CURRENT QUESTION ====================
+    function renderQuestion() {
+      if (submitted) return;
+      visited[current] = true;
+
+      const item = QUESTIONS[current];
+      el('qCountBadge').textContent = `प्रश्न ${current + 1} / ${QUESTIONS.length}`;
+
+      const qEl = el('questionText');
+      qEl.textContent = `${current + 1}. ${item.q}`;
+      applyFontScaleClasses();
+
+      const container = el('optionsContainer');
+      container.innerHTML = '';
+
+      const letters = ['A', 'B', 'C', 'D'];
+      item.o.forEach((optText, optIdx) => {
+        const isSelected = answers[current] === optIdx;
+        const card = document.createElement('div');
+        card.setAttribute('role', 'radio');
+        card.setAttribute('aria-checked', isSelected ? 'true' : 'false');
+        card.tabIndex = 0;
+
+        card.className = isSelected
+          ? 'group flex items-start gap-3.5 p-3.5 sm:p-4 rounded-xl border-2 border-blue-600 bg-blue-50/75 shadow-2xs cursor-pointer transition'
+          : 'group flex items-start gap-3.5 p-3.5 sm:p-4 rounded-xl border border-slate-200 hover:border-blue-400 hover:bg-slate-50/90 bg-white cursor-pointer transition';
+
+        const badge = document.createElement('span');
+        badge.className = isSelected
+          ? 'w-8 h-8 rounded-lg bg-blue-600 text-white font-extrabold text-sm flex items-center justify-center shrink-0 transition'
+          : 'w-8 h-8 rounded-lg bg-slate-100 group-hover:bg-blue-100 text-slate-700 group-hover:text-blue-700 font-extrabold text-sm flex items-center justify-center shrink-0 transition';
+        badge.textContent = letters[optIdx];
+
+        const textSpan = document.createElement('span');
+        textSpan.className = `opt-text pt-1 font-medium text-slate-800 leading-snug ${getOptionTextSizeClass()}`;
+        textSpan.textContent = optText;
+
+        card.appendChild(badge);
+        card.appendChild(textSpan);
+
+        const selectHandler = () => {
+          if (!started || submitted) return;
+          answers[current] = optIdx;
+          renderQuestion();
+        };
+
+        card.addEventListener('click', selectHandler);
+        card.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            selectHandler();
+          }
+        });
+
+        container.appendChild(card);
+      });
+
+      // Update status hint & buttons
+      const st = getQuestionStatus(current);
+      const statusLabels = {
+        'answered': 'उत्तर सहेजा गया (Answered)',
+        'not-answered': 'उत्तर नहीं दिया गया (Not Answered)',
+        'marked': 'समीक्षा के लिए चिह्नित (Marked for Review)',
+        'answered-marked': 'उत्तर दिया व समीक्षा हेतु चिह्नित (Answered & Marked)',
+        'not-visited': 'देखा गया'
+      };
+      el('qStatusHint').textContent = `स्थिति: ${statusLabels[st]}`;
+      el('markBtnLabel').textContent = marked[current] ? '★ समीक्षा से हटाएं' : '★ समीक्षा व अगला';
+
+      el('prevBtn').disabled = current === 0;
+      el('saveNextBtn').innerHTML = current === QUESTIONS.length - 1
+        ? '<span>उत्तर सहेजें ✓</span>'
+        : '<span>सहेजें और अगला →</span>';
+
+      updateStatsAndPalette();
+    }
+
+    function goToQuestion(idx) {
+      if (idx < 0 || idx >= QUESTIONS.length) return;
+      current = idx;
+      visited[current] = true;
+      renderQuestion();
+    }
+
+    // ==================== NAVIGATION & ACTIONS ====================
+    el('prevBtn').addEventListener('click', () => {
+      if (current > 0) goToQuestion(current - 1);
+    });
+
+    el('saveNextBtn').addEventListener('click', () => {
+      if (current < QUESTIONS.length - 1) {
+        goToQuestion(current + 1);
+      } else {
+        renderQuestion();
+      }
+    });
+
+    el('markNextBtn').addEventListener('click', () => {
+      marked[current] = !marked[current];
+      if (marked[current] && current < QUESTIONS.length - 1) {
+        goToQuestion(current + 1);
+      } else {
+        renderQuestion();
+      }
+    });
+
+    el('clearBtn').addEventListener('click', () => {
+      answers[current] = null;
+      renderQuestion();
+    });
+
+    // Keyboard shortcuts during live exam
+    document.addEventListener('keydown', (e) => {
+      if (!started || submitted) return;
+      if (!el('submitModal').classList.contains('hidden')) return;
+
+      const key = e.key.toUpperCase();
+      if (['A', 'B', 'C', 'D'].includes(key)) {
+        answers[current] = 'ABCD'.indexOf(key);
+        renderQuestion();
+      } else if (['1', '2', '3', '4'].includes(key)) {
+        answers[current] = parseInt(key, 10) - 1;
+        renderQuestion();
+      } else if (e.key === 'ArrowRight') {
+        if (current < QUESTIONS.length - 1) goToQuestion(current + 1);
+      } else if (e.key === 'ArrowLeft') {
+        if (current > 0) goToQuestion(current - 1);
+      }
+    });
+
+    // ==================== FONT SIZE & FULLSCREEN HELPERS ====================
+    function changeFontSize(delta) {
+      if (delta === 0) fontScale = 0;
+      else fontScale = Math.max(-1, Math.min(1, fontScale + delta));
+      applyFontScaleClasses();
+      document.querySelectorAll('.opt-text').forEach((node) => {
+        node.className = `opt-text pt-1 font-medium text-slate-800 leading-snug ${getOptionTextSizeClass()}`;
+      });
+    }
+
+    function applyFontScaleClasses() {
+      const qEl = el('questionText');
+      if (fontScale === -1) {
+        qEl.className = 'text-base sm:text-lg font-bold text-slate-900 leading-relaxed mb-6';
+      } else if (fontScale === 1) {
+        qEl.className = 'text-xl sm:text-2xl font-bold text-slate-900 leading-relaxed mb-6';
+      } else {
+        qEl.className = 'text-lg sm:text-xl font-bold text-slate-900 leading-relaxed mb-6';
+      }
+    }
+
+    function getOptionTextSizeClass() {
+      if (fontScale === -1) return 'text-xs sm:text-sm';
+      if (fontScale === 1) return 'text-base sm:text-lg';
+      return 'text-sm sm:text-base';
+    }
+
+    function toggleFullscreen() {
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen().catch(() => {});
+      } else {
+        document.exitFullscreen().catch(() => {});
+      }
+    }
+
+    // ==================== CUSTOM SUBMIT MODAL & RESULT GENERATION ====================
+    el('openSubmitModalBtn').addEventListener('click', () => {
+      updateStatsAndPalette();
+      el('submitModal').classList.remove('hidden');
+      el('submitModal').classList.add('flex');
+    });
+
+    function closeSubmitModal() {
+      el('submitModal').classList.add('hidden');
+      el('submitModal').classList.remove('flex');
+    }
+
+    function confirmSubmitExam() {
+      closeSubmitModal();
+      finalizeExam(false);
+    }
+
+    function calculateCCCGrade(pct) {
+      if (pct >= 85) return { grade: 'S', pass: true, label: 'उत्कृष्ट प्रदर्शन (Grade S • Pass)', color: 'text-emerald-600', badgeBg: 'bg-emerald-100 text-emerald-800' };
+      if (pct >= 75) return { grade: 'A', pass: true, label: 'बहुत अच्छा (Grade A • Pass)', color: 'text-emerald-600', badgeBg: 'bg-emerald-100 text-emerald-800' };
+      if (pct >= 65) return { grade: 'B', pass: true, label: 'अच्छा प्रदर्शन (Grade B • Pass)', color: 'text-blue-600', badgeBg: 'bg-blue-100 text-blue-800' };
+      if (pct >= 55) return { grade: 'C', pass: true, label: 'संतोषजनक (Grade C • Pass)', color: 'text-blue-600', badgeBg: 'bg-blue-100 text-blue-800' };
+      if (pct >= 50) return { grade: 'D', pass: true, label: 'उत्तीर्ण (Grade D • Pass)', color: 'text-amber-600', badgeBg: 'bg-amber-100 text-amber-800' };
+      return { grade: 'F', pass: false, label: 'अभ्यास आवश्यक (<50% • Fail)', color: 'text-red-600', badgeBg: 'bg-red-100 text-red-800' };
+    }
+
+    function finalizeExam(isAutoSubmit) {
+      if (submitted) return;
+      submitted = true;
+      clearInterval(timerInterval);
+
+      let correctCount = 0;
+      let wrongCount = 0;
+      let skippedCount = 0;
+
+      QUESTIONS.forEach((q, idx) => {
+        if (answers[idx] === null) {
+          skippedCount++;
+        } else if (answers[idx] === q.a) {
+          correctCount++;
+        } else {
+          wrongCount++;
+        }
+      });
+
+      const attemptedCount = correctCount + wrongCount;
+      const pct = Math.round((correctCount / QUESTIONS.length) * 100);
+      const accuracy = attemptedCount > 0 ? Math.round((correctCount / attemptedCount) * 100) : 0;
+
+      const timeSpentSec = TOTAL_SECONDS - Math.max(0, secondsLeft);
+      const spentM = Math.floor(timeSpentSec / 60);
+      const spentS = timeSpentSec % 60;
+      const spentFormatted = `${String(spentM).padStart(2, '0')} मिनट ${String(spentS).padStart(2, '0')} सेकंड`;
+
+      const gradeObj = calculateCCCGrade(pct);
+      const cName = el('displayCandidateName').textContent;
+      const cRoll = el('displayCandidateRoll').textContent;
+
+      // Populate Result UI
+      el('resCandidateTitle').textContent = `${cName} — परीक्षा परिणाम`;
+      el('resMetaInfo').textContent = `रोल नंबर: ${cRoll} • लिया गया समय: ${spentFormatted}${isAutoSubmit ? ' (समय समाप्त होने पर स्वतः जमा)' : ''}`;
+      el('resScoreBig').textContent = `${correctCount} / ${QUESTIONS.length}`;
+      el('resPercentage').textContent = `प्रतिशत: ${pct}%`;
+
+      el('resGradeBadge').textContent = gradeObj.grade;
+      el('resGradeBadge').className = `text-4xl sm:text-5xl font-black my-2 ${gradeObj.color}`;
+      el('resPassStatus').textContent = gradeObj.label;
+      el('resPassStatus').className = `inline-flex items-center px-3 py-1 rounded-full text-xs font-extrabold ${gradeObj.badgeBg}`;
+
+      el('resCorrect').textContent = correctCount;
+      el('resWrong').textContent = wrongCount;
+      el('resSkipped').textContent = skippedCount;
+      el('resAccuracy').textContent = `${accuracy}%`;
+
+      // Hide Exam View, Show Result View
+      el('examView').classList.add('hidden');
+      el('fontControls').classList.add('hidden');
+      el('fontControls').classList.remove('flex');
+      el('resultView').classList.remove('hidden');
+
+      renderReviewList('all');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // ==================== ANSWER KEY FILTERING & RENDERING ====================
+    function filterReview(filterType) {
+      currentFilter = filterType;
+      document.querySelectorAll('.rev-filter-btn').forEach((btn) => {
+        if (btn.dataset.filter === filterType) {
+          btn.className = 'rev-filter-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-blue-600 text-white cursor-pointer';
+        } else {
+          btn.className = 'rev-filter-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-white text-slate-700 border border-slate-300 hover:bg-slate-100 cursor-pointer';
+        }
+      });
+      renderReviewList(filterType);
+    }
+
+    function renderReviewList(filterType) {
+      const container = el('reviewListContainer');
+      container.innerHTML = '';
+      const letters = ['A', 'B', 'C', 'D'];
+      let shownCount = 0;
+
+      QUESTIONS.forEach((q, idx) => {
+        const userAns = answers[idx];
+        const isCorrect = userAns === q.a;
+        const isSkipped = userAns === null;
+        const isWrong = !isSkipped && !isCorrect;
+
+        if (filterType === 'correct' && !isCorrect) return;
+        if (filterType === 'wrong' && !isWrong) return;
+        if (filterType === 'skipped' && !isSkipped) return;
+
+        shownCount++;
+
+        const card = document.createElement('div');
+        let borderClass = 'border-slate-200';
+        let statusBadge = '<span class="px-2.5 py-0.5 rounded-md text-xs font-bold bg-slate-100 text-slate-600">⚪ छोड़ा गया</span>';
+
+        if (isCorrect) {
+          borderClass = 'border-emerald-200 bg-emerald-50/20';
+          statusBadge = '<span class="px-2.5 py-0.5 rounded-md text-xs font-bold bg-emerald-100 text-emerald-800">✅ सही (+1)</span>';
+        } else if (isWrong) {
+          borderClass = 'border-red-200 bg-red-50/20';
+          statusBadge = '<span class="px-2.5 py-0.5 rounded-md text-xs font-bold bg-red-100 text-red-800">❌ गलत (0)</span>';
+        }
+
+        card.className = `rounded-xl border ${borderClass} p-4 sm:p-5 space-y-3`;
+
+        const headerRow = document.createElement('div');
+        headerRow.className = 'flex flex-wrap items-start justify-between gap-2';
+        headerRow.innerHTML = `
+          <h4 class="font-bold text-sm sm:text-base text-slate-900">प्रश्न ${idx + 1}. ${q.q}</h4>
+          ${statusBadge}
+        `;
+        card.appendChild(headerRow);
+
+        // Options list
+        const optsDiv = document.createElement('div');
+        optsDiv.className = 'grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs sm:text-sm';
+        q.o.forEach((optText, oIdx) => {
+          const optBox = document.createElement('div');
+          let optStyle = 'bg-white border-slate-200 text-slate-700';
+          let tag = '';
+
+          if (oIdx === q.a) {
+            optStyle = 'bg-emerald-50 border-emerald-400 text-emerald-950 font-bold';
+            tag = ' ✓ (सही उत्तर)';
+          } else if (oIdx === userAns && userAns !== q.a) {
+            optStyle = 'bg-red-50 border-red-400 text-red-950 font-semibold';
+            tag = ' ✗ (आपका उत्तर)';
+          }
+
+          optBox.className = `px-3 py-2 rounded-lg border ${optStyle}`;
+          optBox.textContent = `${letters[oIdx]}. ${optText}${tag}`;
+          optsDiv.appendChild(optBox);
+        });
+        card.appendChild(optsDiv);
+
+        // Explanation Box
+        const expBox = document.createElement('div');
+        expBox.className = 'bg-slate-50 border border-slate-200/80 rounded-lg px-3.5 py-2.5 text-xs sm:text-sm text-slate-700';
+        expBox.innerHTML = `<strong class="text-slate-900">व्याख्या:</strong> ${q.e}`;
+        card.appendChild(expBox);
+
+        container.appendChild(card);
+      });
+
+      if (shownCount === 0) {
+        container.innerHTML = `
+          <div class="text-center py-10 text-slate-500 text-sm font-medium">
+            इस श्रेणी में कोई प्रश्न उपलब्ध नहीं है।
+          </div>
+        `;
+      }
+    }
+
+    // ==================== RESTART TEST ====================
+    function restartExam() {
+      current = 0;
+      answers = Array(QUESTIONS.length).fill(null);
+      visited = Array(QUESTIONS.length).fill(false);
+      marked = Array(QUESTIONS.length).fill(false);
+      started = false;
+      submitted = false;
+      secondsLeft = TOTAL_SECONDS;
+      clearInterval(timerInterval);
+
+      el('timer').textContent = '90:00';
+      el('timerBox').className = 'bg-white text-slate-900 rounded-xl px-3 sm:px-4 py-1.5 sm:py-2 shadow-sm border border-slate-200 flex items-center gap-2';
+      el('timerIcon').className = 'w-4 h-4 sm:w-5 sm:h-5 text-blue-600 shrink-0';
+
+      el('resultView').classList.add('hidden');
+      el('examView').classList.add('hidden');
+      el('instructionView').classList.remove('hidden');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  </script>
+</body>
+</html>
