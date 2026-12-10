@@ -1,0 +1,1445 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>CricCast Pro — Live Cricket Broadcast Camera & Scoreboard</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Teko & Rajdhani for Authentic Sports TV Broadcast Graphics, Inter for Controls -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Rajdhani:wght@600;700&family=Teko:wght@500;600;700&display=swap" rel="stylesheet">
+  <!-- Font Awesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+
+  <style>
+    /* Custom Broadcast Typography & Animations */
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #090d16;
+      color: #f8fafc;
+      overflow-x: hidden;
+    }
+
+    .font-broadcast {
+      font-family: 'Rajdhani', sans-serif;
+    }
+
+    .font-score {
+      font-family: 'Teko', sans-serif;
+      letter-spacing: 0.03em;
+    }
+
+    /* Animated Demo Cricket Ground Background when Camera is Off */
+    .demo-pitch-bg {
+      background: 
+        radial-gradient(circle at 50% 35%, rgba(34, 197, 94, 0.25) 0%, rgba(15, 23, 42, 0.92) 75%),
+        repeating-linear-gradient(
+          90deg,
+          #14532d 0px,
+          #14532d 40px,
+          #166534 40px,
+          #166534 80px
+        );
+      position: relative;
+      overflow: hidden;
+    }
+
+    .demo-pitch-strip {
+      position: absolute;
+      left: 50%;
+      top: 52%;
+      transform: translate(-50%, -50%) perspective(400px) rotateX(48deg);
+      width: 110px;
+      height: 300px;
+      background: linear-gradient(180deg, #d6c39c 0%, #c2a878 50%, #d6c39c 100%);
+      border: 2px solid rgba(255, 255, 255, 0.6);
+      box-shadow: 0 20px 50px rgba(0,0,0,0.6);
+    }
+
+    /* Broadcast Event Celebration Animation (4, 6, WICKET) */
+    @keyframes eventPop {
+      0% { transform: scale(0.4) translateY(30px); opacity: 0; }
+      15% { transform: scale(1.08) translateY(0); opacity: 1; }
+      25% { transform: scale(1) translateY(0); opacity: 1; }
+      85% { transform: scale(1) translateY(0); opacity: 1; }
+      100% { transform: scale(1.15) translateY(-20px); opacity: 0; }
+    }
+
+    .animate-broadcast-event {
+      animation: eventPop 2.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    /* Lower Third Slide-In Animation */
+    @keyframes slideUpLowerThird {
+      0% { transform: translateY(100%); opacity: 0; }
+      100% { transform: translateY(0); opacity: 1; }
+    }
+
+    .animate-lower-third {
+      animation: slideUpLowerThird 0.45s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    /* Live Dot Pulse */
+    @keyframes livePulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.35; transform: scale(0.85); }
+    }
+    .live-dot {
+      animation: livePulse 1.4s infinite ease-in-out;
+    }
+
+    /* Clean Scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #0f172a;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #334155;
+      border-radius: 9999px;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col select-none">
+
+  <!-- ===================================================================== -->
+  <!-- TOP NAVIGATION BAR (Hidden in Fullscreen Clean Broadcast Mode)        -->
+  <!-- ===================================================================== -->
+  <header id="appHeader" class="bg-slate-900/95 border-b border-slate-800 px-4 py-2.5 flex items-center justify-between sticky top-0 z-40 backdrop-blur-md">
+    <div class="flex items-center gap-2.5">
+      <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-700 flex items-center justify-center shadow-lg shadow-emerald-950">
+        <i class="fa-solid fa-video text-white text-sm"></i>
+      </div>
+      <div>
+        <h1 class="font-broadcast text-lg sm:text-xl font-bold tracking-wide text-white leading-none">
+          CRICCAST <span class="text-emerald-400">PRO</span>
+        </h1>
+        <p class="text-[11px] text-slate-400">Live Broadcast Camera & TV Graphics Studio</p>
+      </div>
+    </div>
+
+    <div class="flex items-center gap-2">
+      <!-- Voice Commentary Toggle -->
+      <button id="btnVoiceToggle" onclick="toggleVoiceCommentary()" title="Auto AI Voice Commentary"
+        class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-medium flex items-center gap-1.5 transition">
+        <i id="voiceIcon" class="fa-solid fa-volume-xmark text-slate-400"></i>
+        <span class="hidden sm:inline">Voice Comm</span>
+      </button>
+
+      <!-- Match & Players Setup Button -->
+      <button onclick="openModal('setupModal')"
+        class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-medium flex items-center gap-1.5 transition">
+        <i class="fa-solid fa-sliders text-emerald-400"></i>
+        <span class="hidden sm:inline">Teams & Players</span>
+      </button>
+
+      <!-- Ads Manager Button -->
+      <button onclick="openModal('adsModal')"
+        class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-medium flex items-center gap-1.5 transition">
+        <i class="fa-solid fa-rectangle-ad text-amber-400"></i>
+        <span class="hidden sm:inline">Ads & Sponsors</span>
+      </button>
+
+      <!-- Clean Broadcast / Stream Mode Toggle -->
+      <button onclick="toggleCleanBroadcastMode()"
+        class="px-3.5 py-2 rounded-xl bg-gradient-to-r from-red-600 to-rose-600 hover:from-red-500 hover:to-rose-500 text-white text-xs font-bold flex items-center gap-1.5 shadow-lg shadow-red-950/50 transition">
+        <i class="fa-solid fa-expand"></i>
+        <span>Stream View</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- ===================================================================== -->
+  <!-- MAIN WORKSPACE: BROADCAST MONITOR + SCORER CONSOLE                    -->
+  <!-- ===================================================================== -->
+  <main id="mainWorkspace" class="flex-1 flex flex-col lg:flex-row max-w-[1600px] w-full mx-auto p-2 sm:p-4 gap-4">
+
+    <!-- =================================================================== -->
+    <!-- LEFT / TOP: LIVE CAMERA & TV BROADCAST OVERLAY MONITOR              -->
+    <!-- =================================================================== -->
+    <section id="broadcastStageWrapper" class="w-full lg:w-[64%] flex flex-col gap-2">
+      
+      <!-- 16:9 Broadcast Viewport Container -->
+      <div id="broadcastMonitor" class="relative w-full aspect-video bg-black rounded-2xl overflow-hidden border-2 border-slate-800 shadow-2xl">
+        
+        <!-- 1. Live Video Element (Camera Stream) -->
+        <video id="cameraFeed" autoplay playsinline muted
+          class="w-full h-full object-cover transition-transform duration-200 origin-center hidden"></video>
+
+        <!-- 2. Simulated Stadium Pitch Background (Shown when Camera is off) -->
+        <div id="demoStadiumBg" class="demo-pitch-bg w-full h-full flex flex-col items-center justify-center">
+          <div class="demo-pitch-strip">
+            <!-- Crease markings -->
+            <div class="w-full h-0.5 bg-white/80 mt-6"></div>
+            <div class="w-full h-0.5 bg-white/80 mt-56"></div>
+          </div>
+          <div class="z-10 bg-slate-950/75 backdrop-blur-md border border-slate-700/80 px-4 py-2.5 rounded-2xl text-center max-w-xs mx-4">
+            <p class="text-xs font-semibold text-emerald-400 uppercase tracking-wider mb-1">
+              <i class="fa-solid fa-camera mr-1"></i> Camera Preview Standby
+            </p>
+            <p class="text-[11px] text-slate-300 mb-2.5">Tap below to activate your mobile/webcam live feed or test graphics on demo pitch.</p>
+            <button onclick="startCamera()"
+              class="px-4 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold shadow transition">
+              <i class="fa-solid fa-video mr-1"></i> Start Live Camera
+            </button>
+          </div>
+        </div>
+
+        <!-- 3. Subtle Broadcast Vignette for High Graphic Contrast -->
+        <div class="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-black/45"></div>
+
+        <!-- =============================================================== -->
+        <!-- BROADCAST OVERLAY LAYER (TV GRAPHICS)                           -->
+        <!-- =============================================================== -->
+        
+        <!-- TOP-LEFT: LIVE BUG + TOURNAMENT WATERMARK -->
+        <div class="absolute top-3 left-3 sm:top-4 sm:left-4 flex items-center gap-2 z-20">
+          <div class="flex items-center bg-slate-950/90 border border-white/15 rounded-lg overflow-hidden shadow-lg">
+            <div class="bg-red-600 px-2.5 py-1 flex items-center gap-1.5">
+              <span class="w-2 h-2 rounded-full bg-white live-dot"></span>
+              <span class="font-broadcast font-bold text-xs sm:text-sm tracking-wider text-white">LIVE</span>
+            </div>
+            <div id="hudTournamentName" class="px-2.5 py-1 font-broadcast font-bold text-xs sm:text-sm tracking-wide text-slate-100 uppercase">
+              PREMIER CRICKET LEAGUE
+            </div>
+          </div>
+        </div>
+
+        <!-- TOP-RIGHT: BROADCAST CHANNEL LOGO + SPONSOR CORNER BUG -->
+        <div class="absolute top-3 right-3 sm:top-4 sm:right-4 flex flex-col items-end gap-1.5 z-20">
+          <!-- Channel Watermark -->
+          <div class="bg-slate-950/85 backdrop-blur-md border border-white/15 px-3 py-1 rounded-lg flex items-center gap-1.5 shadow-lg">
+            <i class="fa-solid fa-satellite-dish text-emerald-400 text-xs"></i>
+            <span id="hudChannelName" class="font-broadcast font-bold text-xs sm:text-sm tracking-wider text-white uppercase">PRO SPORTS HD</span>
+          </div>
+
+          <!-- Rotating Top-Right Sponsor / Ad Box -->
+          <div id="hudCornerAd" class="bg-gradient-to-r from-amber-500 to-yellow-500 text-slate-950 px-3 py-1 rounded-lg shadow-lg border border-yellow-300/60 flex items-center gap-2 transition-all duration-500">
+            <span class="bg-slate-950 text-amber-400 text-[9px] font-bold px-1.5 py-0.5 rounded uppercase">AD</span>
+            <div class="leading-tight">
+              <div id="hudCornerAdBrand" class="font-broadcast font-bold text-xs sm:text-sm uppercase leading-none">ROYAL SPORTS GEAR</div>
+              <div id="hudCornerAdTag" class="text-[10px] font-semibold opacity-90 leading-none mt-0.5">Official Match Partner</div>
+            </div>
+          </div>
+
+          <!-- Exit Stream View Floating Button (Only visible in Clean Broadcast Mode) -->
+          <button id="btnExitStreamView" onclick="toggleCleanBroadcastMode()"
+            class="hidden mt-1 bg-slate-900/90 hover:bg-red-600 text-white border border-white/20 px-3 py-1.5 rounded-xl text-xs font-bold shadow-xl transition">
+            <i class="fa-solid fa-compress mr-1"></i> Exit Stream View
+          </button>
+        </div>
+
+        <!-- CENTER DYNAMIC EVENT POPUP (FOUR! SIX! WICKET! MILESTONE!) -->
+        <div id="eventOverlay" class="pointer-events-none absolute inset-0 flex items-center justify-center z-30 hidden">
+          <div id="eventCard" class="px-8 py-4 rounded-2xl border-2 shadow-2xl text-center transform">
+            <div id="eventSubTitle" class="font-broadcast text-sm sm:text-base font-bold uppercase tracking-widest opacity-90">BOUNDARY</div>
+            <div id="eventMainTitle" class="font-score text-5xl sm:text-7xl font-bold uppercase tracking-wider leading-none mt-1">FOUR!</div>
+          </div>
+        </div>
+
+        <!-- LOWER-THIRD POPUP GRAPHIC (Player Intro / Sponsor Break Card) -->
+        <div id="lowerThirdCard" class="hidden absolute bottom-24 sm:bottom-28 left-3 right-3 sm:left-6 sm:right-auto sm:min-w-[380px] z-20 animate-lower-third">
+          <div class="bg-slate-950/95 border-l-4 border-emerald-500 rounded-r-xl shadow-2xl overflow-hidden backdrop-blur-md border border-white/15">
+            <div class="bg-gradient-to-r from-emerald-600/30 to-transparent px-3.5 py-1 flex items-center justify-between">
+              <span id="ltBadge" class="text-[10px] font-bold uppercase tracking-widest text-emerald-400">PLAYER SPOTLIGHT</span>
+              <button onclick="hideLowerThird()" class="text-slate-400 hover:text-white text-xs"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="px-4 py-2.5">
+              <div id="ltTitle" class="font-broadcast text-xl sm:text-2xl font-bold text-white uppercase leading-none">V. KOHLI</div>
+              <div id="ltSubtitle" class="text-xs sm:text-sm text-slate-300 mt-1">64 Runs (38 Balls) • SR: 168.4 • 6x4, 2x6</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- =============================================================== -->
+        <!-- BOTTOM TV CRICKET SCOREBUG + COMMENTARY & AD TICKER             -->
+        <!-- =============================================================== -->
+        <div class="absolute bottom-0 inset-x-0 z-20 flex flex-col">
+          
+          <!-- Main TV Scorebar -->
+          <div class="mx-2 sm:mx-3 mb-1.5 rounded-xl overflow-hidden shadow-2xl border border-white/15 bg-slate-950/95 backdrop-blur-md">
+            <div class="grid grid-cols-12 items-stretch">
+              
+              <!-- Left Block: Team Code, Score & Overs (4 cols on mobile, 4 cols on desktop) -->
+              <div id="scorebugTeamBox" class="col-span-5 sm:col-span-4 bg-gradient-to-r from-blue-700 to-blue-900 px-2.5 sm:px-3.5 py-1.5 flex items-center justify-between">
+                <div>
+                  <div class="flex items-center gap-1.5">
+                    <span id="hudBattingCode" class="font-broadcast font-bold text-base sm:text-xl text-white tracking-wider">IND</span>
+                    <span class="text-[10px] sm:text-xs text-blue-200 font-semibold">v <span id="hudBowlingCode">AUS</span></span>
+                  </div>
+                  <div id="hudRunRateInfo" class="text-[10px] sm:text-[11px] text-blue-100 font-medium leading-tight">
+                    CRR: 8.52
+                  </div>
+                </div>
+                <div class="text-right">
+                  <div class="font-score text-2xl sm:text-4xl font-bold text-white leading-none">
+                    <span id="hudRuns">142</span>-<span id="hudWickets">3</span>
+                  </div>
+                  <div class="text-[10px] sm:text-xs font-broadcast font-bold text-amber-300 tracking-wide leading-none mt-0.5">
+                    OV <span id="hudOvers">16.4</span><span class="text-blue-200 font-normal">/<span id="hudTotalOvers">20</span></span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Middle Block: Two Batsmen at Crease (4 cols) -->
+              <div class="col-span-4 sm:col-span-4 px-2 sm:px-3 py-1.5 border-x border-white/10 flex flex-col justify-center bg-slate-900/90">
+                <!-- Striker -->
+                <div class="flex items-center justify-between text-xs sm:text-sm leading-tight">
+                  <div class="flex items-center gap-1 truncate pr-1">
+                    <span class="text-emerald-400 text-[10px]">▶</span>
+                    <span id="hudStrikerName" class="font-broadcast font-bold text-white truncate">V. Kohli</span>
+                  </div>
+                  <div class="font-broadcast font-bold text-amber-300 whitespace-nowrap">
+                    <span id="hudStrikerRuns">64</span><span class="text-slate-400 font-normal text-[11px]">(<span id="hudStrikerBalls">38</span>)</span>
+                  </div>
+                </div>
+                <!-- Non-Striker -->
+                <div class="flex items-center justify-between text-xs sm:text-sm leading-tight mt-0.5 opacity-85">
+                  <div class="flex items-center gap-1 truncate pr-1 pl-3">
+                    <span id="hudNonStrikerName" class="font-broadcast font-semibold text-slate-200 truncate">R. Sharma</span>
+                  </div>
+                  <div class="font-broadcast font-semibold text-slate-200 whitespace-nowrap">
+                    <span id="hudNonStrikerRuns">32</span><span class="text-slate-400 font-normal text-[11px]">(<span id="hudNonStrikerBalls">24</span>)</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Right Block: Current Bowler & This Over Balls (3 cols on mobile, 4 cols on desktop) -->
+              <div class="col-span-3 sm:col-span-4 px-2 sm:px-3 py-1.5 flex flex-col justify-center bg-slate-950">
+                <div class="flex items-center justify-between text-xs sm:text-sm leading-tight">
+                  <span id="hudBowlerName" class="font-broadcast font-bold text-emerald-400 truncate pr-1">M. Starc</span>
+                  <span class="font-broadcast font-bold text-white whitespace-nowrap">
+                    <span id="hudBowlerWickets">1</span>-<span id="hudBowlerRuns">28</span>
+                    <span class="hidden sm:inline text-slate-400 font-normal text-[11px]">(<span id="hudBowlerOvers">3.4</span>)</span>
+                  </span>
+                </div>
+                <!-- Ball-by-Ball Circles -->
+                <div id="hudThisOver" class="flex items-center gap-1 mt-1 overflow-x-auto no-scrollbar">
+                  <!-- Populated dynamically -->
+                </div>
+              </div>
+
+            </div>
+
+            <!-- 2nd Innings Target Equation Bar (Auto-shows when 2nd Innings is active) -->
+            <div id="hudEquationBar" class="hidden bg-amber-500/15 border-t border-amber-500/30 px-3 py-0.5 text-center font-broadcast font-bold text-xs sm:text-sm text-amber-300 tracking-wide">
+              NEED 23 RUNS IN 20 BALLS • RRR: 6.90
+            </div>
+          </div>
+
+          <!-- Bottom Live Commentary & Sponsor Strip -->
+          <div class="bg-slate-950/95 border-t border-white/10 px-3 py-1 flex items-center justify-between gap-3 text-xs">
+            <div class="flex items-center gap-2 truncate">
+              <span class="bg-emerald-600 text-white font-broadcast font-bold text-[10px] px-1.5 py-0.5 rounded uppercase tracking-wider shrink-0">
+                COMM
+              </span>
+              <p id="hudLiveCommentary" class="text-slate-200 truncate font-medium">
+                16.4: Starc to Kohli, pushed into the covers for a brisk single!
+              </p>
+            </div>
+            <!-- Rotating Bottom Sponsor Strip -->
+            <div id="hudBottomAd" class="hidden sm:flex items-center gap-1.5 shrink-0 text-[11px] text-amber-400 font-semibold border-l border-slate-800 pl-3">
+              <i class="fa-solid fa-star text-[9px]"></i>
+              <span id="hudBottomAdText">SPONSOR: METRO TYRES — BUILT FOR CHAMPIONS</span>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- CAMERA CONTROLS BAR (Below Monitor) -->
+      <div id="cameraControlBar" class="bg-slate-900 border border-slate-800 rounded-2xl p-2.5 flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2">
+          <button id="btnCamToggle" onclick="toggleCamera()"
+            class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold flex items-center gap-1.5 transition">
+            <i class="fa-solid fa-video"></i>
+            <span id="btnCamToggleText">Start Camera</span>
+          </button>
+
+          <button onclick="switchCameraFacing()" title="Flip Front/Back Camera"
+            class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-xs font-semibold flex items-center gap-1.5 transition">
+            <i class="fa-solid fa-camera-rotate text-emerald-400"></i>
+            <span>Flip Cam</span>
+          </button>
+        </div>
+
+        <!-- Digital Camera Zoom Slider -->
+        <div class="flex items-center gap-2 bg-slate-950 px-3 py-1 rounded-xl border border-slate-800">
+          <i class="fa-solid fa-magnifying-glass-minus text-slate-400 text-xs"></i>
+          <input id="zoomSlider" type="range" min="1" max="3" step="0.1" value="1" oninput="updateCameraZoom(this.value)"
+            class="w-20 sm:w-28 accent-emerald-500 cursor-pointer" />
+          <i class="fa-solid fa-magnifying-glass-plus text-slate-400 text-xs"></i>
+          <span id="zoomLabel" class="text-[11px] font-mono text-emerald-400 w-8">1.0x</span>
+        </div>
+
+        <!-- Quick TV Graphic Triggers -->
+        <div class="flex items-center gap-1.5">
+          <button onclick="showBatsmanLowerThird()"
+            class="px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-[11px] font-semibold text-slate-200 transition">
+            <i class="fa-solid fa-id-card text-blue-400 mr-1"></i>Batter Card
+          </button>
+          <button onclick="showSponsorLowerThird()"
+            class="px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-[11px] font-semibold text-amber-300 transition">
+            <i class="fa-solid fa-bullhorn text-amber-400 mr-1"></i>Ad Banner
+          </button>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- RIGHT / BOTTOM: EASY PROFESSIONAL LIVE SCORER & COMMENTARY CONSOLE   -->
+    <!-- =================================================================== -->
+    <section id="scorerConsole" class="w-full lg:w-[36%] flex flex-col gap-3">
+      
+      <!-- 1. SCORING KEYPAD CARD -->
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-3.5 shadow-xl">
+        <div class="flex items-center justify-between mb-3">
+          <h2 class="font-broadcast text-base font-bold uppercase tracking-wider text-slate-200 flex items-center gap-2">
+            <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+            Live Match Scorer
+          </h2>
+          <div class="flex items-center gap-1.5">
+            <button onclick="swapStrike()"
+              class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-[11px] font-semibold text-slate-200 transition">
+              <i class="fa-solid fa-arrows-rotate text-emerald-400 mr-1"></i>Swap Strike
+            </button>
+            <button onclick="undoLastBall()"
+              class="px-2.5 py-1 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/40 text-[11px] font-bold text-amber-300 transition">
+              <i class="fa-solid fa-rotate-left mr-1"></i>Undo
+            </button>
+          </div>
+        </div>
+
+        <!-- Primary Runs Grid (0, 1, 2, 3, 4, 6) -->
+        <div class="grid grid-cols-3 gap-2 mb-2.5">
+          <button onclick="recordBall({ runs: 0, legal: true, label: '0', type: 'dot' })"
+            class="py-3 rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-95 border border-slate-700 font-score text-2xl font-bold text-slate-200 transition">
+            0 <span class="block font-sans text-[10px] font-normal text-slate-400 -mt-1">DOT BALL</span>
+          </button>
+          <button onclick="recordBall({ runs: 1, legal: true, label: '1', type: 'run' })"
+            class="py-3 rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-95 border border-slate-700 font-score text-2xl font-bold text-white transition">
+            1 <span class="block font-sans text-[10px] font-normal text-slate-400 -mt-1">SINGLE</span>
+          </button>
+          <button onclick="recordBall({ runs: 2, legal: true, label: '2', type: 'run' })"
+            class="py-3 rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-95 border border-slate-700 font-score text-2xl font-bold text-white transition">
+            2 <span class="block font-sans text-[10px] font-normal text-slate-400 -mt-1">DOUBLE</span>
+          </button>
+          <button onclick="recordBall({ runs: 3, legal: true, label: '3', type: 'run' })"
+            class="py-3 rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-95 border border-slate-700 font-score text-2xl font-bold text-white transition">
+            3 <span class="block font-sans text-[10px] font-normal text-slate-400 -mt-1">THREE</span>
+          </button>
+          <button onclick="recordBall({ runs: 4, legal: true, label: '4', type: 'four' })"
+            class="py-3 rounded-xl bg-gradient-to-br from-blue-600 to-indigo-700 hover:from-blue-500 hover:to-indigo-600 active:scale-95 border border-blue-400/40 font-score text-2xl font-bold text-white shadow-lg shadow-blue-950/50 transition">
+            4 <span class="block font-sans text-[10px] font-bold text-blue-100 -mt-1">FOUR!</span>
+          </button>
+          <button onclick="recordBall({ runs: 6, legal: true, label: '6', type: 'six' })"
+            class="py-3 rounded-xl bg-gradient-to-br from-emerald-600 to-teal-700 hover:from-emerald-500 hover:to-teal-600 active:scale-95 border border-emerald-400/40 font-score text-2xl font-bold text-white shadow-lg shadow-emerald-950/50 transition">
+            6 <span class="block font-sans text-[10px] font-bold text-emerald-100 -mt-1">SIX!</span>
+          </button>
+        </div>
+
+        <!-- Extras & Wicket Row -->
+        <div class="grid grid-cols-4 gap-2">
+          <button onclick="recordBall({ runs: 1, extraType: 'WD', legal: false, label: 'WD', type: 'extra' })"
+            class="py-2.5 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 active:scale-95 border border-amber-500/40 font-broadcast text-sm font-bold text-amber-300 transition">
+            WIDE +1
+          </button>
+          <button onclick="recordBall({ runs: 1, extraType: 'NB', legal: false, label: 'NB', type: 'extra' })"
+            class="py-2.5 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 active:scale-95 border border-amber-500/40 font-broadcast text-sm font-bold text-amber-300 transition">
+            NO BALL
+          </button>
+          <button onclick="recordBall({ runs: 1, extraType: 'LB', legal: true, label: '1LB', type: 'extra' })"
+            class="py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-95 border border-slate-700 font-broadcast text-sm font-bold text-slate-300 transition">
+            BYE / LB
+          </button>
+          <button onclick="openWicketModal()"
+            class="py-2.5 rounded-xl bg-gradient-to-r from-red-600 to-rose-700 hover:from-red-500 hover:to-rose-600 active:scale-95 border border-red-400/40 font-broadcast text-sm font-bold text-white shadow-lg shadow-red-950/50 transition">
+            OUT / WKT
+          </button>
+        </div>
+      </div>
+
+      <!-- 2. QUICK PLAYER & BOWLER UPDATE BAR -->
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-3.5 shadow-xl">
+        <div class="flex items-center justify-between mb-2">
+          <h3 class="font-broadcast text-sm font-bold uppercase tracking-wider text-slate-300">
+            <i class="fa-solid fa-users text-emerald-400 mr-1.5"></i>On-Field Players (Quick Edit)
+          </h3>
+          <button onclick="openNewBowlerModal()"
+            class="text-[11px] font-semibold text-emerald-400 hover:text-emerald-300 underline">
+            + Change Bowler
+          </button>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs">
+          <div class="bg-slate-950 border border-slate-800 rounded-xl p-2">
+            <label class="text-[10px] text-emerald-400 font-bold uppercase block">Striker *</label>
+            <input id="quickStrikerInput" type="text" value="V. Kohli" onchange="updateQuickPlayerNames()"
+              class="w-full bg-transparent text-white font-semibold focus:outline-none mt-0.5" />
+          </div>
+          <div class="bg-slate-950 border border-slate-800 rounded-xl p-2">
+            <label class="text-[10px] text-slate-400 font-bold uppercase block">Non-Striker</label>
+            <input id="quickNonStrikerInput" type="text" value="R. Sharma" onchange="updateQuickPlayerNames()"
+              class="w-full bg-transparent text-white font-semibold focus:outline-none mt-0.5" />
+          </div>
+          <div class="bg-slate-950 border border-slate-800 rounded-xl p-2">
+            <label class="text-[10px] text-amber-400 font-bold uppercase block">Bowler</label>
+            <input id="quickBowlerInput" type="text" value="M. Starc" onchange="updateQuickPlayerNames()"
+              class="w-full bg-transparent text-white font-semibold focus:outline-none mt-0.5" />
+          </div>
+        </div>
+      </div>
+
+      <!-- 3. LIVE COMMENTARY STUDIO -->
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-3.5 shadow-xl flex-1 flex flex-col">
+        <div class="flex items-center justify-between mb-2">
+          <h3 class="font-broadcast text-sm font-bold uppercase tracking-wider text-slate-300">
+            <i class="fa-solid fa-microphone-lines text-rose-400 mr-1.5"></i>Live Commentary Feed
+          </h3>
+          <span class="text-[10px] text-slate-400">Auto-updates on every ball</span>
+        </div>
+
+        <!-- Custom Commentary Input -->
+        <form onsubmit="submitCustomCommentary(event)" class="flex gap-2 mb-2.5">
+          <input id="customCommInput" type="text" placeholder="Type live commentary or crowd update..."
+            class="flex-1 bg-slate-950 border border-slate-800 focus:border-emerald-500 rounded-xl px-3 py-2 text-xs text-white placeholder-slate-500 focus:outline-none" />
+          <button type="submit"
+            class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold transition">
+            Send
+          </button>
+        </form>
+
+        <!-- Commentary History Log -->
+        <div id="commentaryLogList" class="space-y-1.5 max-h-44 overflow-y-auto pr-1 text-xs">
+          <!-- Populated dynamically -->
+        </div>
+      </div>
+
+    </section>
+
+  </main>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 1: MATCH, TEAMS & INNINGS SETUP                                 -->
+  <!-- ===================================================================== -->
+  <div id="setupModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-lg w-full p-5 shadow-2xl max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between border-b border-slate-800 pb-3 mb-4">
+        <h3 class="font-broadcast text-xl font-bold text-white uppercase tracking-wide">
+          <i class="fa-solid fa-trophy text-emerald-400 mr-2"></i>Match & Broadcast Settings
+        </h3>
+        <button onclick="closeModal('setupModal')" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark text-lg"></i></button>
+      </div>
+
+      <div class="space-y-3.5 text-xs">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="text-slate-400 font-semibold block mb-1">Tournament / Series Name</label>
+            <input id="cfgTournament" type="text" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-white" />
+          </div>
+          <div>
+            <label class="text-slate-400 font-semibold block mb-1">Channel / Stream Watermark</label>
+            <input id="cfgChannel" type="text" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-white" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="text-slate-400 font-semibold block mb-1">Batting Team Code</label>
+            <input id="cfgBatCode" type="text" maxlength="5" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-white uppercase" />
+          </div>
+          <div>
+            <label class="text-slate-400 font-semibold block mb-1">Bowling Team Code</label>
+            <input id="cfgBowlCode" type="text" maxlength="5" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-white uppercase" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-3 gap-3">
+          <div>
+            <label class="text-slate-400 font-semibold block mb-1">Total Overs</label>
+            <input id="cfgTotalOvers" type="number" min="1" max="50" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-white" />
+          </div>
+          <div>
+            <label class="text-slate-400 font-semibold block mb-1">Innings</label>
+            <select id="cfgInnings" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-white">
+              <option value="1">1st Innings</option>
+              <option value="2">2nd Innings (Chase)</option>
+            </select>
+          </div>
+          <div>
+            <label class="text-slate-400 font-semibold block mb-1">Target (2nd Inn)</label>
+            <input id="cfgTarget" type="number" min="1" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-white" />
+          </div>
+        </div>
+
+        <div>
+          <label class="text-slate-400 font-semibold block mb-1">Scorebug Team Theme Color</label>
+          <div class="flex gap-2">
+            <button type="button" onclick="selectTeamTheme('from-blue-700 to-blue-900')" class="w-8 h-8 rounded-full bg-blue-700 border-2 border-white"></button>
+            <button type="button" onclick="selectTeamTheme('from-emerald-700 to-emerald-950')" class="w-8 h-8 rounded-full bg-emerald-700 border-2 border-white"></button>
+            <button type="button" onclick="selectTeamTheme('from-amber-600 to-yellow-800')" class="w-8 h-8 rounded-full bg-amber-600 border-2 border-white"></button>
+            <button type="button" onclick="selectTeamTheme('from-rose-700 to-red-950')" class="w-8 h-8 rounded-full bg-rose-700 border-2 border-white"></button>
+            <button type="button" onclick="selectTeamTheme('from-purple-700 to-indigo-950')" class="w-8 h-8 rounded-full bg-purple-700 border-2 border-white"></button>
+          </div>
+        </div>
+
+        <div class="pt-2 border-t border-slate-800 flex items-center justify-between">
+          <button type="button" onclick="resetMatchScore()"
+            class="px-3.5 py-2 rounded-xl bg-red-600/20 hover:bg-red-600/30 border border-red-500/40 text-red-300 font-bold">
+            Reset Score to 0/0
+          </button>
+          <button type="button" onclick="saveMatchSettings()"
+            class="px-5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold">
+            Apply Settings
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 2: WICKET & NEW BATSMAN DIALOG                                  -->
+  <!-- ===================================================================== -->
+  <div id="wicketModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-slate-900 border border-red-500/40 rounded-2xl max-w-md w-full p-5 shadow-2xl">
+      <div class="flex items-center justify-between border-b border-slate-800 pb-3 mb-4">
+        <h3 class="font-broadcast text-xl font-bold text-red-400 uppercase tracking-wide">
+          <i class="fa-solid fa-fire mr-2"></i>Wicket! Dismissal Details
+        </h3>
+        <button onclick="closeModal('wicketModal')" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark text-lg"></i></button>
+      </div>
+
+      <div class="space-y-3 text-xs">
+        <div>
+          <label class="text-slate-400 font-semibold block mb-1">Dismissal Type</label>
+          <select id="wktTypeSelect" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-white">
+            <option value="Caught">Caught</option>
+            <option value="Bowled">Bowled</option>
+            <option value="LBW">LBW</option>
+            <option value="Run Out">Run Out</option>
+            <option value="Stumped">Stumped</option>
+          </select>
+        </div>
+
+        <div>
+          <label class="text-slate-400 font-semibold block mb-1">New Incoming Batsman Name</label>
+          <input id="newBatsmanInput" type="text" placeholder="e.g., S. Yadav"
+            class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-white" />
+        </div>
+
+        <div class="pt-2 flex justify-end gap-2">
+          <button onclick="closeModal('wicketModal')" class="px-4 py-2 rounded-xl bg-slate-800 text-slate-300 font-semibold">Cancel</button>
+          <button onclick="confirmWicket()" class="px-5 py-2 rounded-xl bg-red-600 hover:bg-red-500 text-white font-bold">Confirm Wicket</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 3: NEW BOWLER DIALOG                                            -->
+  <!-- ===================================================================== -->
+  <div id="bowlerModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-slate-900 border border-emerald-500/40 rounded-2xl max-w-md w-full p-5 shadow-2xl">
+      <div class="flex items-center justify-between border-b border-slate-800 pb-3 mb-4">
+        <h3 class="font-broadcast text-xl font-bold text-emerald-400 uppercase tracking-wide">
+          <i class="fa-solid fa-baseball mr-2"></i>Over Complete — Next Bowler
+        </h3>
+        <button onclick="closeModal('bowlerModal')" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark text-lg"></i></button>
+      </div>
+
+      <div class="space-y-3 text-xs">
+        <p class="text-slate-300">Enter the bowler name for the next over (strike has been automatically rotated).</p>
+        <div>
+          <label class="text-slate-400 font-semibold block mb-1">Bowler Name</label>
+          <input id="nextBowlerInput" type="text" placeholder="e.g., J. Bumrah"
+            class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-white" />
+        </div>
+
+        <div class="pt-2 flex justify-end gap-2">
+          <button onclick="closeModal('bowlerModal')" class="px-4 py-2 rounded-xl bg-slate-800 text-slate-300 font-semibold">Keep Current</button>
+          <button onclick="confirmNewBowler()" class="px-5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold">Set Bowler</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 4: ADS & SPONSORS MANAGER                                       -->
+  <!-- ===================================================================== -->
+  <div id="adsModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-slate-900 border border-amber-500/40 rounded-2xl max-w-lg w-full p-5 shadow-2xl max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between border-b border-slate-800 pb-3 mb-4">
+        <h3 class="font-broadcast text-xl font-bold text-amber-400 uppercase tracking-wide">
+          <i class="fa-solid fa-rectangle-ad mr-2"></i>Live Broadcast Ads & Sponsors
+        </h3>
+        <button onclick="closeModal('adsModal')" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark text-lg"></i></button>
+      </div>
+
+      <div class="space-y-4 text-xs">
+        <!-- Add New Sponsor Form -->
+        <form onsubmit="addNewSponsor(event)" class="bg-slate-950 border border-slate-800 rounded-xl p-3 space-y-2.5">
+          <p class="font-bold text-slate-200 uppercase">Add New Sponsor / Advertisement</p>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <input id="adBrandInput" type="text" required placeholder="Brand Name (e.g., APEX BATS)"
+              class="bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-white" />
+            <input id="adTaglineInput" type="text" required placeholder="Offer / Tagline (e.g., 20% Off Today)"
+              class="bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-white" />
+          </div>
+          <button type="submit" class="w-full py-2 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold transition">
+            + Add Sponsor to Live Rotation
+          </button>
+        </form>
+
+        <!-- Active Sponsors List -->
+        <div>
+          <p class="font-bold text-slate-400 uppercase mb-2">Active Sponsors (Auto-rotates every 12s on screen)</p>
+          <div id="adsListContainer" class="space-y-2">
+            <!-- Populated dynamically -->
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification Banner -->
+  <div id="toastBanner" class="hidden fixed bottom-5 right-5 z-50 bg-slate-900 border border-emerald-500/60 text-white px-4 py-2.5 rounded-xl shadow-2xl text-xs font-semibold flex items-center gap-2">
+    <i class="fa-solid fa-circle-check text-emerald-400"></i>
+    <span id="toastMessage">Updated successfully</span>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- JAVASCRIPT BROADCAST ENGINE                                           -->
+  <!-- ===================================================================== -->
+  <script>
+    /**
+     * Application State for CricCast Pro
+     * Holds live match score, players, overs, commentary, camera stream, and sponsor ads.
+     */
+    let matchState = {
+      tournamentName: "RUDRAPUR PREMIER LEAGUE • LIVE",
+      channelName: "CRICCAST HD",
+      teamGradient: "from-blue-700 to-blue-900",
+      battingCode: "IND",
+      bowlingCode: "AUS",
+      totalOvers: 20,
+      innings: 1,
+      target: 165,
+      runs: 142,
+      wickets: 3,
+      legalBalls: 100, // 100 balls = 16.4 overs
+      striker: { name: "V. Kohli", runs: 64, balls: 38, fours: 6, sixes: 2 },
+      nonStriker: { name: "R. Sharma", runs: 32, balls: 24, fours: 3, sixes: 1 },
+      bowler: { name: "M. Starc", balls: 22, runs: 28, wickets: 1 },
+      thisOver: [
+        { label: "1", type: "run" },
+        { label: "4", type: "four" },
+        { label: "W", type: "wicket" },
+        { label: "0", type: "dot" }
+      ],
+      commentary: [
+        "16.4: Starc to Kohli, pushed firmly into the covers for a quick single.",
+        "16.3: Starc to Kohli, good length outside off, defended solidly.",
+        "16.2: WICKET! Clean bowled! Timber disturbed!",
+        "16.1: FOUR! Glorious drive through extra cover!"
+      ],
+      ads: [
+        { id: 1, brand: "ROYAL SPORTS GEAR", tagline: "Official Tournament Kit Partner" },
+        { id: 2, brand: "METRO TYRES INDIA", tagline: "Unstoppable Grip On Every Pitch" },
+        { id: 3, brand: "FRESH FUEL ENERGY", tagline: "Stay Hydrated • Official Drink" }
+      ],
+      activeAdIndex: 0
+    };
+
+    // Undo History Stack (Stores deep copies before each delivery)
+    let historyStack = [];
+
+    // Camera & Voice State
+    let mediaStream = null;
+    let facingMode = "environment"; // Default to rear camera on mobile
+    let voiceEnabled = false;
+    let isCleanStreamMode = false;
+    let lowerThirdTimeout = null;
+
+    /**
+     * Initialize UI & Sponsor Rotation on Page Load
+     */
+    window.addEventListener("DOMContentLoaded", () => {
+      renderBroadcastHUD();
+      renderCommentaryLog();
+      renderAdsManagerList();
+
+      // Rotate Sponsors automatically every 12 seconds
+      setInterval(() => {
+        if (matchState.ads.length > 0) {
+          matchState.activeAdIndex = (matchState.activeAdIndex + 1) % matchState.ads.length;
+          updateSponsorDisplay();
+        }
+      }, 12000);
+    });
+
+    /**
+     * Formats legal balls into cricket overs notation (e.g., 100 -> "16.4")
+     */
+    function formatOvers(balls) {
+      const completedOvers = Math.floor(balls / 6);
+      const remainingBalls = balls % 6;
+      return `${completedOvers}.${remainingBalls}`;
+    }
+
+    /**
+     * Deep-clones matchState into historyStack for reliable 1-tap Undo
+     */
+    function saveSnapshot() {
+      historyStack.push(JSON.parse(JSON.stringify(matchState)));
+      if (historyStack.length > 30) historyStack.shift();
+    }
+
+    /**
+     * Undo the last ball/action
+     */
+    function undoLastBall() {
+      if (historyStack.length === 0) {
+        showToast("Nothing to undo!");
+        return;
+      }
+      matchState = historyStack.pop();
+      syncQuickPlayerInputs();
+      renderBroadcastHUD();
+      renderCommentaryLog();
+      showToast("Last ball undone");
+    }
+
+    /**
+     * Records a standard delivery (0, 1, 2, 3, 4, 6, Wide, No Ball, Bye/LB)
+     */
+    function recordBall({ runs = 0, legal = true, extraType = null, label = "0", type = "run" }) {
+      saveSnapshot();
+
+      const overLabelBeforeBall = formatOvers(matchState.legalBalls + (legal ? 1 : 0));
+      const bowlerName = matchState.bowler.name;
+      const strikerName = matchState.striker.name;
+
+      // 1. Update Total Team Runs
+      matchState.runs += runs;
+
+      // 2. Update Batsman Stats (if not Wide)
+      if (extraType !== "WD") {
+        if (legal) matchState.striker.balls += 1;
+        if (!extraType) {
+          matchState.striker.runs += runs;
+          if (runs === 4) matchState.striker.fours += 1;
+          if (runs === 6) matchState.striker.sixes += 1;
+        }
+      }
+
+      // 3. Update Bowler Stats
+      if (extraType !== "LB") {
+        matchState.bowler.runs += runs;
+      }
+      if (legal) {
+        matchState.bowler.balls += 1;
+        matchState.legalBalls += 1;
+      }
+
+      // 4. Add Ball Pill to Current Over
+      matchState.thisOver.push({ label, type });
+
+      // 5. Generate Realistic TV Commentary
+      let commText = "";
+      if (extraType === "WD") {
+        commText = `${formatOvers(matchState.legalBalls)}: ${bowlerName} to ${strikerName}, WIDE ball! Extra run added.`;
+      } else if (extraType === "NB") {
+        commText = `${formatOvers(matchState.legalBalls)}: ${bowlerName} oversteps! NO BALL! Free hit coming up!`;
+        triggerBroadcastEvent("FREE HIT NEXT", "NO BALL!", "from-amber-600 to-orange-700 border-amber-300");
+      } else if (extraType === "LB") {
+        commText = `${overLabelBeforeBall}: ${bowlerName} to ${strikerName}, off the pads for ${runs} leg-bye.`;
+      } else if (runs === 4) {
+        commText = `${overLabelBeforeBall}: FOUR! ${strikerName} threads the gap brilliantly off ${bowlerName}!`;
+        triggerBroadcastEvent("BOUNDARY", "FOUR!", "from-blue-600 to-indigo-800 border-blue-300");
+      } else if (runs === 6) {
+        commText = `${overLabelBeforeBall}: MAXIMUM! SIX! ${strikerName} launches ${bowlerName} out of the park!`;
+        triggerBroadcastEvent("MAXIMUM", "SIX!", "from-emerald-600 to-teal-800 border-emerald-300");
+      } else if (runs === 0) {
+        commText = `${overLabelBeforeBall}: ${bowlerName} to ${strikerName}, dot ball. Tight bowling.`;
+      } else {
+        commText = `${overLabelBeforeBall}: ${bowlerName} to ${strikerName}, ${runs} run${runs > 1 ? "s" : ""} taken.`;
+      }
+
+      addCommentaryLine(commText);
+
+      // Check Batsman Milestone (50 or 100)
+      if (!extraType && (matchState.striker.runs === 50 || matchState.striker.runs === 100)) {
+        setTimeout(() => {
+          triggerBroadcastEvent(
+            `${matchState.striker.name.toUpperCase()}`,
+            `${matchState.striker.runs} RUNS!`,
+            "from-amber-500 to-yellow-700 border-yellow-200"
+          );
+        }, 1800);
+      }
+
+      // 6. Rotate Strike on Odd Runs (1, 3)
+      if (runs % 2 === 1) {
+        rotateBatsmenStrike();
+      }
+
+      // 7. Check End of Over (Every 6 Legal Balls)
+      if (legal && matchState.legalBalls % 6 === 0) {
+        rotateBatsmenStrike();
+        addCommentaryLine(`END OF OVER ${matchState.legalBalls / 6} • ${matchState.battingCode}: ${matchState.runs}/${matchState.wickets}`);
+        renderBroadcastHUD();
+        // Reset current over pills after a short delay & prompt for next bowler
+        setTimeout(() => {
+          matchState.thisOver = [];
+          renderBroadcastHUD();
+          openNewBowlerModal();
+        }, 900);
+        return;
+      }
+
+      renderBroadcastHUD();
+    }
+
+    /**
+     * Opens the Wicket Modal
+     */
+    function openWicketModal() {
+      document.getElementById("newBatsmanInput").value = "";
+      openModal("wicketModal");
+    }
+
+    /**
+     * Confirms Wicket, updates stats, triggers TV Wicket Graphic, and brings in New Batsman
+     */
+    function confirmWicket() {
+      saveSnapshot();
+      const dismissalType = document.getElementById("wktTypeSelect").value;
+      const newBatter = document.getElementById("newBatsmanInput").value.trim() || "New Batter";
+      const outBatter = matchState.striker.name;
+
+      matchState.wickets += 1;
+      matchState.legalBalls += 1;
+      matchState.striker.balls += 1;
+      matchState.bowler.balls += 1;
+      if (dismissalType !== "Run Out") {
+        matchState.bowler.wickets += 1;
+      }
+
+      matchState.thisOver.push({ label: "W", type: "wicket" });
+
+      const overText = formatOvers(matchState.legalBalls);
+      const commText = `${overText}: WICKET! ${outBatter} is OUT (${dismissalType})! ${newBatter} walks to the crease.`;
+      addCommentaryLine(commText);
+
+      triggerBroadcastEvent(dismissalType.toUpperCase(), "WICKET!", "from-red-600 to-rose-900 border-red-300");
+
+      // Replace striker with incoming batsman
+      matchState.striker = { name: newBatter, runs: 0, balls: 0, fours: 0, sixes: 0 };
+      syncQuickPlayerInputs();
+      closeModal("wicketModal");
+
+      // End of over check on wicket ball
+      if (matchState.legalBalls % 6 === 0) {
+        rotateBatsmenStrike();
+        setTimeout(() => {
+          matchState.thisOver = [];
+          renderBroadcastHUD();
+          openNewBowlerModal();
+        }, 1200);
+      }
+
+      renderBroadcastHUD();
+    }
+
+    /**
+     * Opens New Bowler Modal
+     */
+    function openNewBowlerModal() {
+      document.getElementById("nextBowlerInput").value = "";
+      openModal("bowlerModal");
+    }
+
+    /**
+     * Confirms New Bowler for the new over
+     */
+    function confirmNewBowler() {
+      const name = document.getElementById("nextBowlerInput").value.trim();
+      if (name) {
+        saveSnapshot();
+        matchState.bowler = { name, balls: 0, runs: 0, wickets: 0 };
+        matchState.thisOver = [];
+        syncQuickPlayerInputs();
+        renderBroadcastHUD();
+        showToast(`New bowler: ${name}`);
+      }
+      closeModal("bowlerModal");
+    }
+
+    /**
+     * Swaps Striker and Non-Striker
+     */
+    function swapStrike() {
+      saveSnapshot();
+      rotateBatsmenStrike();
+      renderBroadcastHUD();
+      showToast("Strike rotated");
+    }
+
+    function rotateBatsmenStrike() {
+      const temp = matchState.striker;
+      matchState.striker = matchState.nonStriker;
+      matchState.nonStriker = temp;
+      syncQuickPlayerInputs();
+    }
+
+    /**
+     * Quick inline player name updates
+     */
+    function updateQuickPlayerNames() {
+      matchState.striker.name = document.getElementById("quickStrikerInput").value.trim() || "Batter 1";
+      matchState.nonStriker.name = document.getElementById("quickNonStrikerInput").value.trim() || "Batter 2";
+      matchState.bowler.name = document.getElementById("quickBowlerInput").value.trim() || "Bowler";
+      renderBroadcastHUD();
+    }
+
+    function syncQuickPlayerInputs() {
+      document.getElementById("quickStrikerInput").value = matchState.striker.name;
+      document.getElementById("quickNonStrikerInput").value = matchState.nonStriker.name;
+      document.getElementById("quickBowlerInput").value = matchState.bowler.name;
+    }
+
+    /**
+     * Renders All Live TV Broadcast HUD Elements
+     */
+    function renderBroadcastHUD() {
+      // Top Headers
+      document.getElementById("hudTournamentName").textContent = matchState.tournamentName;
+      document.getElementById("hudChannelName").textContent = matchState.channelName;
+
+      // Scorebug Team Box Gradient & Codes
+      const teamBox = document.getElementById("scorebugTeamBox");
+      teamBox.className = `col-span-5 sm:col-span-4 bg-gradient-to-r ${matchState.teamGradient} px-2.5 sm:px-3.5 py-1.5 flex items-center justify-between`;
+      document.getElementById("hudBattingCode").textContent = matchState.battingCode;
+      document.getElementById("hudBowlingCode").textContent = matchState.bowlingCode;
+
+      // Runs, Wickets, Overs
+      document.getElementById("hudRuns").textContent = matchState.runs;
+      document.getElementById("hudWickets").textContent = matchState.wickets;
+      document.getElementById("hudOvers").textContent = formatOvers(matchState.legalBalls);
+      document.getElementById("hudTotalOvers").textContent = matchState.totalOvers;
+
+      // Current Run Rate (CRR)
+      const oversFloat = matchState.legalBalls / 6;
+      const crr = oversFloat > 0 ? (matchState.runs / oversFloat).toFixed(2) : "0.00";
+      document.getElementById("hudRunRateInfo").textContent = `CRR: ${crr}`;
+
+      // 2nd Innings Equation Bar
+      const eqBar = document.getElementById("hudEquationBar");
+      if (Number(matchState.innings) === 2) {
+        const runsNeeded = Math.max(0, matchState.target - matchState.runs);
+        const ballsLeft = Math.max(0, matchState.totalOvers * 6 - matchState.legalBalls);
+        const rrr = ballsLeft > 0 ? ((runsNeeded / ballsLeft) * 6).toFixed(2) : "0.00";
+        eqBar.textContent = runsNeeded === 0
+          ? `${matchState.battingCode} WON THE MATCH!`
+          : `NEED ${runsNeeded} RUNS IN ${ballsLeft} BALLS • RRR: ${rrr}`;
+        eqBar.classList.remove("hidden");
+      } else {
+        eqBar.classList.add("hidden");
+      }
+
+      // Batsmen Stats
+      document.getElementById("hudStrikerName").textContent = matchState.striker.name;
+      document.getElementById("hudStrikerRuns").textContent = matchState.striker.runs;
+      document.getElementById("hudStrikerBalls").textContent = matchState.striker.balls;
+
+      document.getElementById("hudNonStrikerName").textContent = matchState.nonStriker.name;
+      document.getElementById("hudNonStrikerRuns").textContent = matchState.nonStriker.runs;
+      document.getElementById("hudNonStrikerBalls").textContent = matchState.nonStriker.balls;
+
+      // Bowler Stats
+      document.getElementById("hudBowlerName").textContent = matchState.bowler.name;
+      document.getElementById("hudBowlerWickets").textContent = matchState.bowler.wickets;
+      document.getElementById("hudBowlerRuns").textContent = matchState.bowler.runs;
+      document.getElementById("hudBowlerOvers").textContent = formatOvers(matchState.bowler.balls);
+
+      // Current Over Ball-by-Ball Timeline Pills
+      const overContainer = document.getElementById("hudThisOver");
+      overContainer.innerHTML = "";
+      for (let i = 0; i < 6; i++) {
+        const ball = matchState.thisOver[i];
+        const pill = document.createElement("span");
+        if (ball) {
+          let bgClass = "bg-slate-800 text-slate-200 border-slate-600";
+          if (ball.type === "four") bgClass = "bg-blue-600 text-white border-blue-400";
+          if (ball.type === "six") bgClass = "bg-emerald-600 text-white border-emerald-400";
+          if (ball.type === "wicket") bgClass = "bg-red-600 text-white border-red-400";
+          if (ball.type === "extra") bgClass = "bg-amber-500 text-slate-950 border-amber-300";
+          pill.className = `w-4 h-4 sm:w-5 sm:h-5 rounded-full border text-[9px] sm:text-[10px] font-bold flex items-center justify-center shrink-0 ${bgClass}`;
+          pill.textContent = ball.label;
+        } else {
+          pill.className = "w-4 h-4 sm:w-5 sm:h-5 rounded-full border border-slate-800 bg-slate-900/60 shrink-0";
+        }
+        overContainer.appendChild(pill);
+      }
+
+      // Live Commentary Bottom Strip
+      if (matchState.commentary.length > 0) {
+        document.getElementById("hudLiveCommentary").textContent = matchState.commentary[0];
+      }
+
+      updateSponsorDisplay();
+    }
+
+    /**
+     * Triggers Full-Screen Broadcast Animation (FOUR!, SIX!, WICKET!)
+     */
+    function triggerBroadcastEvent(subTitle, mainTitle, gradientClasses) {
+      const overlay = document.getElementById("eventOverlay");
+      const card = document.getElementById("eventCard");
+      document.getElementById("eventSubTitle").textContent = subTitle;
+      document.getElementById("eventMainTitle").textContent = mainTitle;
+
+      card.className = `px-8 py-4 rounded-2xl border-2 shadow-2xl text-center bg-gradient-to-br ${gradientClasses} text-white animate-broadcast-event`;
+      overlay.classList.remove("hidden");
+
+      setTimeout(() => {
+        overlay.classList.add("hidden");
+      }, 2800);
+    }
+
+    /**
+     * Lower-Third TV Cards (Batsman Profile / Sponsor Spotlight)
+     */
+    function showBatsmanLowerThird() {
+      const s = matchState.striker;
+      const sr = s.balls > 0 ? ((s.runs / s.balls) * 100).toFixed(1) : "0.0";
+      showLowerThird(
+        "BATTER AT THE CREASE",
+        s.name,
+        `${s.runs} Runs (${s.balls} Balls) • Strike Rate: ${sr} • ${s.fours}x4, ${s.sixes}x6`,
+        "border-blue-500"
+      );
+    }
+
+    function showSponsorLowerThird() {
+      const ad = matchState.ads[matchState.activeAdIndex] || { brand: "YOUR BRAND HERE", tagline: "Advertise Live On CricCast Pro" };
+      showLowerThird("OFFICIAL MATCH SPONSOR", ad.brand, ad.tagline, "border-amber-400");
+    }
+
+    function showLowerThird(badge, title, subtitle, borderClass) {
+      const card = document.getElementById("lowerThirdCard");
+      card.firstElementChild.className = `bg-slate-950/95 border-l-4 ${borderClass} rounded-r-xl shadow-2xl overflow-hidden backdrop-blur-md border border-white/15`;
+      document.getElementById("ltBadge").textContent = badge;
+      document.getElementById("ltTitle").textContent = title;
+      document.getElementById("ltSubtitle").textContent = subtitle;
+
+      card.classList.remove("hidden");
+      clearTimeout(lowerThirdTimeout);
+      lowerThirdTimeout = setTimeout(() => {
+        hideLowerThird();
+      }, 6500);
+    }
+
+    function hideLowerThird() {
+      document.getElementById("lowerThirdCard").classList.add("hidden");
+    }
+
+    /**
+     * Commentary Management + Optional AI Text-to-Speech
+     */
+    function addCommentaryLine(text) {
+      matchState.commentary.unshift(text);
+      if (matchState.commentary.length > 40) matchState.commentary.pop();
+      document.getElementById("hudLiveCommentary").textContent = text;
+      renderCommentaryLog();
+
+      if (voiceEnabled && "speechSynthesis" in window) {
+        window.speechSynthesis.cancel();
+        const utterance = new SpeechSynthesisUtterance(text.replace(/^\d+\.\d+:\s*/, ""));
+        utterance.rate = 1.08;
+        utterance.pitch = 1.02;
+        window.speechSynthesis.speak(utterance);
+      }
+    }
+
+    function submitCustomCommentary(e) {
+      e.preventDefault();
+      const input = document.getElementById("customCommInput");
+      const text = input.value.trim();
+      if (!text) return;
+      addCommentaryLine(`${formatOvers(matchState.legalBalls)}: ${text}`);
+      input.value = "";
+    }
+
+    function renderCommentaryLog() {
+      const container = document.getElementById("commentaryLogList");
+      container.innerHTML = matchState.commentary.map((line, idx) => `
+        <div class="p-2 rounded-xl ${idx === 0 ? 'bg-emerald-950/40 border border-emerald-500/30 text-white font-medium' : 'bg-slate-950 border border-slate-800/80 text-slate-400'}">
+          ${line}
+        </div>
+      `).join("");
+    }
+
+    function toggleVoiceCommentary() {
+      voiceEnabled = !voiceEnabled;
+      const icon = document.getElementById("voiceIcon");
+      if (voiceEnabled) {
+        icon.className = "fa-solid fa-volume-high text-emerald-400";
+        showToast("Auto Voice Commentary ON");
+      } else {
+        icon.className = "fa-solid fa-volume-xmark text-slate-400";
+        if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+        showToast("Auto Voice Commentary OFF");
+      }
+    }
+
+    /**
+     * Sponsor / Ads Management
+     */
+    function updateSponsorDisplay() {
+      if (matchState.ads.length === 0) return;
+      const ad = matchState.ads[matchState.activeAdIndex % matchState.ads.length];
+      document.getElementById("hudCornerAdBrand").textContent = ad.brand;
+      document.getElementById("hudCornerAdTag").textContent = ad.tagline;
+      document.getElementById("hudBottomAdText").textContent = `SPONSOR: ${ad.brand} — ${ad.tagline}`;
+    }
+
+    function addNewSponsor(e) {
+      e.preventDefault();
+      const brand = document.getElementById("adBrandInput").value.trim().toUpperCase();
+      const tagline = document.getElementById("adTaglineInput").value.trim();
+      if (!brand || !tagline) return;
+      matchState.ads.push({ id: Date.now(), brand, tagline });
+      matchState.activeAdIndex = matchState.ads.length - 1;
+      document.getElementById("adBrandInput").value = "";
+      document.getElementById("adTaglineInput").value = "";
+      updateSponsorDisplay();
+      renderAdsManagerList();
+      showToast(`Sponsor "${brand}" added!`);
+    }
+
+    function removeSponsor(id) {
+      matchState.ads = matchState.ads.filter(ad => ad.id !== id);
+      matchState.activeAdIndex = 0;
+      updateSponsorDisplay();
+      renderAdsManagerList();
+    }
+
+    function triggerSpecificSponsor(index) {
+      matchState.activeAdIndex = index;
+      updateSponsorDisplay();
+      showSponsorLowerThird();
+      closeModal("adsModal");
+    }
+
+    function renderAdsManagerList() {
+      const container = document.getElementById("adsListContainer");
+      if (matchState.ads.length === 0) {
+        container.innerHTML = `<p class="text-slate-500 italic">No active sponsors. Add one above!</p>`;
+        return;
+      }
+      container.innerHTML = matchState.ads.map((ad, idx) => `
+        <div class="flex items-center justify-between bg-slate-950 border border-slate-800 rounded-xl p-2.5">
+          <div>
+            <div class="font-broadcast font-bold text-sm text-amber-400">${ad.brand}</div>
+            <div class="text-[11px] text-slate-400">${ad.tagline}</div>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <button onclick="triggerSpecificSponsor(${idx})"
+              class="px-2.5 py-1 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 font-bold text-[11px]">
+              Show Live
+            </button>
+            <button onclick="removeSponsor(${ad.id})"
+              class="p-1.5 rounded-lg bg-slate-800 hover:bg-red-600/30 text-slate-400 hover:text-red-400">
+              <i class="fa-solid fa-trash"></i>
+            </button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    /**
+     * Live Camera Controls (Start, Stop, Flip Front/Back, Digital Zoom)
+     */
+    async function toggleCamera() {
+      if (mediaStream) {
+        stopCamera();
+      } else {
+        await startCamera();
+      }
+    }
+
+    async function startCamera() {
+      try {
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+          showToast("Camera API not supported in this browser");
+          return;
+        }
+        if (mediaStream) {
+          mediaStream.getTracks().forEach(track => track.stop());
+        }
+        mediaStream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: facingMode, width: { ideal: 1920 }, height: { ideal: 1080 } },
+          audio: false
+        });
+        const videoEl = document.getElementById("cameraFeed");
+        videoEl.srcObject = mediaStream;
+        videoEl.classList.remove("hidden");
+        document.getElementById("demoStadiumBg").classList.add("hidden");
+
+        document.getElementById("btnCamToggle").className = "px-3 py-1.5 rounded-xl bg-red-600 hover:bg-red-500 text-white text-xs font-bold flex items-center gap-1.5 transition";
+        document.getElementById("btnCamToggleText").textContent = "Stop Camera";
+        showToast("Live Camera Connected");
+      } catch (err) {
+        showToast("Camera permission blocked or unavailable — Demo Pitch active");
+      }
+    }
+
+    function stopCamera() {
+      if (mediaStream) {
+        mediaStream.getTracks().forEach(track => track.stop());
+        mediaStream = null;
+      }
+      const videoEl = document.getElementById("cameraFeed");
+      videoEl.classList.add("hidden");
+      document.getElementById("demoStadiumBg").classList.remove("hidden");
+
+      document.getElementById("btnCamToggle").className = "px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold flex items-center gap-1.5 transition";
+      document.getElementById("btnCamToggleText").textContent = "Start Camera";
+      showToast("Camera Stopped");
+    }
+
+    async function switchCameraFacing() {
+      facingMode = facingMode === "environment" ? "user" : "environment";
+      if (mediaStream) {
+        await startCamera();
+        showToast(`Switched to ${facingMode === "environment" ? "Rear" : "Front"} Camera`);
+      } else {
+        showToast(`Next start will use ${facingMode === "environment" ? "Rear" : "Front"} Camera`);
+      }
+    }
+
+    function updateCameraZoom(val) {
+      document.getElementById("cameraFeed").style.transform = `scale(${val})`;
+      document.getElementById("zoomLabel").textContent = `${Number(val).toFixed(1)}x`;
+    }
+
+    /**
+     * Clean Fullscreen Broadcast Mode (Hides scorer buttons for clean YouTube/OBS/Screen Recording)
+     */
+    function toggleCleanBroadcastMode() {
+      isCleanStreamMode = !isCleanStreamMode;
+      const header = document.getElementById("appHeader");
+      const scorer = document.getElementById("scorerConsole");
+      const camBar = document.getElementById("cameraControlBar");
+      const stage = document.getElementById("broadcastStageWrapper");
+      const monitor = document.getElementById("broadcastMonitor");
+      const exitBtn = document.getElementById("btnExitStreamView");
+      const workspace = document.getElementById("mainWorkspace");
+
+      if (isCleanStreamMode) {
+        header.classList.add("hidden");
+        scorer.classList.add("hidden");
+        camBar.classList.add("hidden");
+        workspace.className = "w-full h-screen p-0 m-0 flex items-center justify-center bg-black";
+        stage.className = "w-full h-full flex items-center justify-center";
+        monitor.className = "relative w-full h-full max-h-screen bg-black overflow-hidden";
+        exitBtn.classList.remove("hidden");
+        showToast("Clean Broadcast View Active");
+      } else {
+        header.classList.remove("hidden");
+        scorer.classList.remove("hidden");
+        camBar.classList.remove("hidden");
+        workspace.className = "flex-1 flex flex-col lg:flex-row max-w-[1600px] w-full mx-auto p-2 sm:p-4 gap-4";
+        stage.className = "w-full lg:w-[64%] flex flex-col gap-2";
+        monitor.className = "relative w-full aspect-video bg-black rounded-2xl overflow-hidden border-2 border-slate-800 shadow-2xl";
+        exitBtn.classList.add("hidden");
+      }
+    }
+
+    /**
+     * Match Settings Modal Logic
+     */
+    function openModal(id) {
+      if (id === "setupModal") {
+        document.getElementById("cfgTournament").value = matchState.tournamentName;
+        document.getElementById("cfgChannel").value = matchState.channelName;
+        document.getElementById("cfgBatCode").value = matchState.battingCode;
+        document.getElementById("cfgBowlCode").value = matchState.bowlingCode;
+        document.getElementById("cfgTotalOvers").value = matchState.totalOvers;
+        document.getElementById("cfgInnings").value = matchState.innings;
+        document.getElementById("cfgTarget").value = matchState.target;
+      }
+      document.getElementById(id).classList.remove("hidden");
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.add("hidden");
+    }
+
+    function selectTeamTheme(gradient) {
+      matchState.teamGradient = gradient;
+      renderBroadcastHUD();
+      showToast("Scorebug color updated");
+    }
+
+    function saveMatchSettings() {
+      saveSnapshot();
+      matchState.tournamentName = document.getElementById("cfgTournament").value.trim() || "CRICKET LIVE";
+      matchState.channelName = document.getElementById("cfgChannel").value.trim() || "CRICCAST HD";
+      matchState.battingCode = (document.getElementById("cfgBatCode").value.trim() || "IND").toUpperCase();
+      matchState.bowlingCode = (document.getElementById("cfgBowlCode").value.trim() || "AUS").toUpperCase();
+      matchState.totalOvers = Math.max(1, parseInt(document.getElementById("cfgTotalOvers").value, 10) || 20);
+      matchState.innings = parseInt(document.getElementById("cfgInnings").value, 10) || 1;
+      matchState.target = Math.max(1, parseInt(document.getElementById("cfgTarget").value, 10) || 150);
+
+      renderBroadcastHUD();
+      closeModal("setupModal");
+      showToast("Match settings saved");
+    }
+
+    function resetMatchScore() {
+      saveSnapshot();
+      matchState.runs = 0;
+      matchState.wickets = 0;
+      matchState.legalBalls = 0;
+      matchState.striker.runs = 0;
+      matchState.striker.balls = 0;
+      matchState.striker.fours = 0;
+      matchState.striker.sixes = 0;
+      matchState.nonStriker.runs = 0;
+      matchState.nonStriker.balls = 0;
+      matchState.nonStriker.fours = 0;
+      matchState.nonStriker.sixes = 0;
+      matchState.bowler.balls = 0;
+      matchState.bowler.runs = 0;
+      matchState.bowler.wickets = 0;
+      matchState.thisOver = [];
+      matchState.commentary = ["0.0: Match is about to begin! Players taking their positions."];
+      renderBroadcastHUD();
+      renderCommentaryLog();
+      closeModal("setupModal");
+      showToast("Scoreboard reset to 0/0");
+    }
+
+    /**
+     * Non-blocking Toast Message Helper
+     */
+    let toastTimer = null;
+    function showToast(msg) {
+      const toast = document.getElementById("toastBanner");
+      document.getElementById("toastMessage").textContent = msg;
+      toast.classList.remove("hidden");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.add("hidden");
+      }, 2600);
+    }
+  </script>
+</body>
+</html>
