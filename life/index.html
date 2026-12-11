@@ -12,7 +12,7 @@
 <script src="https://cdn.tailwindcss.com"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 <script>
-tailwind.config = {
+if (typeof tailwind !== 'undefined') tailwind.config = {
   theme: {
     extend: {
       colors: {
@@ -39,8 +39,14 @@ body { font-family: 'Inter', sans-serif; background-color: #f3f4f6; color: #0f17
 ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
 .flash-green { animation: flashGreen 0.8s ease-out; }
 @keyframes flashGreen { 0% { background-color: rgba(8, 153, 129, 0.15); color: #089981; } 100% { background-color: transparent; } }
+.flash-red { animation: flashRed 0.8s ease-out; }
+@keyframes flashRed { 0% { background-color: rgba(242, 54, 69, 0.15); color: #f23645; } 100% { background-color: transparent; } }
 .pulse-live { animation: pulse 1.5s infinite; }
 @keyframes pulse { 0% { box-shadow: 0 0 0 0 rgba(8, 153, 129, 0.4); } 70% { box-shadow: 0 0 0 5px rgba(8, 153, 129, 0); } 100% { box-shadow: 0 0 0 0 rgba(8, 153, 129, 0); } }
+.pulse-loss { animation: pulseLoss 1.5s infinite; }
+.text-app-red { color: #f23645; }
+.text-app-green { color: #089981; }
+@keyframes pulseLoss { 0% { box-shadow: 0 0 0 0 rgba(242, 54, 69, 0.45); } 70% { box-shadow: 0 0 0 5px rgba(242, 54, 69, 0); } 100% { box-shadow: 0 0 0 0 rgba(242, 54, 69, 0); } }
 .hide-scroll::-webkit-scrollbar { display: none; } .hide-scroll { -ms-overflow-style: none; scrollbar-width: none; }
 .view-section { display: none; animation: fadeIn 0.2s ease-out forwards; } .view-section.active { display: block; }
 @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
@@ -148,20 +154,25 @@ body { font-family: 'Inter', sans-serif; background-color: #f3f4f6; color: #0f17
 <main class="flex-1 max-w-7xl w-full mx-auto px-2 sm:px-6 py-4 pb-24 sm:pb-6">
   <!-- View 1: PORTFOLIO -->
   <div id="view-portfolio" class="view-section active space-y-4">
-    <div onclick="openHistoryChart()" class="bg-app-card rounded-2xl border border-app-border p-5 shadow-lg relative overflow-hidden cursor-pointer hover:border-app-blue transition-all group">
-      <div class="absolute right-0 top-0 w-64 h-64 bg-app-green/5 rounded-full blur-3xl pointer-events-none group-hover:bg-app-blue/5 transition"></div>
-      <div class="absolute top-4 right-4 text-app-muted group-hover:text-app-blue transition"><i class="ph-bold ph-chart-line-up text-2xl"></i></div>
+    <div id="portfolio-summary-card" ondblclick="toggleMarketMode()" class="bg-app-card rounded-2xl border border-red-200 p-5 shadow-lg relative overflow-hidden cursor-pointer hover:border-app-red transition-all group">
+      <div id="portfolio-card-glow" class="absolute right-0 top-0 w-64 h-64 bg-app-red/5 rounded-full blur-3xl pointer-events-none transition"></div>
+      <div id="portfolio-card-icon" class="absolute top-4 right-4 text-app-red transition"><i class="ph-bold ph-chart-line-down text-2xl"></i></div>
       <div class="mb-4">
-        <p class="text-xs font-bold text-app-muted uppercase tracking-widest mb-1 flex items-center gap-2">Total Portfolio Value <span class="w-2 h-2 rounded-full bg-app-green pulse-live"></span></p>
-        <h1 class="text-4xl sm:text-5xl font-extrabold text-app-text tracking-tight" id="totalCurrentValue">₹0.00</h1>
+        <div class="flex flex-wrap items-center gap-2 mb-1">
+          <p class="text-xs font-bold text-app-muted uppercase tracking-widest flex items-center gap-2">Total Portfolio Value <span id="portfolio-live-dot" class="w-2 h-2 rounded-full bg-app-red pulse-loss"></span></p>
+          <span id="market-analysis-badge" onclick="event.stopPropagation(); toggleMarketMode();" title="Tap to switch Loss / Profit" class="text-[10px] font-extrabold px-2 py-0.5 rounded bg-red-50 text-app-red border border-red-200 cursor-pointer user-select-none flex items-center gap-1">
+            <i class="ph-bold ph-trend-down"></i> Market Analysis: Loss
+          </span>
+        </div>
+        <h1 class="text-4xl sm:text-5xl font-extrabold text-app-red tracking-tight transition-colors" id="totalCurrentValue">₹0.00</h1>
         <div class="flex items-center gap-4 mt-3">
-          <div class="bg-app-panel px-3 py-1.5 rounded-lg border border-app-border group-hover:border-blue-200 transition">
+          <div class="bg-app-panel px-3 py-1.5 rounded-lg border border-app-border transition">
             <p class="text-[10px] text-app-muted uppercase font-bold">1D Returns</p>
-            <p class="text-sm font-bold text-app-green flex items-center gap-1" id="dayChangeValue"><i class="ph-bold ph-trend-up"></i> +₹0.00 (0.00%)</p>
+            <p class="text-sm font-bold text-app-red flex items-center gap-1" id="dayChangeValue"><i class="ph-bold ph-trend-down"></i> -₹0.00 (0.00%)</p>
           </div>
-          <div class="bg-app-panel px-3 py-1.5 rounded-lg border border-app-border group-hover:border-blue-200 transition">
+          <div class="bg-app-panel px-3 py-1.5 rounded-lg border border-app-border transition">
             <p class="text-[10px] text-app-muted uppercase font-bold">All Time Returns</p>
-            <p class="text-sm font-bold text-app-green flex items-center gap-1" id="totalReturns"><i class="ph-bold ph-trend-up"></i> +₹0.00 (0.00%)</p>
+            <p class="text-sm font-bold text-app-red flex items-center gap-1" id="totalReturns"><i class="ph-bold ph-trend-down"></i> -₹0.00 (0.00%)</p>
           </div>
         </div>
       </div>
@@ -295,7 +306,6 @@ body { font-family: 'Inter', sans-serif; background-color: #f3f4f6; color: #0f17
       <div class="flex items-center gap-5 relative z-10">
         <!-- Profile Image Upload Area -->
         <div class="relative w-20 h-20 rounded-2xl group/avatar shadow-md">
-          <!-- Image statically loads from Rajan Yadav's URL now -->
           <img id="profile-img-preview" src="https://i.ibb.co/wrsFM4m8/Picsart-26-10-30-13-42-04-669.jpg" class="absolute inset-0 w-full h-full object-cover rounded-2xl ring-2 ring-white z-10">
         </div>
         <div class="flex-1">
@@ -600,7 +610,7 @@ body { font-family: 'Inter', sans-serif; background-color: #f3f4f6; color: #0f17
       <button onclick="openEmailModal()" class="flex-1 min-w-[140px] py-3 rounded-xl bg-app-blue text-white font-extrabold shadow-lg flex items-center justify-center gap-2">
         <i class="ph-bold ph-envelope-simple text-lg"></i> Direct Email
       </button>
-      <button onclick="downloadCertificate()" class="flex-1 min-w-[140px] py-3 rounded-xl bg-app-gold text-white font-extrabold shadow-lg flex items-center justify-center gap-2">
+      <button onclick="downloadCertificate(event)" class="flex-1 min-w-[140px] py-3 rounded-xl bg-app-gold text-white font-extrabold shadow-lg flex items-center justify-center gap-2">
         <i class="ph-bold ph-download-simple text-lg"></i> Download PDF
       </button>
     </div>
@@ -632,11 +642,11 @@ body { font-family: 'Inter', sans-serif; background-color: #f3f4f6; color: #0f17
 try {
   const manifest = {
     name: "ApexTrade Pro", short_name: "ApexTrade",
-    display: "standalone", start_url: ".", // Required for prompt
+    display: "standalone", start_url: ".",
     background_color: "#f3f4f6", theme_color: "#ffffff",
     icons: [
       { src: "https://i.ibb.co/Ldc8jkq9/file-00000000e578821181ac9fe8c3ae4397.jpg", sizes: "192x192", type: "image/jpeg" },
-      { src: "https://i.ibb.co/Ldc8jkq9/file-00000000e578821181ac9fe8c3ae4397.jpg", sizes: "512x512", type: "image/jpeg" } // Required for prompt
+      { src: "https://i.ibb.co/Ldc8jkq9/file-00000000e578821181ac9fe8c3ae4397.jpg", sizes: "512x512", type: "image/jpeg" }
     ]
   };
   const manifestBlob = new Blob([JSON.stringify(manifest)], {type: 'application/json'});
@@ -720,11 +730,13 @@ window.showToast = function(message, type = 'info') {
 // --- Data & State ---
 window.portfolioData = []; window.nominees = [];
 window.tradingBalance = 1585400; let isAppReady = false;
-window.profileImageStr = "https://i.ibb.co/wrsFM4m8/Picsart-26-10-30-13-42-04-669.jpg"; // PERMANENT PROFILE URL
+window.profileImageStr = "https://i.ibb.co/wrsFM4m8/Picsart-26-10-30-13-42-04-669.jpg";
 window.profileNameStr = "RAJAN YADAV";
 window.indices = { nifty: 23014.83, sensex: 5243.93, banknifty: 49250.00, finnifty: 21850.75 };
 window.tradeChartHistory = []; window.tradeHistory = [];
+window.marketMode = 'LOSS'; // Default starts in LOSS mode as requested
 let tapTimers = {}; let activeFilter = 'All'; let detailActiveStock = null;
+let currentEditIndex = -1;
 
 // Trade State Tracking
 window.isTradeActive = false;
@@ -737,12 +749,12 @@ window.renderLimit = 50; window.isFiltered = false;
 // --- Persistence ---
 function loadDataFromStorage() {
   try {
-    // V28 clears old cache to force the newly added Indian/US stocks
-    const dataStr = localStorage.getItem('apexTradeState_v28'); 
+    const dataStr = localStorage.getItem('apexTradeState_v29'); 
     if (dataStr) {
       const data = JSON.parse(dataStr);
       window.tradingBalance = data.balance !== undefined ? data.balance : 1585400;
       window.profileNameStr = data.profileName || "RAJAN YADAV";
+      window.marketMode = data.marketMode || 'LOSS';
       window.nominees = data.nominees || [];
       window.tradeHistory = data.tradeHistory || [];
       if(data.holdings && data.holdings.length > 0) {
@@ -756,8 +768,84 @@ function loadDataFromStorage() {
 function saveDataToStorage() {
   try {
     const holdingsToSave = window.portfolioData.slice(0, 150).map(s => ({ id: s.id, name: s.name, cap: s.cap, qty: s.qty, avgPrice: s.avgPrice, ltp: s.ltp, prevClose: s.prevClose }));
-    localStorage.setItem('apexTradeState_v28', JSON.stringify({ balance: window.tradingBalance, profileName: window.profileNameStr, nominees: window.nominees, holdings: holdingsToSave, tradeHistory: window.tradeHistory }));
+    localStorage.setItem('apexTradeState_v29', JSON.stringify({ balance: window.tradingBalance, profileName: window.profileNameStr, marketMode: window.marketMode, nominees: window.nominees, holdings: holdingsToSave, tradeHistory: window.tradeHistory }));
   } catch (e) { console.error("Save Error", e); }
+}
+
+// --- Manual Market Mode Switch (Loss <-> Profit) ---
+window.applyMarketModeToHoldings = function(mode) {
+  window.portfolioData.forEach(s => {
+    if (mode === 'LOSS') {
+      s.ltp = s.avgPrice * (0.78 + Math.random() * 0.14); // 8% to 22% loss
+      s.prevClose = s.ltp * (1.015 + Math.random() * 0.035); // negative 1D return
+    } else {
+      s.ltp = s.avgPrice * (1.10 + Math.random() * 0.18); // 10% to 28% profit
+      s.prevClose = s.ltp / (1.015 + Math.random() * 0.03); // positive 1D return
+    }
+    s.history = generatePriceHistory(s.prevClose, s.ltp, 40);
+  });
+}
+
+window.updateMarketModeUI = function() {
+  const card = document.getElementById('portfolio-summary-card');
+  const glow = document.getElementById('portfolio-card-glow');
+  const icon = document.getElementById('portfolio-card-icon');
+  const dot = document.getElementById('portfolio-live-dot');
+  const badge = document.getElementById('market-analysis-badge');
+  const totalVal = document.getElementById('totalCurrentValue');
+
+  if (!card || !badge || !totalVal) return;
+
+  if (window.marketMode === 'LOSS') {
+    card.classList.remove('border-app-border', 'hover:border-app-blue', 'border-emerald-200', 'hover:border-app-green');
+    card.classList.add('border-red-200', 'hover:border-app-red');
+    glow.className = 'absolute right-0 top-0 w-64 h-64 bg-app-red/5 rounded-full blur-3xl pointer-events-none transition';
+    icon.className = 'absolute top-4 right-4 text-app-red transition';
+    icon.innerHTML = '<i class="ph-bold ph-chart-line-down text-2xl"></i>';
+    dot.className = 'w-2 h-2 rounded-full bg-app-red pulse-loss';
+    badge.className = 'text-[10px] font-extrabold px-2 py-0.5 rounded bg-red-50 text-app-red border border-red-200 cursor-pointer user-select-none flex items-center gap-1';
+    badge.innerHTML = '<i class="ph-bold ph-trend-down"></i> Market Analysis: Loss';
+    totalVal.classList.remove('text-app-text', 'text-app-green');
+    totalVal.classList.add('text-app-red');
+  } else {
+    card.classList.remove('border-red-200', 'hover:border-app-red');
+    card.classList.add('border-app-border', 'hover:border-app-blue');
+    glow.className = 'absolute right-0 top-0 w-64 h-64 bg-app-green/5 rounded-full blur-3xl pointer-events-none group-hover:bg-app-blue/5 transition';
+    icon.className = 'absolute top-4 right-4 text-app-green transition';
+    icon.innerHTML = '<i class="ph-bold ph-chart-line-up text-2xl"></i>';
+    dot.className = 'w-2 h-2 rounded-full bg-app-green pulse-live';
+    badge.className = 'text-[10px] font-extrabold px-2 py-0.5 rounded bg-emerald-50 text-app-green border border-emerald-200 cursor-pointer user-select-none flex items-center gap-1';
+    badge.innerHTML = '<i class="ph-bold ph-trend-up"></i> Market Analysis: Profit';
+    totalVal.classList.remove('text-app-red', 'text-app-text');
+    totalVal.classList.add('text-app-green');
+  }
+}
+
+window.toggleMarketMode = function() {
+  window.marketMode = window.marketMode === 'LOSS' ? 'PROFIT' : 'LOSS';
+  window.applyMarketModeToHoldings(window.marketMode);
+  window.updateMarketModeUI();
+  renderPortfolio(false);
+  saveDataToStorage();
+  if (window.marketMode === 'LOSS') {
+    showToast('Market Analysis switched to Loss', 'error');
+  } else {
+    showToast('Market Analysis switched to Profit', 'success');
+  }
+}
+
+window.editAppTitle = function(e) {
+  if(e) e.stopPropagation();
+  const titleEl = document.getElementById('brand-title');
+  if(!titleEl) return;
+  titleEl.contentEditable = true;
+  titleEl.focus();
+  titleEl.onblur = () => { titleEl.contentEditable = false; };
+}
+
+window.editTradingBalance = function(e) {
+  if(e) e.stopPropagation();
+  switchTab('account');
 }
 
 window.updateExpectedProfit = function() {
@@ -779,12 +867,22 @@ window.setTradeAmount = function(val) {
 }
 
 window.handleProfileNameClick = function() {
-    let newName = prompt("Enter your Full Name for Professional Documents:", window.profileNameStr);
-    if(newName && newName.trim() !== "") {
-        window.profileNameStr = newName.toUpperCase();
-        document.getElementById('profile-name').innerText = window.profileNameStr;
-        saveDataToStorage(); showToast('Profile Name Updated', 'success');
-    }
+    const el = document.getElementById('profile-name');
+    if(!el) return;
+    el.contentEditable = true;
+    el.focus();
+    el.onblur = () => {
+        el.contentEditable = false;
+        const val = el.innerText.trim();
+        if(val) {
+            window.profileNameStr = val.toUpperCase();
+            el.innerText = window.profileNameStr;
+            saveDataToStorage();
+            showToast('Profile Name Updated', 'success');
+        } else {
+            el.innerText = window.profileNameStr;
+        }
+    };
 }
 
 function generatePastTrades() {
@@ -856,13 +954,11 @@ function generateMassivePortfolio() {
 
   let data = []; const targetInvested = 4500000; let allComps = [];
   
-  // Mix in all the primary real stocks explicitly
   NIFTY_500.forEach(c => allComps.push({ ...c, cap: 'India' }));
   SP_500.forEach(c => allComps.push({ ...c, cap: 'Global' }));
   
-  // Fill the rest up to 800 with realistic variants
   for(let i = 0; i < 770; i++) {
-    let isIndia = Math.random() > 0.3; // More Nifty 500 than S&P 500
+    let isIndia = Math.random() > 0.3;
     if(isIndia) {
         let baseComp = NIFTY_500[Math.floor(Math.random() * NIFTY_500.length)];
         allComps.push({ id: `${baseComp.id}_${i}`, name: `${baseComp.name} Group`, cap: 'India', base: baseComp.base * (0.5 + Math.random()) });
@@ -875,9 +971,13 @@ function generateMassivePortfolio() {
   allComps.forEach((comp, i) => {
     let variance = 0.5 + (Math.random()) * 0.5; let invested = (targetInvested / 90) * variance;
     let qty = i < 40 ? Math.max(1, Math.floor(invested / comp.base)) : 0;
-    let avgP = comp.base; 
-    let ltp = avgP * (0.85 + (Math.random() * 0.40));
-    let prevC = ltp / (1 + ((Math.random()*2 - 1)/100));
+    let avgP = comp.base;
+    let ltp = window.marketMode === 'LOSS'
+      ? avgP * (0.78 + Math.random() * 0.14)
+      : avgP * (1.10 + Math.random() * 0.18);
+    let prevC = window.marketMode === 'LOSS'
+      ? ltp * (1.015 + Math.random() * 0.035)
+      : ltp / (1.015 + Math.random() * 0.03);
     data.push({ id: comp.id, name: comp.name, cap: comp.cap, qty: qty, avgPrice: avgP, ltp: ltp, prevClose: prevC });
   });
   return data;
@@ -904,9 +1004,10 @@ window.addEventListener('load', () => {
     }, 800);
 });
 
-async function bootApp() {
+function bootApp() {
   try {
       if(!loadDataFromStorage()) {
+        window.marketMode = 'LOSS';
         window.portfolioData = generateMassivePortfolio();
         window.portfolioData.forEach(s => s.history = generatePriceHistory(s.prevClose, s.ltp, 40));
         window.tradeHistory = generatePastTrades();
@@ -915,6 +1016,7 @@ async function bootApp() {
       
       document.getElementById('profile-name').innerText = window.profileNameStr;
       
+      window.updateMarketModeUI();
       renderPortfolio(); updateBalanceUI(); renderNominees(); renderTradeHistory();
       window.updateExpectedProfit();
       
@@ -937,7 +1039,7 @@ async function bootApp() {
   }
 }
 
-// --- Dynamic Market Tick (Fluctuates UP and DOWN) ---
+// --- Dynamic Market Tick ---
 window.globalTick = function() {
   if(!isAppReady) return;
   Object.keys(window.indices).forEach(key => {
@@ -952,22 +1054,30 @@ window.globalTick = function() {
   for(let i=0; i<numUpdates; i++) {
     const s = portfolioData[Math.floor(Math.random() * Math.min(100, portfolioData.length))];
     
-    s.ltp += s.ltp * ((Math.random() - 0.5) * 0.005); 
+    s.ltp += s.ltp * ((Math.random() - 0.5) * 0.004);
+    if (window.marketMode === 'LOSS') {
+      if (s.ltp > s.avgPrice * 0.96) s.ltp = s.avgPrice * 0.92;
+      if (s.ltp > s.prevClose * 0.992) s.ltp = s.prevClose * 0.985;
+    } else {
+      if (s.ltp < s.avgPrice * 1.04) s.ltp = s.avgPrice * 1.08;
+      if (s.ltp < s.prevClose * 1.008) s.ltp = s.prevClose * 1.015;
+    }
     
     let lastCandle = s.history[s.history.length-1];
     lastCandle.c = s.ltp;
     if(s.ltp > lastCandle.h) lastCandle.h = s.ltp;
     if(s.ltp < lastCandle.l) lastCandle.l = s.ltp;
     
-    let cur = s.qty * s.ltp; let pl = cur - (s.qty * s.avgPrice); let plPct = (s.qty>0) ? (pl/(s.qty * s.avgPrice))*100 : 0;
+    let cur = s.qty * s.ltp; let pl = cur - (s.qty * s.avgPrice); let plPct = (s.qty>0 && s.avgPrice>0) ? (pl/(s.qty * s.avgPrice))*100 : 0;
     const ltpEl = document.getElementById(`pl-ltp-${s.id}`); const retEl = document.getElementById(`pl-ret-${s.id}`);
     if(ltpEl && retEl) {
       ltpEl.innerText = `₹${window.fmtNum(s.ltp)}`;
-      retEl.className = `text-sm font-extrabold transition-colors ${pl >= 0 ? 'text-app-text' : 'text-app-red'}`;
       retEl.innerText = `${pl>=0?'+':''}${window.fmtCurDec(pl)} (${pl>=0?'+':''}${plPct.toFixed(2)}%)`;
       retEl.className = `text-xs font-bold mt-0.5 ${pl >= 0 ? 'text-app-green' : 'text-app-red'}`;
       
-      ltpEl.classList.remove('flash-green'); void ltpEl.offsetWidth; ltpEl.classList.add('flash-green');
+      ltpEl.classList.remove('flash-green', 'flash-red');
+      void ltpEl.offsetWidth;
+      ltpEl.classList.add(pl >= 0 ? 'flash-green' : 'flash-red');
     }
     if(detailActiveStock && s.id === detailActiveStock.id) { updateDetailValues(); drawDetailChart(); }
   }
@@ -988,20 +1098,27 @@ window.updateBalanceUI = function() {
 }
 
 window.updateTotalPortfolioHeaders = function() {
-  let tInv=0, tCur=0, tDay=0;
-  portfolioData.forEach(s => { tInv += s.qty * s.avgPrice; tCur += s.qty * s.ltp; tDay += s.qty * (s.ltp - s.prevClose); });
+  let tInv=0, tCur=0, tDay=0, tPrev=0;
+  portfolioData.forEach(s => {
+    tInv += s.qty * s.avgPrice;
+    tCur += s.qty * s.ltp;
+    tPrev += s.qty * s.prevClose;
+    tDay += s.qty * (s.ltp - s.prevClose);
+  });
   const trAmt = tCur - tInv;
+  const trPct = tInv > 0 ? (trAmt / tInv) * 100 : 0;
+  const dayPct = tPrev > 0 ? (tDay / tPrev) * 100 : 0;
   
   let valEl = document.getElementById('totalCurrentValue');
   if(valEl) {
       valEl.innerText = window.fmtCur(tCur);
       
       let tRetEl = document.getElementById('totalReturns');
-      tRetEl.innerHTML = `<i class="ph-bold ${trAmt>=0?'ph-trend-up':'ph-trend-down'}"></i> ${trAmt>=0?'+':''}${window.fmtCur(trAmt)} (${trAmt>=0?'+':''}${((trAmt/tInv)*100).toFixed(2)}%)`;
+      tRetEl.innerHTML = `<i class="ph-bold ${trAmt>=0?'ph-trend-up':'ph-trend-down'}"></i> ${trAmt>=0?'+':''}${window.fmtCur(trAmt)} (${trAmt>=0?'+':''}${trPct.toFixed(2)}%)`;
       tRetEl.className = `text-sm font-bold flex items-center gap-1 ${trAmt >= 0 ? 'text-app-green' : 'text-app-red'}`;
       
       let dRetEl = document.getElementById('dayChangeValue');
-      dRetEl.innerHTML = `<i class="ph-bold ${tDay>=0?'ph-trend-up':'ph-trend-down'}"></i> ${tDay>=0?'+':''}${window.fmtCur(tDay)} (${tDay>=0?'+':''}${((tDay/(tCur-tDay))*100).toFixed(2)}%)`;
+      dRetEl.innerHTML = `<i class="ph-bold ${tDay>=0?'ph-trend-up':'ph-trend-down'}"></i> ${tDay>=0?'+':''}${window.fmtCur(tDay)} (${tDay>=0?'+':''}${dayPct.toFixed(2)}%)`;
       dRetEl.className = `text-sm font-bold flex items-center gap-1 ${tDay >= 0 ? 'text-app-green' : 'text-app-red'}`;
       
       document.getElementById('totalInvested').innerText = window.fmtCur(tInv);
@@ -1030,18 +1147,8 @@ window.setFilter = function(filter) {
 }
 
 window.handleStockClick = function(id) {
-  if(tapTimers['stk_' + id]) { clearTimeout(tapTimers['stk_' + id]); tapTimers['stk_' + id] = null; secretEditStock(id); } 
-  else { tapTimers['stk_' + id] = setTimeout(() => { tapTimers['stk_' + id] = null; openStockDetail(id); }, 300); }
+  openStockDetail(id);
 };
-window.secretEditStock = function(id) {
-  let s = portfolioData.find(x => x.id === id); if(!s) return;
-  let nName = prompt(`Edit Name for ${s.name}`, s.name); if(nName !== null && nName.trim()!=='') s.name = nName;
-  let nQty = prompt(`Edit Quantity for ${s.name}`, s.qty); if(nQty !== null) s.qty = parseFloat(nQty) || 0;
-  let nAvg = prompt(`Edit Average Buy Price`, s.avgPrice); if(nAvg !== null) s.avgPrice = parseFloat(nAvg) || s.avgPrice;
-  let nLtp = prompt(`Edit Live Price (LTP)`, s.ltp); 
-  if(nLtp !== null) { s.ltp = parseFloat(nLtp) || s.ltp; s.history = generatePriceHistory(s.avgPrice, s.ltp, 40); }
-  saveDataToStorage(); renderPortfolio(false); showToast(`${s.name} Updated!`, 'success');
-}
 
 window.renderPortfolioList = function(dataArr, append = false) {
   const list = document.getElementById('holdingsList'); 
@@ -1121,7 +1228,7 @@ window.updateNominee = function() {
   window.nominees[currentEditIndex] = { name, share, date: window.nominees[currentEditIndex].date || new Date().toLocaleDateString() };
   renderNominees(); closeEditNomineeModal(); saveDataToStorage(); showToast('Nominee Updated', 'success');
 }
-window.deleteNominee = function() { if (currentEditIndex !== -1 && confirm("Permanently remove this nominee?")) { window.nominees.splice(currentEditIndex, 1); renderNominees(); closeEditNomineeModal(); saveDataToStorage(); showToast('Nominee Removed', 'success'); } }
+window.deleteNominee = function() { if (currentEditIndex !== -1) { window.nominees.splice(currentEditIndex, 1); renderNominees(); closeEditNomineeModal(); saveDataToStorage(); showToast('Nominee Removed', 'success'); } }
 
 // --- Professional Certificate & Direct Mail ---
 window.viewCertificate = function(index) { showCertificate(window.nominees[index]); }
@@ -1135,17 +1242,16 @@ window.showCertificate = function(nominee) {
   document.getElementById('modal-certificate').classList.add('active');
 }
 window.closeCertificate = function() { document.getElementById('modal-certificate').classList.remove('active'); }
-window.downloadCertificate = function() {
-  const element = document.getElementById('certificate-wrapper'); const btn = event.currentTarget; let originalText = btn.innerHTML;
-  btn.innerHTML = '<i class="ph-bold ph-spinner animate-spin text-lg"></i> Generating...';
+window.downloadCertificate = function(evt) {
+  const element = document.getElementById('certificate-wrapper'); const btn = evt ? evt.currentTarget : null; let originalText = btn ? btn.innerHTML : '';
+  if(btn) btn.innerHTML = '<i class="ph-bold ph-spinner animate-spin text-lg"></i> Generating...';
   
-  // Use scale: 3 for high-res crisp download
   html2canvas(element, { scale: 3, backgroundColor: '#ffffff', useCORS: true }).then(canvas => {
     let link = document.createElement('a'); 
     link.download = `ApexTrade_Nominee_Certificate_${Date.now()}.png`; 
     link.href = canvas.toDataURL('image/png'); 
     link.click();
-    btn.innerHTML = originalText; 
+    if(btn) btn.innerHTML = originalText; 
     showToast('Certificate Downloaded securely', 'success');
   });
 }
@@ -1155,7 +1261,6 @@ window.submitEmailDispatch = function() {
     let email = document.getElementById('cert-email-input').value;
     if(!email || !email.includes('@')) return showToast("Enter a valid receiver email", "error");
     
-    // Construct real mailto link
     let principal = window.profileNameStr;
     let nomName = document.getElementById('cert-name').innerText;
     let share = document.getElementById('cert-share').innerText;
@@ -1165,8 +1270,6 @@ window.submitEmailDispatch = function() {
     let bodyText = `Dear Investor,\n\nPlease find the details of the official registered Nominee Certificate below.\n\n--- CERTIFICATE DETAILS ---\nPrincipal Investor: ${principal}\nAuthorized Nominee: ${nomName}\nRegistered Share Allocation: ${share}\nDate of Registration: ${date}\n---------------------------\n\nThis is a legally binding dispatch generated by ApexTrade Pro Registry.\n\nRegards,\nApexTrade Pro Administrator\nofficialapextradepro@gmail.com`;
     
     let mailtoLink = `mailto:${email}?subject=${subject}&body=${encodeURIComponent(bodyText)}`;
-    
-    // Open default mail client directly
     window.location.href = mailtoLink;
     
     closeEmailModal();
@@ -1268,8 +1371,7 @@ window.updateDetailValues = function() {
 }
 window.drawDetailChart = function() { if(!detailActiveStock) return; drawCandleChart('stock-detail-canvas', detailActiveStock.history, detailActiveStock.ltp, true, null); }
 
-// --- LIVE TRADE LOGIC (100% REAL WITH AUTO-BOT & FORCED 50/50 WIN/LOSS) ---
-
+// --- LIVE TRADE LOGIC ---
 window.toggleAutoTrade = function() {
     window.autoTradeEnabled = document.getElementById('auto-trade-toggle').checked;
     if(window.autoTradeEnabled) {
@@ -1301,7 +1403,6 @@ window.executeTrade = function(direction) {
         return showToast('Insufficient balance!', 'error');
     }
     
-    // NEW LOGIC: Pre-determine if this trade is a win or a loss (45% Win / 55% Loss) 
     window.currentTradeOutcome = Math.random() < 0.45 ? 'WIN' : 'LOSS';
     
     const expirySelect = document.getElementById('trade-time');
@@ -1339,9 +1440,8 @@ window.executeTrade = function(direction) {
         if(ticks <= 0) {
             clearInterval(timer);
             
-            // FORCED RESULT: Right before closing, jump to winning or losing side
             let isWin = window.currentTradeOutcome === 'WIN';
-            let jumpAmount = Math.random() * 5 + 1; // 1 to 6 points jump
+            let jumpAmount = Math.random() * 5 + 1;
             
             if(direction === 'UP') {
                 window.liveTradePrice = isWin ? entryPrice + jumpAmount : entryPrice - jumpAmount;
@@ -1349,8 +1449,7 @@ window.executeTrade = function(direction) {
                 window.liveTradePrice = isWin ? entryPrice - jumpAmount : entryPrice + jumpAmount;
             }
             
-            lastC.c = window.liveTradePrice; // update candle graph for last tick jump
-            
+            lastC.c = window.liveTradePrice;
             resolveTrade(direction, entryPrice, amt);
         }
     }, 500);
@@ -1378,14 +1477,12 @@ window.resolveTrade = function(direction, entryPrice, amt) {
     updateBalanceUI();
     saveDataToStorage();
     drawTradingChart(); 
-    
     renderTradeHistory();
     
     if(window.autoTradeEnabled) {
         window.autoTradeTimer = setTimeout(initiateAutoTrade, 1000); 
     }
 }
-
 
 // --- PROFESSIONAL FUNDS FORMS ---
 window.openDepositModal = function() { document.getElementById('modal-deposit').classList.add('active'); document.getElementById('deposit-amount').value = ''; document.getElementById('deposit-utr').value = ''; }
