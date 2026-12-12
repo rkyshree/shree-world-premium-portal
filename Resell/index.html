@@ -1179,9 +1179,24 @@ body{background-color:#e5e7eb;-webkit-tap-highlight-color:transparent;margin:0;f
     <!-- Joining & Rewards Section -->
     <div id="adminJoiningSection" class="admin-section hidden">
       <div class="bg-[#141414] border border-[#222] p-6 rounded-2xl">
-        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-5">
           <h2 class="font-black text-lg">🎉 Joining Bonus & Rewards</h2>
           <input id="adminJoiningSearch" oninput="renderAdminJoining()" class="bg-[#0a0a0a] border border-[#333] text-white px-4 py-3 rounded-xl outline-none focus:border-[#00e676] text-sm md:w-80" placeholder="Search reseller, joining bonus...">
+        </div>
+        <div class="bg-[#0a0a0a] border border-[#2a2a2a] rounded-2xl p-4 mb-6 grid grid-cols-1 md:grid-cols-4 gap-3 items-end">
+          <div>
+            <label class="text-[10px] font-black text-gray-400 uppercase block mb-1">Select Reseller</label>
+            <select id="adminJoiningUserSelect" class="w-full bg-[#141414] border border-[#333] text-white px-3 py-2.5 rounded-xl text-xs outline-none focus:border-[#00e676]"></select>
+          </div>
+          <div>
+            <label class="text-[10px] font-black text-gray-400 uppercase block mb-1">Bonus / Reward (₹)</label>
+            <input id="adminJoiningNewAmt" type="number" step="any" placeholder="e.g. 100 or 5000" class="w-full bg-[#141414] border border-[#333] text-white px-3 py-2.5 rounded-xl text-xs outline-none focus:border-[#00e676]">
+          </div>
+          <div>
+            <label class="text-[10px] font-black text-gray-400 uppercase block mb-1">Title / Note</label>
+            <input id="adminJoiningNewNote" type="text" value="Joining / Reward Bonus 🎁" placeholder="e.g. Special Reward" class="w-full bg-[#141414] border border-[#333] text-white px-3 py-2.5 rounded-xl text-xs outline-none focus:border-[#00e676]">
+          </div>
+          <button type="button" onclick="sendCustomJoiningReward()" class="bg-[#00e676] hover:bg-[#00c853] text-black font-black text-xs py-2.5 px-4 rounded-xl shadow-md transition">+ Send & Update Live</button>
         </div>
         <div class="overflow-x-auto">
           <table class="w-full text-left border-collapse min-w-[900px]">
@@ -3230,7 +3245,46 @@ window.refreshAdmin=async()=>{if(!window.isAdminMode)return;const uS=await getDo
 
 window.renderAdminClaims=()=>{const q=document.getElementById('adminClaimSearch')?.value.toLowerCase()||'',f=window.adminOrders.filter(o=>o.isBrandClaim&&`${o.productName} ${o.resellerName} ${o.orderId} ${o.brandOrderId||''}`.toLowerCase().includes(q)),t=document.getElementById('adminClaimsTable');t.innerHTML=f.length?f.map(c=>{const copyVal=String(c.brandOrderId||c.productName||'').replace(/\\/g,'\\\\').replace(/'/g,"\\'");const amtMeta=c.orderAmount?`<div class="text-[10px] text-emerald-400 font-semibold mt-0.5">Order: ₹${money(c.orderAmount)}${c.commissionRate?` (${c.commissionRate}%)`:''}${c.grossProfit?` | Gross: ₹${money(c.grossProfit)} (-20% Charge)`:''}</div>`:'';return `<tr class="border-b border-[#222] hover:bg-[#1a1a1a]"><td class="py-3 px-4"><div class="font-bold text-white text-sm">${escapeHtml(c.resellerName)}</div><div class="text-[10px] text-gray-500 mt-0.5">${escapeHtml(c.orderId)}</div></td><td class="py-3 px-4"><div class="flex items-center gap-2"><span class="text-xs text-blue-400 font-bold">🎯 Track Profit Claim</span><button type="button" onclick="copyGenericText('${copyVal}', 'Brand Order ID Copied')" class="bg-[#222] hover:bg-[#333] border border-[#333] text-gray-300 hover:text-[#00e676] px-2 py-0.5 rounded text-[10px] font-bold flex items-center gap-1 transition" title="Copy Order ID"><i class="fa-regular fa-copy"></i> Copy</button></div><div class="text-[10px] text-gray-400 mt-1 max-w-[240px] truncate" title="${escapeHtml(c.productName)}">${escapeHtml(c.productName)}</div>${amtMeta}</td><td class="py-3 px-4"><input type="number" step="any" id="claim_amt_${c.id}" placeholder="Set Amt (₹)" value="${c.profit||0}" class="bg-[#0a0a0a] border border-[#333] text-white px-3 py-1.5 rounded-lg text-sm w-24 outline-none focus:border-[#00e676]"></td><td class="py-3 px-4"><span class="px-2 py-1 rounded text-[10px] font-bold uppercase ${c.status==='delivered'?'bg-green-900/30 text-green-400':c.status==='cancelled'?'bg-red-900/30 text-red-400':'bg-amber-900/30 text-amber-400'}">${c.status==='delivered'?'Approved':c.status==='cancelled'?'Rejected':c.status}</span></td><td class="py-3 px-4 text-right flex gap-1 justify-end items-center flex-wrap">${c.status==='pending'?`<button onclick="processAdminClaim('${c.id}', 'approve')" class="bg-[#00e676] text-black px-3 py-1.5 rounded-lg text-xs font-bold hover:bg-[#00c853]">Approve</button><button onclick="processAdminClaim('${c.id}', 'reject')" class="bg-[#222] border border-red-500/50 text-red-400 px-3 py-1.5 rounded-lg text-xs font-bold hover:bg-red-500 hover:text-white transition">Reject</button>`:c.status==='delivered'?`<button onclick="processAdminClaim('${c.id}', 'update')" class="bg-blue-600 text-white px-3 py-1.5 rounded-lg text-xs font-bold hover:bg-blue-500 transition">Update</button><button onclick="processAdminClaim('${c.id}', 'reject')" class="bg-[#222] border border-red-500/50 text-red-400 px-3 py-1.5 rounded-lg text-xs font-bold hover:bg-red-500 hover:text-white transition">Reject</button>`:`<span class="text-[10px] font-bold text-red-500 mr-1">Rejected</span><button onclick="processAdminClaim('${c.id}', 'approve')" class="bg-[#222] border border-[#00e676]/50 text-[#00e676] px-2 py-1 rounded text-[10px] font-bold hover:bg-[#00e676] hover:text-black transition">Re-Approve</button>`}</td></tr>`;}).join(''):'<tr><td colspan="5" class="p-8 text-center text-gray-500 font-medium">No Track Profit Claims found.</td></tr>';};
 
-window.renderAdminJoining=()=>{const q=document.getElementById('adminJoiningSearch')?.value.toLowerCase()||'',f=window.adminOrders.filter(o=>o.isBonus&&`${o.productName} ${o.resellerName} ${o.orderId}`.toLowerCase().includes(q)),t=document.getElementById('adminJoiningTable');if(!t)return;t.innerHTML=f.length?f.map(c=>`<tr class="border-b border-[#222] hover:bg-[#1a1a1a]"><td class="py-3 px-4"><div class="font-bold text-white text-sm">${escapeHtml(c.resellerName)}</div><div class="text-[10px] text-gray-500 mt-0.5">${escapeHtml(c.orderId)}</div></td><td class="py-3 px-4"><div class="text-xs text-emerald-400 font-bold">🎉 ${escapeHtml(c.productName)}</div></td><td class="py-3 px-4 font-black text-[#00e676]">₹${money(c.profit)}</td><td class="py-3 px-4"><span class="px-2 py-1 rounded text-[10px] font-bold uppercase ${c.status==='delivered'?'bg-green-900/30 text-green-400':c.status==='cancelled'?'bg-red-900/30 text-red-400':'bg-amber-900/30 text-amber-400'}">${c.status==='delivered'?'Credited':c.status}</span></td><td class="py-3 px-4 text-right text-xs text-gray-500">${c.selectedVariant||'Bonus'}</td></tr>`).join(''):'<tr><td colspan="5" class="p-8 text-center text-gray-500 font-medium">No Joining or Reward bonuses found.</td></tr>';};
+window.sendCustomJoiningReward=async()=>{
+  const uid=document.getElementById('adminJoiningUserSelect')?.value;
+  const amt=Number(document.getElementById('adminJoiningNewAmt')?.value);
+  const note=(document.getElementById('adminJoiningNewNote')?.value||'').trim()||'Joining / Reward Bonus 🎁';
+  if(!uid)return showToast("Please select a reseller.");
+  if(isNaN(amt)||amt<=0)return showToast("Please enter a valid amount.");
+  const u=window.adminUsers.find(x=>x.id===uid);
+  if(!u)return showToast("Reseller not found.");
+  try{
+    const b=writeBatch(db),ur=doc(db,USERS_COL,uid);
+    b.update(ur,{walletBalance:increment(amt),totalEarnings:increment(amt),lifetimeEarnings:increment(amt),joiningBonusPaid:true,updatedAt:serverTimestamp()});
+    const bid="BONUS"+Math.floor(100000+Math.random()*900000),or=doc(db,ORDERS_COL,bid);
+    b.set(or,{orderId:bid,productName:note,profit:amt,status:"delivered",paidToWallet:true,resellerId:uid,resellerName:u.name||"",selectedVariant:"Bonus",createdAt:serverTimestamp(),isBonus:true});
+    await b.commit();
+    document.getElementById('adminJoiningNewAmt').value='';
+    showToast(`✅ ₹${money(amt)} sent to ${u.name}!`);
+    window.refreshAdmin();
+  }catch(e){showToast("Error sending bonus.");}
+};
+
+window.renderAdminJoining=()=>{
+  const userSel=document.getElementById('adminJoiningUserSelect');
+  if(userSel){
+    const prevVal=userSel.value;
+    const resellers=(window.adminUsers||[]).filter(u=>u.role!=='admin');
+    userSel.innerHTML=resellers.length?resellers.map(u=>`<option value="${escapeHtml(u.id)}">${escapeHtml(u.name||'Reseller')} (${escapeHtml(u.phone||u.email||'')})</option>`).join(''):'<option value="">No resellers</option>';
+    if(prevVal&&resellers.some(u=>u.id===prevVal))userSel.value=prevVal;
+  }
+  const q=document.getElementById('adminJoiningSearch')?.value.toLowerCase()||'';
+  const f=window.adminOrders.filter(o=>(o.isBonus||String(o.orderId||'').startsWith('BONUS')||String(o.orderId||'').startsWith('CB'))&&`${o.productName} ${o.resellerName} ${o.orderId}`.toLowerCase().includes(q));
+  const t=document.getElementById('adminJoiningTable');
+  if(!t)return;
+  t.innerHTML=f.length?f.map(c=>`<tr class="border-b border-[#222] hover:bg-[#1a1a1a]">
+    <td class="py-3 px-4"><div class="font-bold text-white text-sm">${escapeHtml(c.resellerName||'Reseller')}</div><div class="text-[10px] text-gray-500 mt-0.5">${escapeHtml(c.orderId)}</div></td>
+    <td class="py-3 px-4"><div class="text-xs text-emerald-400 font-bold">🎉 ${escapeHtml(c.productName)}</div><div class="text-[10px] text-gray-500 mt-0.5">${escapeHtml(c.selectedVariant||'Bonus')}</div></td>
+    <td class="py-3 px-4"><input type="number" step="any" id="claim_amt_${c.id}" placeholder="Set Amt (₹)" value="${c.profit||0}" class="bg-[#0a0a0a] border border-[#333] text-[#00e676] font-black px-3 py-1.5 rounded-lg text-sm w-28 outline-none focus:border-[#00e676]"></td>
+    <td class="py-3 px-4"><span class="px-2 py-1 rounded text-[10px] font-bold uppercase ${c.status==='delivered'?'bg-green-900/30 text-green-400':c.status==='cancelled'?'bg-red-900/30 text-red-400':'bg-amber-900/30 text-amber-400'}">${c.status==='delivered'?'Credited':c.status==='cancelled'?'Rejected':c.status}</span></td>
+    <td class="py-3 px-4 text-right flex gap-1 justify-end items-center flex-wrap">${c.status==='pending'?`<button onclick="processAdminClaim('${c.id}', 'approve')" class="bg-[#00e676] text-black px-3 py-1.5 rounded-lg text-xs font-bold hover:bg-[#00c853]">Approve</button><button onclick="processAdminClaim('${c.id}', 'reject')" class="bg-[#222] border border-red-500/50 text-red-400 px-3 py-1.5 rounded-lg text-xs font-bold hover:bg-red-500 hover:text-white transition">Reject</button>`:c.status==='delivered'?`<button onclick="processAdminClaim('${c.id}', 'update')" class="bg-blue-600 text-white px-3 py-1.5 rounded-lg text-xs font-bold hover:bg-blue-500 transition">Update</button><button onclick="processAdminClaim('${c.id}', 'reject')" class="bg-[#222] border border-red-500/50 text-red-400 px-3 py-1.5 rounded-lg text-xs font-bold hover:bg-red-500 hover:text-white transition">Reject</button>`:`<span class="text-[10px] font-bold text-red-500 mr-1">Rejected</span><button onclick="processAdminClaim('${c.id}', 'approve')" class="bg-[#222] border border-[#00e676]/50 text-[#00e676] px-2 py-1 rounded text-[10px] font-bold hover:bg-[#00e676] hover:text-black transition">Re-Approve</button>`}</td>
+  </tr>`).join(''):'<tr><td colspan="5" class="p-8 text-center text-gray-500 font-medium">No Joining or Reward bonuses found.</td></tr>';
+};
 
 window.renderAdminShares=()=>{const q=document.getElementById('adminShareSearch')?.value.toLowerCase()||'',f=window.adminOrders.filter(o=>o.isShareBonus&&!o.isAppReferral&&`${o.productName} ${o.resellerName} ${o.orderId}`.toLowerCase().includes(q)),t=document.getElementById('adminSharesTable');t.innerHTML=f.length?f.map(c=>`<tr class="border-b border-[#222] hover:bg-[#1a1a1a]"><td class="py-3 px-4"><div class="font-bold text-white text-sm">${escapeHtml(c.resellerName)}</div><div class="text-[10px] text-gray-500 flex items-center gap-1 mt-0.5">${escapeHtml(c.orderId)} <i class="fa-regular fa-copy cursor-pointer hover:text-white" onclick="copyGenericText('${c.orderId}', 'Order ID Copied')"></i></div></td><td class="py-3 px-4"><div class="text-xs text-purple-400 font-bold">🔗 Partner Share Bonus</div><div class="text-[10px] text-gray-400 mt-1 max-w-[220px] truncate" title="${escapeHtml(c.productName)}">${escapeHtml(c.productName)}</div></td><td class="py-3 px-4"><input type="number" step="any" id="claim_amt_${c.id}" placeholder="Set Amt (₹)" value="${c.profit||0}" class="bg-[#0a0a0a] border border-[#333] text-white px-3 py-1.5 rounded-lg text-sm w-24 outline-none focus:border-[#00e676]"></td><td class="py-3 px-4"><span class="px-2 py-1 rounded text-[10px] font-bold uppercase ${c.status==='delivered'?'bg-green-900/30 text-green-400':c.status==='cancelled'?'bg-red-900/30 text-red-400':'bg-amber-900/30 text-amber-400'}">${c.status==='delivered'?'Approved':c.status==='cancelled'?'Rejected':c.status}</span></td><td class="py-3 px-4 text-right flex gap-1 justify-end items-center flex-wrap">${c.status==='pending'?`<button onclick="processAdminClaim('${c.id}', 'approve')" class="bg-[#00e676] text-black px-3 py-1.5 rounded-lg text-xs font-bold hover:bg-[#00c853]">Approve</button><button onclick="processAdminClaim('${c.id}', 'reject')" class="bg-[#222] border border-red-500/50 text-red-400 px-3 py-1.5 rounded-lg text-xs font-bold hover:bg-red-500 hover:text-white transition">Reject</button>`:c.status==='delivered'?`<button onclick="processAdminClaim('${c.id}', 'update')" class="bg-blue-600 text-white px-3 py-1.5 rounded-lg text-xs font-bold hover:bg-blue-500 transition">Update</button><button onclick="processAdminClaim('${c.id}', 'reject')" class="bg-[#222] border border-red-500/50 text-red-400 px-3 py-1.5 rounded-lg text-xs font-bold hover:bg-red-500 hover:text-white transition">Reject</button>`:`<span class="text-[10px] font-bold text-red-500 mr-1">Rejected</span><button onclick="processAdminClaim('${c.id}', 'approve')" class="bg-[#222] border border-[#00e676]/50 text-[#00e676] px-2 py-1 rounded text-[10px] font-bold hover:bg-[#00e676] hover:text-black transition">Re-Approve</button>`}</td></tr>`).join(''):'<tr><td colspan="5" class="p-8 text-center text-gray-500 font-medium">No Partner Share Bonuses found.</td></tr>';};
 
