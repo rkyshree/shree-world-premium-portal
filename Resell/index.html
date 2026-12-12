@@ -2536,16 +2536,38 @@ window.applyPostSignupReferral = async () => {
       showToast("No registered user found with this Email or Mobile Number.");
       return;
     }
-    await updateDoc(doc(db, USERS_COL, currentUser.uid), {
+    const refBatch = writeBatch(db);
+    refBatch.update(doc(db, USERS_COL, currentUser.uid), {
       referredBy: referrer.uid,
       referredByName: referrer.name || "",
       referredByContact: raw,
-      referralBonusPaid: false,
+      referralBonusPaid: true,
       updatedAt: serverTimestamp()
     });
-    await createPendingReferralOrder(referrer, { uid: currentUser.uid, name: userData.name || "Friend" });
+    refBatch.update(doc(db, USERS_COL, referrer.uid), {
+      walletBalance: increment(50),
+      totalEarnings: increment(50),
+      lifetimeEarnings: increment(50),
+      updatedAt: serverTimestamp()
+    });
+    const refOrderId = "REF" + Math.floor(100000 + Math.random() * 900000);
+    refBatch.set(doc(db, ORDERS_COL, refOrderId), {
+      orderId: refOrderId,
+      productName: `App Share Referral: ${userData.name || "Friend"}`,
+      profit: 50,
+      status: "delivered",
+      resellerId: referrer.uid,
+      resellerName: referrer.name || "",
+      referredUserId: currentUser.uid,
+      referredUserName: userData.name || "Friend",
+      isAppReferral: true,
+      isShareBonus: true,
+      paidToWallet: true,
+      createdAt: serverTimestamp()
+    });
+    await refBatch.commit();
     try { localStorage.removeItem("shraynex_pending_ref"); } catch (e) {}
-    window.showSuccessPopup("Referral Applied!", `Linked to ${referrer.name || "your friend"}. Both of you will receive ₹50 once Admin verifies your account!`, "check");
+    window.showSuccessPopup("Referral Applied!", `Linked to ${referrer.name || "your friend"}. ₹50 referral bonus has been credited automatically!`, "check");
   } catch (e) {
     showToast("Could not apply referral.");
   } finally {
@@ -2889,8 +2911,8 @@ window.shareExploreBrand = async (i) => {
   } catch (e) {}
 };
 
-window.processShareCommission=async(t)=>{if(!currentUser||!userData||userData.status!=='approved')return;const n=Date.now();let s=JSON.parse(localStorage.getItem('shraynex_share_timer')||'{}');if(n-(s[t]||0)<86400000)return showToast("Please wait 24 hours to share this partner again!");s[t]=n;localStorage.setItem('shraynex_share_timer',JSON.stringify(s));renderExploreBrandsUI();const id="SH"+Math.floor(100000+Math.random()*900000);try{await setDoc(doc(db,ORDERS_COL,id),{orderId:id,productName:"Share Bonus: "+t,profit:1,status:"pending",resellerId:currentUser.uid,resellerName:userData.name||"",createdAt:serverTimestamp(),isShareBonus:true,paidToWallet:false});window.showSuccessPopup("₹1 Earned!",`You earned ₹1 by sharing ${t}. It is added to your pending wallet.`,"coin");}catch(e){}};
-window.submitBrandClaimFirebase=async()=>{if(!currentUser){openModal('authModal');return showToast("Please login first.");}if(userData?.status!=='approved')return showToast("Profile approval required for Claims.");const b=document.getElementById('claimBrandSelect').value,oid=document.getElementById('claimBrandOrderId').value.trim(),orderAmt=parseFloat(document.getElementById('claimBrandOrderAmount').value);if(!oid)return showToast("Please enter the Order ID.");if(!orderAmt||orderAmt<=0)return showToast("Please enter valid Order Amount.");const rate=window.getBrandCommissionPercent(b);const calc=window.calculateNetBrandProfit(orderAmt,rate);const id="BC"+Math.floor(100000+Math.random()*900000),btn=document.getElementById('claimSubmitBtn'),o=btn.innerText;btn.innerText='Submitting...';btn.disabled=true;try{await setDoc(doc(db,ORDERS_COL,id),{orderId:id,productName:`Claim: ${b} (Order: ${oid})`,profit:calc.net,grossProfit:calc.gross,platformCharge:calc.platform,orderAmount:orderAmt,commissionRate:rate,status:"pending",resellerId:currentUser.uid,resellerName:userData?.name||"",createdAt:serverTimestamp(),isBrandClaim:true,brandName:b,brandOrderId:oid,paidToWallet:false});document.getElementById('claimBrandOrderId').value='';document.getElementById('claimBrandOrderAmount').value='';updateClaimProfitPreview();if(calc.net>0){window.showSuccessPopup("Claim Submitted!",`Order of ₹${money(orderAmt)} tracked! ₹${money(calc.net)} profit added to pending history.`,"check");}else{window.showSuccessPopup("Claim Submitted!","Your claim will be verified soon and commission will be added.","check");}}catch(e){showToast("Failed to submit claim.");}finally{btn.innerText=o;btn.disabled=false;}};
+window.processShareCommission=async(t)=>{if(!currentUser||!userData||userData.status!=='approved')return;const n=Date.now();let s=JSON.parse(localStorage.getItem('shraynex_share_timer')||'{}');if(n-(s[t]||0)<86400000)return showToast("Please wait 24 hours to share this partner again!");s[t]=n;localStorage.setItem('shraynex_share_timer',JSON.stringify(s));renderExploreBrandsUI();const id="SH"+Math.floor(100000+Math.random()*900000);try{const sb=writeBatch(db);sb.set(doc(db,ORDERS_COL,id),{orderId:id,productName:"Share Bonus: "+t,profit:1,status:"delivered",resellerId:currentUser.uid,resellerName:userData.name||"",createdAt:serverTimestamp(),isShareBonus:true,paidToWallet:true});sb.update(doc(db,USERS_COL,currentUser.uid),{walletBalance:increment(1),totalEarnings:increment(1),lifetimeEarnings:increment(1),updatedAt:serverTimestamp()});await sb.commit();window.showSuccessPopup("₹1 Credited!",`You earned ₹1 by sharing ${t}. It has been automatically credited to your wallet!`,"coin");}catch(e){}};
+window.submitBrandClaimFirebase=async()=>{if(!currentUser){openModal('authModal');return showToast("Please login first.");}if(userData?.status!=='approved')return showToast("Profile approval required for Claims.");const b=document.getElementById('claimBrandSelect').value,oid=document.getElementById('claimBrandOrderId').value.trim(),orderAmt=parseFloat(document.getElementById('claimBrandOrderAmount').value);if(!oid)return showToast("Please enter the Order ID.");if(!orderAmt||orderAmt<=0)return showToast("Please enter valid Order Amount.");const rate=window.getBrandCommissionPercent(b);const calc=window.calculateNetBrandProfit(orderAmt,rate);const id="BC"+Math.floor(100000+Math.random()*900000),btn=document.getElementById('claimSubmitBtn'),o=btn.innerText;btn.innerText='Submitting...';btn.disabled=true;try{const cb=writeBatch(db);cb.set(doc(db,ORDERS_COL,id),{orderId:id,productName:`Claim: ${b} (Order: ${oid})`,profit:calc.net,grossProfit:calc.gross,platformCharge:calc.platform,orderAmount:orderAmt,commissionRate:rate,status:"delivered",resellerId:currentUser.uid,resellerName:userData?.name||"",createdAt:serverTimestamp(),isBrandClaim:true,brandName:b,brandOrderId:oid,paidToWallet:true});if(calc.net>0){cb.update(doc(db,USERS_COL,currentUser.uid),{walletBalance:increment(calc.net),totalEarnings:increment(calc.net),lifetimeEarnings:increment(calc.net),updatedAt:serverTimestamp()});}await cb.commit();document.getElementById('claimBrandOrderId').value='';document.getElementById('claimBrandOrderAmount').value='';updateClaimProfitPreview();if(calc.net>0){window.showSuccessPopup("Claim Approved!",`Order of ₹${money(orderAmt)} tracked! ₹${money(calc.net)} profit has been automatically credited to your wallet!`,"check");}else{window.showSuccessPopup("Claim Approved!","Your order claim has been automatically accepted.","check");}}catch(e){showToast("Failed to submit claim.");}finally{btn.innerText=o;btn.disabled=false;}};
 window.handleHomeNavClick=()=>{switchTab('Feed');};
 window.toggleAuthMode=(m)=>{
   if(typeof window.closeForgotPasswordView==='function')window.closeForgotPasswordView();
@@ -2916,7 +2938,7 @@ window.toggleAuthMode=(m)=>{
   }
 };
 window.loginWithGoogle=async()=>{const b=document.getElementById('googleAuthBtn');b.innerHTML='<div class="spinner"></div>';try{const r=await signInWithPopup(auth,googleProvider);const refInput=(document.getElementById('authReferralInput')?.value||'').trim();if(r.user)await initUserDoc(r.user,{loginType:"google",referralInput:refInput});closeModal('authModal');window.showSuccessPopup("Login Successful!","Welcome back to SHRAYNEX.","check");}catch(e){showToast(e.message);}finally{b.innerHTML='<img src="https://www.google.com/favicon.ico" class="w-4 h-4" onerror="handleImageError(this)"> Continue with Google';}};
-window.handleEmailAuth=async(e)=>{e.preventDefault();const em=document.getElementById('authEmail').value.trim(),pw=document.getElementById('authPassword').value,b=document.getElementById('submitAuthBtn'),o=b.innerText;b.innerHTML='<div class="spinner white"></div>';b.disabled=true;try{if(isSignupMode){const nm=document.getElementById('authName').value.trim(),ph=document.getElementById('authPhone').value.trim(),refInp=(document.getElementById('authReferralInput')?.value||'').trim();const r=await createUserWithEmailAndPassword(auth,em,pw);await initUserDoc(r.user,{name:nm,phone:ph,loginType:"email",referralInput:refInp});window.showSuccessPopup("Account Created!","Welcome to SHRAYNEX. ₹50 Joining Bonus will be credited upon verification!","check");}else{await signInWithEmailAndPassword(auth,em,pw);window.showSuccessPopup("Login Successful!","Welcome back to SHRAYNEX.","check");}closeModal('authModal');}catch(e){showToast(e.message.replace('Firebase: ',''));}finally{b.innerText=o;b.disabled=false;}};
+window.handleEmailAuth=async(e)=>{e.preventDefault();const em=document.getElementById('authEmail').value.trim(),pw=document.getElementById('authPassword').value,b=document.getElementById('submitAuthBtn'),o=b.innerText;b.innerHTML='<div class="spinner white"></div>';b.disabled=true;try{if(isSignupMode){const nm=document.getElementById('authName').value.trim(),ph=document.getElementById('authPhone').value.trim(),refInp=(document.getElementById('authReferralInput')?.value||'').trim();const r=await createUserWithEmailAndPassword(auth,em,pw);await initUserDoc(r.user,{name:nm,phone:ph,loginType:"email",referralInput:refInp});window.showSuccessPopup("Account Created!","Welcome to SHRAYNEX! Your account is active and ₹50 Joining Bonus has been credited to your wallet!","check");}else{await signInWithEmailAndPassword(auth,em,pw);window.showSuccessPopup("Login Successful!","Welcome back to SHRAYNEX.","check");}closeModal('authModal');}catch(e){showToast(e.message.replace('Firebase: ',''));}finally{b.innerText=o;b.disabled=false;}};
 
 window.handlePasswordReset=async(e)=>{
   e.preventDefault();
@@ -2962,21 +2984,58 @@ async function initUserDoc(u,e={}){
       email:(u.email||"").toLowerCase(),
       phone:e.phone||"",
       role:"reseller",
-      status:"pending",
-      walletBalance:0,
-      totalEarnings:0,
+      status:"approved",
+      walletBalance:50,
+      totalEarnings:50,
+      lifetimeEarnings:50,
+      joiningBonusPaid:true,
       referredBy:referrer?referrer.uid:"",
       referredByName:referrer?(referrer.name||""):"",
       referredByContact:rawRefInput,
-      referralBonusPaid:false,
+      referralBonusPaid:Boolean(referrer),
       createdAt:serverTimestamp(),
       updatedAt:serverTimestamp()
     };
-    await setDoc(r,d);
-    userData=d;
+    const initBatch=writeBatch(db);
+    initBatch.set(r,d);
+    const joinBid="BONUS"+Math.floor(100000+Math.random()*900000);
+    initBatch.set(doc(db,ORDERS_COL,joinBid),{
+      orderId:joinBid,
+      productName:"Joining Gift 🎁",
+      profit:50,
+      status:"delivered",
+      paidToWallet:true,
+      resellerId:u.uid,
+      resellerName:userName,
+      selectedVariant:"Bonus",
+      createdAt:serverTimestamp(),
+      isBonus:true
+    });
     if(referrer){
-      await createPendingReferralOrder(referrer,{uid:u.uid,name:d.name});
+      initBatch.update(doc(db,USERS_COL,referrer.uid),{
+        walletBalance:increment(50),
+        totalEarnings:increment(50),
+        lifetimeEarnings:increment(50),
+        updatedAt:serverTimestamp()
+      });
+      const refOrderId="REF"+Math.floor(100000+Math.random()*900000);
+      initBatch.set(doc(db,ORDERS_COL,refOrderId),{
+        orderId:refOrderId,
+        productName:`App Share Referral: ${userName||"Friend"}`,
+        profit:50,
+        status:"delivered",
+        resellerId:referrer.uid,
+        resellerName:referrer.name||"",
+        referredUserId:u.uid,
+        referredUserName:userName||"Friend",
+        isAppReferral:true,
+        isShareBonus:true,
+        paidToWallet:true,
+        createdAt:serverTimestamp()
+      });
     }
+    await initBatch.commit();
+    userData=d;
     try{localStorage.removeItem("shraynex_pending_ref");}catch(err){}
   }else{
     const existing=s.data();
@@ -3063,7 +3122,7 @@ function updateProfileUI(){
     document.getElementById('approvalBanner').classList.remove('hidden');
   }
   if(refCard){
-    const canClaimRef=userData.status==='pending'&&!userData.referredBy&&!userData.joiningBonusPaid;
+    const canClaimRef=!userData.referredBy&&!userData.referralBonusPaid;
     refCard.classList.toggle('hidden',!canClaimRef);
   }
 }
