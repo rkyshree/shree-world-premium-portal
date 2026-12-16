@@ -184,8 +184,8 @@ body{background-color:#e5e7eb;-webkit-tap-highlight-color:transparent;margin:0;f
 <section id="appPage" class="page active bg-meesho-gray">
   <header class="px-4 py-3 flex items-center justify-between sticky top-0 glass-header z-20 border-b border-gray-200/70">
     <div class="flex items-center gap-3 cursor-pointer select-none" onclick="handleAdminTripleTap()">
-      <div id="userAvatarInitials" class="w-10 h-10 rounded-full bg-white border-2 border-primary/30 flex items-center justify-center shadow-sm overflow-hidden shrink-0">
-        <img src="https://i.ibb.co/m5sCwLLc/Picsart-26-12-17-00-02-41-760.jpg" alt="SHRAYNEX" class="w-full h-full object-cover">
+      <div id="userAvatarInitials" class="w-10 h-10 rounded-full bg-slate-100 border-2 border-slate-300 flex items-center justify-center shadow-2xs shrink-0">
+        <span class="text-lg leading-none font-black text-gray-600 grayscale">👤</span>
       </div>
       <div>
         <div class="flex items-center gap-1.5">
@@ -486,8 +486,8 @@ body{background-color:#e5e7eb;-webkit-tap-highlight-color:transparent;margin:0;f
         <div class="flex justify-between items-start relative z-10">
           <div class="flex items-center gap-4 w-full">
             <div class="relative shrink-0">
-              <div id="profileAvatarBig" class="w-20 h-20 rounded-full bg-white flex items-center justify-center shadow-lg border-4 border-white overflow-hidden relative">
-                <img src="https://i.ibb.co/m5sCwLLc/Picsart-26-12-17-00-02-41-760.jpg" alt="SHRAYNEX Profile" class="w-full h-full object-cover">
+              <div id="profileAvatarBig" class="w-20 h-20 rounded-full bg-slate-100 flex items-center justify-center shadow-md border-4 border-white overflow-hidden relative">
+                <span class="text-4xl leading-none font-black text-gray-600 grayscale">👤</span>
               </div>
               <button onclick="openModal('editProfileModal')" class="absolute bottom-0 right-0 w-8 h-8 bg-white rounded-full flex items-center justify-center text-gray-700 shadow-lg border border-gray-200 hover:text-primary transition-colors">
                 <i class="fa-solid fa-pen text-xs"></i>
@@ -631,8 +631,8 @@ body{background-color:#e5e7eb;-webkit-tap-highlight-color:transparent;margin:0;f
         <span class="text-[9.5px] sm:text-[10px] font-bold">Report</span>
       </button>
       <button onclick="switchTab('Profile')" id="navBtnProfile" class="flex flex-col items-center justify-center w-full h-full text-gray-400 hover:text-gray-800 transition">
-        <img src="https://i.ibb.co/m5sCwLLc/Picsart-26-12-17-00-02-41-760.jpg" alt="Account" class="w-5 h-5 sm:w-6 sm:h-6 rounded-full object-cover border border-gray-300 mb-0.5">
-        <span class="text-[9.5px] sm:text-[10px] font-bold">Account</span>
+        <span class="text-base sm:text-lg leading-none mb-0.5 font-black text-gray-600 grayscale">👤</span>
+        <span class="text-[9.5px] sm:text-[10px] font-bold">Profile</span>
       </button>
     </div>
   </nav>
@@ -1471,17 +1471,13 @@ window.handleMakeProfitLinkClick = async () => {
       window.readyProfitLinkValue = result.data;
       window.readyProfitIsMultiDeal = !!result.isMultiDeal;
       if (previewText) previewText.innerText = result.data;
-      const partnerInfo = window.detectPartnerFromUrls(detectedUrls);
-      const labelTitle = partnerInfo.matched ? `${partnerInfo.name} Link Converted!` : "Profit Link Converted!";
-      const labelBadge = partnerInfo.matched ? `${partnerInfo.name} Profit Link Ready!` : "Profit Link Converted!";
-      const labelDesc = partnerInfo.matched ? `Your tracked SHRAYNEX Profit Link for ${partnerInfo.name} is ready!` : "Your tracked Profit Link is ready!";
       const badgeEl = document.getElementById("convertedPartnerNameBadge");
       if (badgeEl) {
-        badgeEl.innerHTML = `<i class="fa-solid fa-circle-check"></i> ${escapeHtml(labelBadge)}`;
+        badgeEl.innerHTML = `<i class="fa-solid fa-circle-check"></i> Profit Link Converted`;
       }
       readyBox?.classList.remove("hidden");
-      window.showSuccessPopup(labelTitle, labelDesc, "check", partnerInfo.img || "", 1000);
-      showToast(`✅ ${labelTitle}`);
+      window.showSuccessPopup("Profit Link Converted", "Your tracked Profit Link is ready to copy or share.", "check", "", 1000);
+      showToast("Profit Link Converted");
     } else {
       if (unavailText) unavailText.innerText = result.message || window.PARTNER_UNAVAILABLE_MSG;
       unavailBox?.classList.remove("hidden");
@@ -1503,13 +1499,13 @@ window.clearUserLinkConverter = () => {
   document.getElementById("autoProfitLinkReadyBox")?.classList.add("hidden");
   document.getElementById("partnerUnavailableBox")?.classList.add("hidden");
 };
-window.copyReadyProfitLink = () => { if (window.readyProfitLinkValue) window.copyGenericText(window.readyProfitLinkValue, "✅ SHRAYNEX Profit Link Copied!"); };
+window.copyReadyProfitLink = () => { if (window.readyProfitLinkValue) window.copyGenericText(window.readyProfitLinkValue, "SHRAYNEX Profit Link Copied!"); };
 window.shareReadyProfitLink = async () => {
   if (!window.readyProfitLinkValue) return;
   const shareMsg = window.readyProfitIsMultiDeal ? `${window.readyProfitLinkValue}\n\n*Shared via SHRAYNEX*` : `🔥 Best Deal via SHRAYNEX!\n👉 Buy here & save: ${window.readyProfitLinkValue}`;
   if (navigator.share) {
-    try { await navigator.share({ title: "SHRAYNEX Best Deal", text: shareMsg }); } catch (err) { window.copyGenericText(shareMsg, "✅ SHRAYNEX Deal Copied!"); }
-  } else window.copyGenericText(shareMsg, "✅ SHRAYNEX Deal Copied!");
+    try { await navigator.share({ title: "SHRAYNEX Best Deal", text: shareMsg }); } catch (err) { window.copyGenericText(shareMsg, "SHRAYNEX Deal Copied!"); }
+  } else window.copyGenericText(shareMsg, "SHRAYNEX Deal Copied!");
 };
 window.shopReadyProfitLink = () => {
   if (!window.readyProfitLinkValue) return;
@@ -1653,13 +1649,13 @@ window.openReferModal=()=>{
   }
   openModal('referEarnModal');
 };
-window.copyReferralLink=()=>window.copyGenericText(window.getUserReferralLink(),"✅ Referral Link Copied!");
-window.copyReferralContact=()=>{const txt=userData?.phone||userData?.email||currentUser?.email||'';if(txt)window.copyGenericText(txt,"✅ Referral ID Copied!");};
+window.copyReferralLink=()=>window.copyGenericText(window.getUserReferralLink(),"Referral Link Copied!");
+window.copyReferralContact=()=>{const txt=userData?.phone||userData?.email||currentUser?.email||'';if(txt)window.copyGenericText(txt,"Referral ID Copied!");};
 window.shareReferralNow=async()=>{
   const refLink=window.getUserReferralLink(),refContact=userData?.phone||userData?.email||currentUser?.email||"";
   const text=`🚀 Start your zero-investment online earning today on SHRAYNEX!\n\n🎁 Join via my link & get ₹50 Joining Bonus on verification!${refContact?`\n🔑 Referral ID (Email/Mobile): ${refContact}`:""}\n\n👉 Join Now: ${refLink}`;
-  if(navigator.share){try{await navigator.share({title:'SHRAYNEX | Refer & Earn ₹50',text:text});}catch(err){window.copyGenericText(text,"✅ Referral Message Copied!");}}
-  else window.copyGenericText(text,"✅ Referral Message Copied!");
+  if(navigator.share){try{await navigator.share({title:'SHRAYNEX | Refer & Earn ₹50',text:text});}catch(err){window.copyGenericText(text,"Referral Message Copied!");}}
+  else window.copyGenericText(text,"Referral Message Copied!");
 };
 window.shareAppPromo=(e)=>{if(e)e.stopPropagation();window.openReferModal();};
 import{initializeApp}from"https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";import{getAuth,onAuthStateChanged,GoogleAuthProvider,signInWithPopup,createUserWithEmailAndPassword,signInWithEmailAndPassword,sendPasswordResetEmail,signOut}from"https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";import{getFirestore,collection,doc,getDoc,getDocs,updateDoc,setDoc,addDoc,deleteDoc,onSnapshot,query,where,serverTimestamp,runTransaction,increment,writeBatch}from"https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
@@ -1836,7 +1832,7 @@ window.saveAdminShraynexToken=async()=>{
   try{
     await setDoc(doc(db,SETTINGS_COL,"shraynex_profit_api"),{token:val,endpoint:window.SHRAYNEX_CONVERTER_ENDPOINT,updatedAt:serverTimestamp()},{merge:true});
     try{localStorage.removeItem("shraynex_profit_cache_v6");}catch(e){}
-    showToast("✅ SHRAYNEX API Token Saved!");
+    showToast("SHRAYNEX API Token Saved!");
   }catch(e){showToast("Error saving token.");}
 };
 window.todayDeals=window.todayDeals||[];
@@ -1936,8 +1932,9 @@ window.shareTodayDeal=async(idx)=>{
   const d=(window.todayDeals||[])[idx];
   if(!d||!d.link)return showToast("Deal link unavailable.");
   window.recordPartnerActivity("share",d.brand||d.title||"Deal",d.img||"");
-  const msg=`🔥 *${d.title}* (${d.brand||'SHRAYNEX'})\n💰 ${d.price||'Best Price'} | ${d.profitText||'Upto 8% Profit'}\n👉 Shop Now: ${d.link}`;
-  if(navigator.share){try{await navigator.share({title:d.title,text:msg,url:d.link});return;}catch(e){}}
+  const msg=`Exclusive Deal via SHRAYNEX (${d.brand||'SHRAYNEX'})\nStarting From: ${d.price||'Best Price'} | ${d.profitText||'Upto 8% Profit'}\nShop Now: ${d.link}`;
+  window.showSuccessPopup(`${d.brand||'Deal'} Link Ready!`,"Sharing deal link.","check","",1000);
+  if(navigator.share){try{await navigator.share({title:`${d.brand||'SHRAYNEX'} Deal`,text:msg});return;}catch(e){}}
   window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`,"_blank");
 };
 window.renderAdminTodayDeals=()=>{
@@ -2025,7 +2022,7 @@ window.adminConvertDealText=async()=>{
       window.todayDeals=[{title:cleanTitle.slice(0,90),brand,link:convertedUrl,img:"",price:priceMatch?priceMatch[0]:"Best Price",profitText:"Upto 8% Profit",tag:"TODAY DEAL",createdAt:Date.now()},...(window.todayDeals||[])];
       await setDoc(doc(db,SETTINGS_COL,"today_deals"),{list:window.todayDeals},{merge:true});
       window.renderTodayBestDealsUI();window.renderAdminTodayDeals();
-      showToast("✅ Profit Link Created & Published to TODAY Best Deals!");
+      showToast("Profit Link Created & Published to TODAY Best Deals!");
     }
   }catch(e){showToast("Conversion failed.");}
   finally{btn.innerText=orig;btn.disabled=false;}
@@ -2047,7 +2044,7 @@ window.bulkConvertAllBrandsWithApi=async()=>{
     }
     await setDoc(doc(db,SETTINGS_COL,"brands"),{list:window.exploreBrands},{merge:true});
     renderExploreBrandsUI();window.renderAdminBrands();window.renderAdminFailedBrands();
-    showToast(`✅ ${updatedCount} Converted! ${window.failedConvertIndices.length?window.failedConvertIndices.length+' Failed (listed below)':''}`);
+    showToast(`${updatedCount} Converted! ${window.failedConvertIndices.length?window.failedConvertIndices.length+' Failed (listed below)':''}`);
   }catch(e){showToast("Error converting partners.");}
   finally{btn.innerText=orig;btn.disabled=false;}
 };
@@ -2165,20 +2162,20 @@ function renderExploreBrandsUI(){
 window.copyExploreBrandLink=(i)=>{
   const b=window.exploreBrands[i];if(!b)return;
   const affiliateUrl=window.resolveBrandTargetUrl(b);
-  window.copyGenericText(affiliateUrl,`✅ ${b.title} Link Copied!`);
+  window.copyGenericText(affiliateUrl,`${b.title} Link Copied!`);
   window.showSuccessPopup(`${b.title} Link Copied!`,`Your ${b.title} Profit Link is ready to paste anywhere.`,"check",b.img||"",1000);
   window.recordPartnerActivity(b.title,"share",b.img);
 };
 window.shareExploreBrand=(i)=>{
   const b=window.exploreBrands[i];if(!b)return;
   const affiliateUrl=window.resolveBrandTargetUrl(b);
-  const t=`🔥 Best Deal via SHRAYNEX!\n🛍️ Shop from ${b.title} & save:\n👉 Buy here & save: ${affiliateUrl}`;
+  const t=`Best Deal via SHRAYNEX\nShop from ${b.title} & Earn Cashback:\n${affiliateUrl}`;
   window.recordPartnerActivity(b.title,"share",b.img);
   window.showSuccessPopup(`${b.title} Link Ready!`,`Sharing your ${b.title} Profit Link.`,"check",b.img||"",1000);
   if(navigator.share){
-    navigator.share({title:`${b.title} - SHRAYNEX`,text:t,url:affiliateUrl}).catch(()=>{});
+    navigator.share({title:`${b.title} - SHRAYNEX`,text:t}).catch(()=>{});
   }else{
-    window.copyGenericText(t,`✅ ${b.title} Share Link Copied!`);
+    window.copyGenericText(t,`${b.title} Share Link Copied!`);
     window.open(`https://wa.me/?text=${encodeURIComponent(t)}`,"_blank");
   }
 };
@@ -2283,7 +2280,7 @@ let authStateResolved=false;
 onAuthStateChanged(auth,async(u)=>{currentUser=u;authStateResolved=true;if(!window.isAdminMode){loadShraynexApiConfig();loadBrands();}if(u){if(!window.isAdminMode){try{await initUserDoc(u);if(unsubUser)unsubUser();unsubUser=onSnapshot(doc(db,USERS_COL,u.uid),(d)=>{if(d.exists()){userData=d.data();updateProfileUI();if(typeof window.renderReportUI==='function')window.renderReportUI();if(userData.status==='suspended'&&userData.role!=='admin'){signOut(auth);showToast("Account Suspended.");}}});loadOrders();loadUserWithdrawals();}catch(e){}}}else{if(unsubUser)unsubUser();if(unsubOrders)unsubOrders();userData=null;userOrdersList=[];userWithdrawalsList=[];updateProfileUI();if(typeof window.renderReportUI==='function')window.renderReportUI();}if(typeof window.checkAndRoute==='function')window.checkAndRoute();});
 window.checkAndRoute=()=>{if(authStateResolved&&window.splashFinished){const s=document.getElementById('splashScreen');if(s&&s.style.display!=='none'){s.classList.add('opacity-0');setTimeout(()=>{s.style.display='none';},300);}if(!window.isAdminMode){document.getElementById('landingPage').classList.remove('active');document.getElementById('appPage').classList.add('active');if(!document.querySelector('.tab-content:not(.hidden)'))switchTab('Feed');}}};
 window.switchTab=(t,skipHistory=false)=>{
-  if((t==='Claims'||t==='Report'||t==='Profile')&&!currentUser){openModal('authModal');return showToast("Please login to access this.");}
+  if((t==='MakeLinks'||t==='Claims'||t==='Report'||t==='Profile')&&!currentUser){openModal('authModal');return showToast("Please login or sign up to continue.");}
   if(t!=='Feed'&&!skipHistory){try{if(!history.state||history.state.tab!==t)history.pushState({tab:t},"");}catch(e){}}
   ['Feed','MakeLinks','Claims','Report','Profile'].forEach(x=>{
     document.getElementById(`tab${x}`)?.classList.add('hidden');
@@ -2350,9 +2347,9 @@ window.renderPaymentHistory=()=>{
   const p=document.getElementById('phPayoutsList');
   if(p){
     p.innerHTML=userWithdrawalsList.map(w=>{
-      let sc='text-amber-500',st='Pending (24–72h)',si='',waitNote='<p class="text-[10px] text-amber-600 font-bold mt-1"><i class="fa-regular fa-clock mr-0.5"></i> Please wait 24–72 hours for verification</p>';
+      let sc='text-amber-600',st='Pending (24–72h)',si='<i class="fa-solid fa-certificate relative text-amber-500 flex items-center justify-center text-[11px] mr-0.5"><i class="fa-solid fa-clock text-white absolute text-[6px] font-black"></i></i>',waitNote='<p class="text-[10px] text-amber-600 font-bold mt-1"><i class="fa-regular fa-clock mr-0.5"></i> Please wait 24–72 hours for verification</p>';
       if(w.status==='approved'){sc='text-blue-600';st='Paid';si='<i class="fa-solid fa-certificate relative text-[#1d9bf0] flex items-center justify-center text-[11px] mr-0.5"><i class="fa-solid fa-check text-white absolute text-[6px] font-black"></i></i> Verified';waitNote='';}
-      else if(w.status==='rejected'){sc='text-red-500';st='Rejected';waitNote='';}
+      else if(w.status==='rejected'){sc='text-red-600';st='Rejected';si='<i class="fa-solid fa-certificate relative text-red-500 flex items-center justify-center text-[11px] mr-0.5"><i class="fa-solid fa-xmark text-white absolute text-[6px] font-black"></i></i>';waitNote='';}
       const dt=w.createdAt?.toDate?w.createdAt.toDate().toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'numeric'}):'';
       return `<div class="bg-gray-50 p-3.5 rounded-2xl border border-gray-200/70"><div class="flex justify-between items-start gap-3"><div class="min-w-0 flex-1"><p class="font-bold text-xs sm:text-sm text-gray-800">Withdrawal ${dt?`<span class="text-[10px] font-medium text-gray-400 ml-1">(${dt})</span>`:''}</p><p class="text-[10.5px] text-gray-600 mt-1 break-words leading-relaxed font-mono">${escapeHtml(w.details)}</p>${waitNote}${w.txnId?`<p class="text-[10px] text-emerald-600 font-bold mt-1">UTR / Txn: ${escapeHtml(w.txnId)}</p>`:''}</div><div class="text-right shrink-0"><p class="font-black text-base ${sc}">₹${money(w.amount)}</p><p class="text-[10px] font-bold ${sc} mt-0.5 flex items-center justify-end">${si?si+' ':''}${st}</p></div></div></div>`;
     }).join('')||'<div class="text-center py-8 text-gray-400 text-sm font-medium">No payouts found.</div>';
@@ -2476,7 +2473,7 @@ window.sendCustomJoiningReward=async()=>{
     const b=writeBatch(db),bid="BONUS"+Math.floor(100000+Math.random()*900000);
     b.update(doc(db,USERS_COL,uid),{walletBalance:increment(amt),totalEarnings:increment(amt),lifetimeEarnings:increment(amt),joiningBonusPaid:true,updatedAt:serverTimestamp()});
     b.set(doc(db,ORDERS_COL,bid),{orderId:bid,productName:note,profit:amt,status:"delivered",paidToWallet:true,resellerId:uid,resellerName:u.name||"",selectedVariant:"Bonus",createdAt:serverTimestamp(),isBonus:true});
-    await b.commit();document.getElementById('adminJoiningNewAmt').value='';showToast(`✅ ₹${money(amt)} sent to ${u.name}!`);window.refreshAdmin();
+    await b.commit();document.getElementById('adminJoiningNewAmt').value='';showToast(`₹${money(amt)} sent to ${u.name}!`);window.refreshAdmin();
   }catch(e){showToast("Error sending bonus.");}
 };
 window.renderAdminJoining=()=>{
@@ -2487,7 +2484,7 @@ window.renderAdminJoining=()=>{
   t.innerHTML=f.length?f.map(c=>`<tr class="border-b border-[#222] hover:bg-[#1a1a1a]"><td class="py-3 px-4"><div class="font-bold text-white text-sm">${escapeHtml(c.resellerName||'Reseller')}</div><div class="text-[10px] text-gray-500 mt-0.5">${escapeHtml(c.orderId)}</div></td><td class="py-3 px-4"><div class="text-xs text-emerald-400 font-bold">🎉 ${escapeHtml(c.productName)}</div><div class="text-[10px] text-gray-500 mt-0.5">${escapeHtml(c.selectedVariant||'Bonus')}</div></td><td class="py-3 px-4"><input type="number" step="any" id="claim_amt_${c.id}" placeholder="Set Amt (₹)" value="${c.profit||0}" class="bg-[#0a0a0a] border border-[#333] text-[#00e676] font-black px-3 py-1.5 rounded-lg text-sm w-28 outline-none focus:border-[#00e676]"></td><td class="py-3 px-4"><span class="px-2 py-1 rounded text-[10px] font-bold uppercase ${c.status==='delivered'?'bg-green-900/30 text-green-400':c.status==='cancelled'?'bg-red-900/30 text-red-400':'bg-amber-900/30 text-amber-400'}">${c.status==='delivered'?'Credited':c.status==='cancelled'?'Rejected':c.status}</span></td><td class="py-3 px-4 text-right flex gap-1 justify-end items-center flex-wrap">${c.status==='pending'?`<button onclick="processAdminClaim('${c.id}', 'approve')" class="bg-[#00e676] text-black px-3 py-1.5 rounded-lg text-xs font-bold hover:bg-[#00c853]">Approve</button><button onclick="processAdminClaim('${c.id}', 'reject')" class="bg-[#222] border border-red-500/50 text-red-400 px-3 py-1.5 rounded-lg text-xs font-bold hover:bg-red-500 hover:text-white transition">Reject</button>`:c.status==='delivered'?`<button onclick="processAdminClaim('${c.id}', 'update')" class="bg-blue-600 text-white px-3 py-1.5 rounded-lg text-xs font-bold hover:bg-blue-500 transition">Update</button><button onclick="processAdminClaim('${c.id}', 'reject')" class="bg-[#222] border border-red-500/50 text-red-400 px-3 py-1.5 rounded-lg text-xs font-bold hover:bg-red-500 hover:text-white transition">Reject</button>`:`<span class="text-[10px] font-bold text-red-500 mr-1">Rejected</span><button onclick="processAdminClaim('${c.id}', 'approve')" class="bg-[#222] border border-[#00e676]/50 text-[#00e676] px-2 py-1 rounded text-[10px] font-bold hover:bg-[#00e676] hover:text-black transition">Re-Approve</button>`}</td></tr>`).join(''):'<tr><td colspan="5" class="p-8 text-center text-gray-500 font-medium">No Joining or Reward bonuses found.</td></tr>';
 };
 window.renderAdminReferrals=()=>{const q=document.getElementById('adminReferralSearch')?.value.toLowerCase()||'',f=window.adminOrders.filter(o=>o.isAppReferral&&`${o.productName} ${o.resellerName} ${o.orderId} ${o.referredUserName||''}`.toLowerCase().includes(q)),t=document.getElementById('adminReferralsTable');if(!t)return;t.innerHTML=f.length?f.map(c=>`<tr class="border-b border-[#222] hover:bg-[#1a1a1a]"><td class="py-3 px-4"><div class="font-bold text-white text-sm">${escapeHtml(c.resellerName)}</div><div class="text-[10px] text-gray-500 mt-0.5">${escapeHtml(c.orderId)}</div></td><td class="py-3 px-4"><div class="text-xs text-pink-400 font-bold">🎁 App Share Referral (₹50)</div><div class="text-[10px] text-gray-400 mt-1">Friend: <b>${escapeHtml(c.referredUserName||c.productName||'Friend')}</b></div></td><td class="py-3 px-4"><input type="number" step="any" id="claim_amt_${c.id}" placeholder="Set Amt (₹)" value="${c.profit||50}" class="bg-[#0a0a0a] border border-[#333] text-white px-3 py-1.5 rounded-lg text-sm w-24 outline-none focus:border-[#00e676]"></td><td class="py-3 px-4"><span class="px-2 py-1 rounded text-[10px] font-bold uppercase ${c.status==='delivered'?'bg-green-900/30 text-green-400':c.status==='cancelled'?'bg-red-900/30 text-red-400':'bg-amber-900/30 text-amber-400'}">${c.status==='delivered'?'Approved':c.status==='cancelled'?'Rejected':c.status}</span></td><td class="py-3 px-4 text-right flex gap-1 justify-end items-center flex-wrap">${c.status==='pending'?`<button onclick="processAdminClaim('${c.id}', 'approve')" class="bg-[#00e676] text-black px-3 py-1.5 rounded-lg text-xs font-bold hover:bg-[#00c853]">Approve</button><button onclick="processAdminClaim('${c.id}', 'reject')" class="bg-[#222] border border-red-500/50 text-red-400 px-3 py-1.5 rounded-lg text-xs font-bold hover:bg-red-500 hover:text-white transition">Reject</button>`:c.status==='delivered'?`<button onclick="processAdminClaim('${c.id}', 'update')" class="bg-blue-600 text-white px-3 py-1.5 rounded-lg text-xs font-bold hover:bg-blue-500 transition">Update</button><button onclick="processAdminClaim('${c.id}', 'reject')" class="bg-[#222] border border-red-500/50 text-red-400 px-3 py-1.5 rounded-lg text-xs font-bold hover:bg-red-500 hover:text-white transition">Reject</button>`:`<span class="text-[10px] font-bold text-red-500 mr-1">Rejected</span><button onclick="processAdminClaim('${c.id}', 'approve')" class="bg-[#222] border border-[#00e676]/50 text-[#00e676] px-2 py-1 rounded text-[10px] font-bold hover:bg-[#00e676] hover:text-black transition">Re-Approve</button>`}</td></tr>`).join(''):'<tr><td colspan="5" class="p-8 text-center text-gray-500 font-medium">No App Referrals found.</td></tr>';};
-window.processAdminClaim=async(id,a)=>{const c=window.adminOrders.find(o=>o.id===id);if(!c)return;try{let p=Number(document.getElementById(`claim_amt_${id}`).value);if(isNaN(p)||p<0)return showToast("⚠️ Error: Invalid amount!");const b=writeBatch(db),or=doc(db,ORDERS_COL,id),ur=doc(db,USERS_COL,c.resellerId);if(a==='approve'||a==='update'){let diff=0;if(c.status==='delivered'&&c.paidToWallet)diff=p-(c.profit||0);else{diff=p;b.update(or,{status:'delivered',paidToWallet:true});}if(diff!==0)b.update(ur,{walletBalance:increment(diff),totalEarnings:increment(diff),lifetimeEarnings:increment(diff)});if(c.isAppReferral&&c.referredUserId)b.update(doc(db,USERS_COL,c.referredUserId),{referralBonusPaid:true,updatedAt:serverTimestamp()});b.update(or,{profit:p,updatedAt:serverTimestamp()});await b.commit();showToast(a==='update'?"✅ Claim Updated!":"✅ Approved! Amount added.");}else if(a==='reject'){if(c.status==='delivered'&&c.paidToWallet){b.update(ur,{walletBalance:increment(-(c.profit||0)),totalEarnings:increment(-(c.profit||0)),lifetimeEarnings:increment(-(c.profit||0))});b.update(or,{paidToWallet:false});}b.update(or,{status:'cancelled',profit:p,updatedAt:serverTimestamp()});await b.commit();showToast("❌ Claim Rejected.");}window.refreshAdmin();}catch(e){showToast("Error processing.");}};
+window.processAdminClaim=async(id,a)=>{const c=window.adminOrders.find(o=>o.id===id);if(!c)return;try{let p=Number(document.getElementById(`claim_amt_${id}`).value);if(isNaN(p)||p<0)return showToast("⚠️ Error: Invalid amount!");const b=writeBatch(db),or=doc(db,ORDERS_COL,id),ur=doc(db,USERS_COL,c.resellerId);if(a==='approve'||a==='update'){let diff=0;if(c.status==='delivered'&&c.paidToWallet)diff=p-(c.profit||0);else{diff=p;b.update(or,{status:'delivered',paidToWallet:true});}if(diff!==0)b.update(ur,{walletBalance:increment(diff),totalEarnings:increment(diff),lifetimeEarnings:increment(diff)});if(c.isAppReferral&&c.referredUserId)b.update(doc(db,USERS_COL,c.referredUserId),{referralBonusPaid:true,updatedAt:serverTimestamp()});b.update(or,{profit:p,updatedAt:serverTimestamp()});await b.commit();showToast(a==='update'?"Claim Updated!":"Approved! Amount added.");}else if(a==='reject'){if(c.status==='delivered'&&c.paidToWallet){b.update(ur,{walletBalance:increment(-(c.profit||0)),totalEarnings:increment(-(c.profit||0)),lifetimeEarnings:increment(-(c.profit||0))});b.update(or,{paidToWallet:false});}b.update(or,{status:'cancelled',profit:p,updatedAt:serverTimestamp()});await b.commit();showToast("❌ Claim Rejected.");}window.refreshAdmin();}catch(e){showToast("Error processing.");}};
 function openAdminDialog({title="Confirm",message="",fields=[],confirmText="Confirm"}){
   return new Promise((resolve)=>{
     const modal=document.getElementById("adminDialogModal"),titleEl=document.getElementById("adminDialogTitle"),msgEl=document.getElementById("adminDialogMessage"),inputsEl=document.getElementById("adminDialogInputs"),cancelBtn=document.getElementById("adminDialogCancelBtn"),okBtn=document.getElementById("adminDialogConfirmBtn");
@@ -2510,7 +2507,7 @@ window.editAdminBrand=async(i)=>{const b=window.exploreBrands[i],res=await openA
 window.deleteAdminBrand=async(i)=>{if(!await openAdminDialog({title:"Delete Partner",message:"Delete this partner?",confirmText:"Delete"}))return;window.exploreBrands.splice(i,1);window.failedConvertIndices=(window.failedConvertIndices||[]).filter(x=>x!==i).map(x=>x>i?x-1:x);try{await setDoc(doc(db,SETTINGS_COL,"brands"),{list:window.exploreBrands},{merge:true});renderExploreBrandsUI();if(window.isAdminMode){window.renderAdminBrands();if(typeof window.renderAdminFailedBrands==="function")window.renderAdminFailedBrands();}}catch(e){}};
 window.renderAdminUsers=()=>{const q=document.getElementById('adminUserSearch').value.toLowerCase(),f=window.adminUsers.filter(u=>u.role!=='admin'&&`${u.name} ${u.phone} ${u.email} ${u.referredByName||''}`.toLowerCase().includes(q));document.getElementById('adminUsersTable').innerHTML=f.length?f.map(u=>`<tr class="border-b border-[#222] hover:bg-[#1a1a1a]"><td class="py-4 px-4 font-bold text-white">${escapeHtml(u.name)}${u.referredBy?`<div class="text-[10px] text-pink-400 font-semibold mt-0.5">Ref by: ${escapeHtml(u.referredByName||u.referredByContact||'Partner')}</div>`:''}</td><td class="py-4 px-4"><div class="text-xs text-gray-400">${escapeHtml(u.phone)}<br>${escapeHtml(u.email)}</div></td><td class="py-4 px-4"><div class="flex items-center gap-2"><span class="font-black text-[#00e676]">₹${money(u.walletBalance)}</span><i class="fa-solid fa-pen text-gray-400 cursor-pointer text-[10px] hover:text-white bg-[#222] p-1.5 rounded-full" onclick="editAdminUserWallet('${u.id}', ${u.walletBalance})"></i></div></td><td class="py-4 px-4"><span class="px-2 py-1 rounded text-[10px] font-bold uppercase tracking-wider ${u.status==='approved'?'bg-green-900/30 text-green-400':u.status==='suspended'?'bg-red-900/30 text-red-400':'bg-amber-900/30 text-amber-400'}">${escapeHtml(u.status||'pending')}</span></td><td class="py-4 px-4 text-right flex gap-2 justify-end items-center"><button onclick="sendAdminCashback('${u.id}')" class="bg-blue-600/20 border border-blue-600/50 text-blue-400 px-3 py-1.5 rounded-lg text-xs font-bold mr-2 hover:bg-blue-600 hover:text-white transition">🎁 Reward</button>${u.status!=='approved'?`<button onclick="setAdminUserStatus('${u.id}','approved')" class="bg-green-600 text-white px-3 py-1.5 rounded-lg text-xs font-bold">Approve</button>`:''}<button onclick="setAdminUserStatus('${u.id}','${u.status==='suspended'?'approved':'suspended'}')" class="bg-[#222] border border-[#333] text-white px-3 py-1.5 rounded-lg text-xs font-bold">${u.status==='suspended'?'Restore':'Suspend'}</button></td></tr>`).join(''):'<tr><td colspan="5" class="p-8 text-center text-gray-500">No users found.</td></tr>';};
 window.editAdminUserWallet=async(id,curr)=>{const res=await openAdminDialog({title:"Edit Wallet Balance",fields:[{type:"number",placeholder:"Balance (₹)",value:curr}],confirmText:"Update"});if(!res||res[0].trim()===""||isNaN(res[0]))return;try{await updateDoc(doc(db,USERS_COL,id),{walletBalance:Number(res[0]),updatedAt:serverTimestamp()});showToast("Wallet updated successfully!");window.refreshAdmin();}catch(e){showToast("Error updating wallet");}};
-window.sendAdminCashback=async(id)=>{const u=window.adminUsers.find(x=>x.id===id);if(!u)return;const res=await openAdminDialog({title:`Send Reward to ${u.name}`,fields:[{type:"number",placeholder:"Amount (₹)"},{placeholder:"Note (Description)",value:"Gift/Reward Bonus"}],confirmText:"Send"});if(!res||!res[0]||isNaN(res[0])||Number(res[0])<=0||!res[1].trim())return;try{const b=writeBatch(db),bid="CB"+Math.floor(100000+Math.random()*900000),a=Number(res[0]);b.update(doc(db,USERS_COL,id),{walletBalance:increment(a),totalEarnings:increment(a),lifetimeEarnings:increment(a),updatedAt:serverTimestamp()});b.set(doc(db,ORDERS_COL,bid),{orderId:bid,productName:res[1].trim(),profit:a,status:"delivered",paidToWallet:true,resellerId:id,resellerName:u.name||"",selectedVariant:"Cashback",createdAt:serverTimestamp(),isBonus:true});await b.commit();showToast("✅ Cashback Sent!");window.refreshAdmin();}catch(e){showToast("Error processing.");}};
+window.sendAdminCashback=async(id)=>{const u=window.adminUsers.find(x=>x.id===id);if(!u)return;const res=await openAdminDialog({title:`Send Reward to ${u.name}`,fields:[{type:"number",placeholder:"Amount (₹)"},{placeholder:"Note (Description)",value:"Gift/Reward Bonus"}],confirmText:"Send"});if(!res||!res[0]||isNaN(res[0])||Number(res[0])<=0||!res[1].trim())return;try{const b=writeBatch(db),bid="CB"+Math.floor(100000+Math.random()*900000),a=Number(res[0]);b.update(doc(db,USERS_COL,id),{walletBalance:increment(a),totalEarnings:increment(a),lifetimeEarnings:increment(a),updatedAt:serverTimestamp()});b.set(doc(db,ORDERS_COL,bid),{orderId:bid,productName:res[1].trim(),profit:a,status:"delivered",paidToWallet:true,resellerId:id,resellerName:u.name||"",selectedVariant:"Cashback",createdAt:serverTimestamp(),isBonus:true});await b.commit();showToast("Cashback Sent!");window.refreshAdmin();}catch(e){showToast("Error processing.");}};
 window.setAdminUserStatus=async(id,st)=>{
   const u=window.adminUsers.find(x=>x.id===id);if(!u)return;
   try{
