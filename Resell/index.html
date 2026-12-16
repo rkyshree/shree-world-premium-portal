@@ -186,7 +186,7 @@ body{background-color:#e5e7eb;-webkit-tap-highlight-color:transparent;margin:0;f
       </div>
       <div>
         <div class="flex items-center gap-1.5">
-          <h2 id="headerUserName" class="font-extrabold text-gray-900 text-sm tracking-tight">Guest</h2>
+          <h2 id="headerUserName" class="font-extrabold text-gray-900 text-sm tracking-tight">Guest</h2><i title="Verified" class="fa-solid fa-certificate relative text-[#1d9bf0] inline-flex items-center justify-center text-[13px] shrink-0"><i class="fa-solid fa-check text-white absolute text-[7px] font-black"></i></i>
         </div>
         <p class="text-[10.5px] font-medium text-gray-500">Welcome to SHRAYNEX!</p>
       </div>
@@ -482,14 +482,6 @@ body{background-color:#e5e7eb;-webkit-tap-highlight-color:transparent;margin:0;f
         <div class="absolute top-0 right-0 w-44 h-44 bg-primary opacity-5 rounded-full blur-3xl pointer-events-none"></div>
         <div class="flex justify-between items-start relative z-10">
           <div class="flex items-center gap-4 w-full">
-            <div class="relative shrink-0">
-              <div id="profileAvatarBig" class="w-20 h-20 rounded-full bg-[#dfe5e7] flex items-center justify-center shadow-md border-4 border-white overflow-hidden">
-                <span class="text-[48px] leading-none grayscale opacity-85 select-none translate-y-[4px]">👤</span>
-              </div>
-              <span title="Verified Profile" class="absolute bottom-0 right-0 w-6 h-6 bg-white rounded-full flex items-center justify-center shadow-md border border-gray-100">
-                <i class="fa-solid fa-certificate relative text-[#1d9bf0] flex items-center justify-center text-[16px]"><i class="fa-solid fa-check text-white absolute text-[8px] font-black"></i></i>
-              </span>
-            </div>
             <div class="flex-1 min-w-0 pt-1">
               <div class="flex items-center gap-1.5 flex-wrap">
                 <h3 id="profileName" class="font-black text-2xl text-gray-900 tracking-tight line-clamp-1">Guest User</h3>
@@ -1928,13 +1920,13 @@ window.openTodayDeal=(idx)=>{
 window.copyTodayDealLink=async(idx)=>{
   const d=(window.todayDeals||[])[idx];
   if(!d||!d.link)return showToast("Deal link unavailable.");
-  window.recordPartnerActivity("share",d.brand||d.title||"Deal",d.img||"");
+  window.recordPartnerActivity(d.brand||d.title||"TODAY Deal","share",d.img||"");
   window.copyGenericText(d.link,"Deal Link Copied!");
 };
 window.shareTodayDeal=async(idx)=>{
   const d=(window.todayDeals||[])[idx];
   if(!d||!d.link)return showToast("Deal link unavailable.");
-  window.recordPartnerActivity("share",d.brand||d.title||"Deal",d.img||"");
+  window.recordPartnerActivity(d.brand||d.title||"TODAY Deal","share",d.img||"");
   const msg=`Exclusive Deal via SHRAYNEX (${d.brand||'SHRAYNEX'})\nStarting From: ${d.price||'Best Price'} | ${d.profitText||'Upto 8% Profit'}\nShop Now: ${d.link}`;
   window.showSuccessPopup(`${d.brand||'Deal'} Link Ready!`,"Sharing deal link.","check","",1000);
   if(navigator.share){try{await navigator.share({title:`${d.brand||'SHRAYNEX'} Deal`,text:msg});return;}catch(e){}}
@@ -2451,7 +2443,18 @@ window.renderAdminLiveFeed=()=>{
   const events=[];
   (window.adminUsers||[]).filter(u=>u.role!=='admin').forEach(u=>{
     const ts=toMs(u.createdAt),isPending=(u.status||'pending')==='pending';
-    events.push({ts,icon:isPending?'fa-user-plus text-amber-400':'fa-user-check text-emerald-400',bg:isPending?'bg-amber-500/10 border-amber-500/25':'bg-white/5 border-white/10',title:`${isPending?'New Joining':'Reseller'}: ${u.name||'User'}`,sub:`${u.phone||u.email||''}${u.referredByName?` • Ref by ${u.referredByName}`:''}`,badge:isPending?'Approve Now':'Verified',tab:'users'});
+    const ps=u.partnerStats||{};
+    const psList=Object.values(ps);
+    const totalShares=psList.reduce((a,x)=>a+(Number(x.shares)||0),0);
+    const totalClicks=psList.reduce((a,x)=>a+(Number(x.clicks)||0),0);
+    psList.forEach(st=>{
+      const sts=toMs(st.lastActionAt);
+      const sh=Number(st.shares)||0,cl=Number(st.clicks)||0;
+      if(sh>0||cl>0){
+        events.push({ts:sts||ts,icon:sh>0?'fa-share-nodes text-indigo-400':'fa-arrow-pointer text-cyan-400',bg:sh>0?'bg-indigo-500/10 border-indigo-500/25':'bg-cyan-500/10 border-cyan-500/25',title:`${u.name||'Reseller'} • ${st.title||'Partner'}`,sub:`${sh} Shares • ${cl} Clicks (${u.phone||u.email||''})`,badge:sh>0?'Shared':'Opened',tab:'users'});
+      }
+    });
+    events.push({ts,icon:isPending?'fa-user-plus text-amber-400':'fa-user-check text-emerald-400',bg:isPending?'bg-amber-500/10 border-amber-500/25':'bg-white/5 border-white/10',title:`${isPending?'New Joining':'Reseller'}: ${u.name||'User'}`,sub:`Shares: ${totalShares} • Clicks: ${totalClicks}${u.referredByName?` • Ref by ${u.referredByName}`:''}`,badge:isPending?'Approve Now':(totalShares>0?`${totalShares} Shares`:'No Share Yet'),tab:'users'});
   });
     (window.adminWithdraws||[]).forEach(w=>{
     const ts=toMs(w.createdAt),isPending=w.status==='pending';
