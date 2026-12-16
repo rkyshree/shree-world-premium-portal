@@ -482,15 +482,19 @@ body{background-color:#e5e7eb;-webkit-tap-highlight-color:transparent;margin:0;f
         <div class="absolute top-0 right-0 w-44 h-44 bg-primary opacity-5 rounded-full blur-3xl pointer-events-none"></div>
         <div class="flex justify-between items-start relative z-10">
           <div class="flex items-center gap-4 w-full">
-            <div class="shrink-0">
+            <div class="relative shrink-0">
               <div id="profileAvatarBig" class="w-20 h-20 rounded-full bg-[#dfe5e7] flex items-center justify-center shadow-md border-4 border-white overflow-hidden">
                 <span class="text-[48px] leading-none grayscale opacity-85 select-none translate-y-[4px]">👤</span>
               </div>
+              <span title="Verified Profile" class="absolute bottom-0 right-0 w-6 h-6 bg-white rounded-full flex items-center justify-center shadow-md border border-gray-100">
+                <i class="fa-solid fa-certificate relative text-[#1d9bf0] flex items-center justify-center text-[16px]"><i class="fa-solid fa-check text-white absolute text-[8px] font-black"></i></i>
+              </span>
             </div>
             <div class="flex-1 min-w-0 pt-1">
-              <div class="flex items-center gap-2 flex-wrap">
+              <div class="flex items-center gap-1.5 flex-wrap">
                 <h3 id="profileName" class="font-black text-2xl text-gray-900 tracking-tight line-clamp-1">Guest User</h3>
-                <button onclick="openModal('editProfileModal')" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-slate-100 hover:bg-slate-200 text-gray-700 text-[10.5px] font-bold border border-gray-200 transition active:scale-95 shrink-0">
+                <i title="Verified" class="fa-solid fa-certificate relative text-[#1d9bf0] inline-flex items-center justify-center text-[16px] shrink-0"><i class="fa-solid fa-check text-white absolute text-[8px] font-black"></i></i>
+                <button onclick="openModal('editProfileModal')" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-slate-100 hover:bg-slate-200 text-gray-700 text-[10.5px] font-bold border border-gray-200 transition active:scale-95 shrink-0 ml-0.5">
                   <i class="fa-solid fa-pen text-[9px]"></i> Edit Profile
                 </button>
               </div>
@@ -2409,11 +2413,14 @@ window.handleAdminTripleTap=()=>{
 window.openAdminLogin=()=>{document.getElementById('adminEmail').value=currentUser?.email||'';openModal('adminLoginModal');};
 let adminUnsubUsers=null,adminUnsubOrders=null,adminUnsubWithdraws=null;
 function stopAdminLiveListeners(){if(adminUnsubUsers){adminUnsubUsers();adminUnsubUsers=null;}if(adminUnsubOrders){adminUnsubOrders();adminUnsubOrders=null;}if(adminUnsubWithdraws){adminUnsubWithdraws();adminUnsubWithdraws=null;}}
+window.adminUsers=window.adminUsers||[];window.adminOrders=window.adminOrders||[];window.adminWithdraws=window.adminWithdraws||[];
 function startAdminLiveListeners(){
   stopAdminLiveListeners();
-  adminUnsubUsers=onSnapshot(collection(db,USERS_COL),(uS)=>{window.adminUsers=[];uS.forEach(d=>window.adminUsers.push({id:d.id,...d.data()}));window.updateAdminAllViews();});
-  adminUnsubOrders=onSnapshot(collection(db,ORDERS_COL),(oS)=>{window.adminOrders=[];oS.forEach(d=>window.adminOrders.push({id:d.id,...d.data()}));window.adminOrders.sort((a,b)=>(b.createdAt?.toMillis()||0)-(a.createdAt?.toMillis()||0));window.updateAdminAllViews();});
-  adminUnsubWithdraws=onSnapshot(collection(db,WITHDRAW_COL),(wS)=>{window.adminWithdraws=[];wS.forEach(d=>window.adminWithdraws.push({id:d.id,...d.data()}));window.adminWithdraws.sort((a,b)=>(b.createdAt?.toMillis()||0)-(a.createdAt?.toMillis()||0));window.updateAdminAllViews();});
+  window.adminUsers=window.adminUsers||[];window.adminOrders=window.adminOrders||[];window.adminWithdraws=window.adminWithdraws||[];
+  adminUnsubUsers=onSnapshot(collection(db,USERS_COL),(uS)=>{window.adminUsers=[];uS.forEach(d=>window.adminUsers.push({id:d.id,...d.data()}));window.updateAdminAllViews();},()=>{});
+  adminUnsubOrders=onSnapshot(collection(db,ORDERS_COL),(oS)=>{window.adminOrders=[];oS.forEach(d=>window.adminOrders.push({id:d.id,...d.data()}));window.adminOrders.sort((a,b)=>(b.createdAt?.toMillis()||0)-(a.createdAt?.toMillis()||0));window.updateAdminAllViews();},()=>{});
+  adminUnsubWithdraws=onSnapshot(collection(db,WITHDRAW_COL),(wS)=>{window.adminWithdraws=[];wS.forEach(d=>window.adminWithdraws.push({id:d.id,...d.data()}));window.adminWithdraws.sort((a,b)=>(b.createdAt?.toMillis()||0)-(a.createdAt?.toMillis()||0));window.updateAdminAllViews();},()=>{});
+  if(typeof window.refreshAdmin==="function")window.refreshAdmin().catch(()=>{});
 }
 window.handleAdminLogin=async(e)=>{e.preventDefault();const em=document.getElementById('adminEmail').value,pw=document.getElementById('adminPassword').value,b=document.getElementById('adminLoginBtn');b.disabled=true;b.innerText="Verifying...";try{let u=auth.currentUser;if(!u||u.email!==em)u=(await signInWithEmailAndPassword(auth,em,pw)).user;const s=await getDoc(doc(db,USERS_COL,u.uid));if(!s.exists()||s.data().role!=='admin')throw new Error("Unauthorized Access.");window.isAdminMode=true;currentUser=u;userData=s.data();closeModal('adminLoginModal');document.getElementById('adminEmailDisplay').innerText=u.email;document.getElementById('adminPanelModal').classList.remove('hidden');document.getElementById('adminPanelModal').classList.add('flex');loadShraynexApiConfig();loadBrands();startAdminLiveListeners();}catch(x){showToast("Access Denied.");}finally{b.disabled=false;b.innerText="Access Control Panel";}};
 window.closeAdminPanel=()=>{stopAdminLiveListeners();document.getElementById('adminPanelModal').classList.remove('flex');document.getElementById('adminPanelModal').classList.add('hidden');window.isAdminMode=false;};
@@ -2421,6 +2428,7 @@ window.toggleAdminMenu=()=>document.getElementById('adminSidebar').classList.tog
 window.switchAdminTab=(t)=>{if(t==="dashboard"&&typeof window.renderAdminLiveFeed==="function")window.renderAdminLiveFeed();if(t==="api"&&typeof window.renderAdminFailedBrands==="function")window.renderAdminFailedBrands();if(t==="deals"&&typeof window.renderAdminTodayDeals==="function")window.renderAdminTodayDeals();["dashboard","claims","joining","referrals","brands","api","deals","users","withdrawals"].forEach(x=>{document.getElementById("admin"+x.charAt(0).toUpperCase()+x.slice(1)+"Section")?.classList.toggle("hidden",x!==t);const b=document.getElementById("adminTab"+x.charAt(0).toUpperCase()+x.slice(1));if(b){b.classList.toggle("text-[#00e676]",x===t);b.classList.toggle("bg-[#00e676]/10",x===t);if(x!==t){b.classList.remove("text-[#00e676]","bg-[#00e676]/10");b.classList.add("text-gray-400");}}});const activeBtn=document.getElementById("adminTab"+t.charAt(0).toUpperCase()+t.slice(1));if(activeBtn)document.getElementById('adminPageTitle').innerText=activeBtn.innerText.split(' ').slice(1).join(' ');if(t==='api'){const tokenEl=document.getElementById("adminShraynexTokenInput");if(tokenEl)tokenEl.value=window.SHRAYNEX_CONVERTER_TOKEN;}if(window.innerWidth<768)toggleAdminMenu();};
 window.updateAdminAllViews=()=>{
   if(!window.isAdminMode)return;
+  window.adminUsers=window.adminUsers||[];window.adminOrders=window.adminOrders||[];window.adminWithdraws=window.adminWithdraws||[];
   const nonAdminUsers=window.adminUsers.filter(u=>u.role!=='admin'),pendingUsers=nonAdminUsers.filter(u=>(u.status||'pending')==='pending');
   const brandClaims=window.adminOrders.filter(o=>o.isBrandClaim),pendingClaims=brandClaims.filter(o=>o.status==='pending');
   const appReferrals=window.adminOrders.filter(o=>o.isAppReferral),pendingReferrals=appReferrals.filter(o=>o.status==='pending');
@@ -2435,7 +2443,7 @@ window.updateAdminAllViews=()=>{
   const totalAlerts=pendingUsers.length+pendingWds.length+pendingClaims.length+pendingReferrals.length;
   setTxt('adminHeaderAlertCount',totalAlerts);
   setTxt('adminLiveSummaryLine',totalAlerts>0?`${pendingUsers.length} New Joinings • ${pendingWds.length} Withdrawals • ${pendingClaims.length} Claims • ${pendingReferrals.length} Referrals`:'All caught up! No pending requests right now.');
-  window.renderAdminLiveFeed();window.renderAdminUsers();window.renderAdminWithdrawals();window.renderAdminBrands();window.renderAdminClaims();window.renderAdminJoining();window.renderAdminReferrals();
+  [window.renderAdminLiveFeed,window.renderAdminUsers,window.renderAdminWithdrawals,window.renderAdminBrands,window.renderAdminClaims,window.renderAdminJoining,window.renderAdminReferrals].forEach(fn=>{try{if(typeof fn==="function")fn();}catch(e){}});
 };
 window.renderAdminLiveFeed=()=>{
   const el=document.getElementById('adminLiveFeedList');if(!el)return;
