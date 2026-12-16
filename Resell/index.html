@@ -225,7 +225,12 @@ body{background-color:#e5e7eb;-webkit-tap-highlight-color:transparent;margin:0;f
             <h3 class="font-black text-gray-900 text-lg tracking-tight">SHRAYNEX PARTNERS</h3>
             <p class="text-[10.5px] font-medium text-gray-500">Shop or share partner links to earn cashback</p>
           </div>
-          <span class="bg-slate-100 text-slate-700 border border-slate-200 px-2.5 py-1 rounded-full text-[9.5px] font-extrabold">100% Tracked</span>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <span class="bg-slate-100 text-slate-700 border border-slate-200 px-2.5 py-1 rounded-full text-[9.5px] font-extrabold">100% Tracked</span>
+            <button type="button" id="partnerLayoutToggleBtn" onclick="togglePartnerLayout()" title="Change Layout" class="bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 px-2.5 py-1 rounded-full text-[10px] font-extrabold shadow-2xs flex items-center gap-1 transition active:scale-95">
+              <i class="fa-solid fa-table-cells-large text-[10px]"></i> <span>2x2 Grid</span>
+            </button>
+          </div>
         </div>
         <div id="dynamicBrandsGrid" class="grid grid-cols-1 md:grid-cols-2 gap-2.5"></div>
       </div>
@@ -1878,9 +1883,12 @@ window.renderTodayBestDealsUI=()=>{
   if(!sec||!grid)return;
   const deals=window.todayDeals||[];
   if(!deals.length){sec.classList.add("hidden");grid.innerHTML="";return;}
-  sec.classList.remove("hidden");
+  const q=(window.brandSearchQuery||"").trim().toLowerCase();
   const shuffled=typeof getShuffledPartnerItems==="function"?getShuffledPartnerItems(deals):deals.map((b,idx)=>({b,idx}));
-  grid.innerHTML=shuffled.map(({b:d,idx})=>{
+  const filtered=q?shuffled.filter(({b:d})=>`${d.brand||""} ${d.price||""} ${d.profitText||""} ${d.title||""}`.toLowerCase().includes(q)||window.matchesBrandSearch(d.brand||"",q)):shuffled;
+  if(!filtered.length){sec.classList.add("hidden");grid.innerHTML="";return;}
+  sec.classList.remove("hidden");
+  grid.innerHTML=filtered.map(({b:d,idx})=>{
     const brand=escapeHtml(d.brand||"SHRAYNEX");
     const price=escapeHtml(d.price||"Best Price");
     const profit=escapeHtml(d.profitText||"Upto 8% Profit");
@@ -1892,14 +1900,14 @@ window.renderTodayBestDealsUI=()=>{
         <span class="absolute top-1.5 left-1.5 bg-white/95 text-gray-900 px-2 py-0.5 rounded-md text-[9.5px] font-black shadow-sm border border-gray-100">${brand}</span>
       </div>
       <div class="p-2.5 space-y-2 bg-white flex-1 flex flex-col justify-between">
-        <div class="grid grid-cols-2 gap-1 text-center border-y border-gray-100 py-1.5">
+        <div class="grid grid-cols-2 gap-1.5 text-center border-y border-gray-100 py-1.5 items-center">
           <div class="border-r border-gray-100 pr-1 min-w-0">
-            <p class="text-[8px] font-bold text-gray-400 uppercase tracking-wider truncate">FROM</p>
-            <p class="text-[11px] sm:text-xs font-black text-gray-900 mt-0.5 truncate">${price}</p>
+            <p class="text-[8px] font-bold text-gray-400 uppercase tracking-wider">FROM</p>
+            <p class="text-[10.5px] sm:text-xs font-black text-gray-900 mt-0.5 whitespace-normal break-words leading-tight">${price}</p>
           </div>
           <div class="pl-1 min-w-0">
-            <p class="text-[8px] font-bold text-gray-400 uppercase tracking-wider truncate">EARN</p>
-            <p class="text-[11px] sm:text-xs font-black text-emerald-700 mt-0.5 truncate">${profit}</p>
+            <p class="text-[8px] font-bold text-gray-400 uppercase tracking-wider">EARN</p>
+            <p class="text-[10.5px] sm:text-xs font-black text-emerald-700 mt-0.5 whitespace-normal break-words leading-tight">${profit}</p>
           </div>
         </div>
         <div class="grid grid-cols-2 gap-1.5">
@@ -2050,10 +2058,17 @@ window.matchesBrandSearch=(title,rawQuery)=>{
   if(t[0]===q[0]){let qi=0;for(let ti=0;ti<t.length&&qi<q.length;ti++)if(t[ti]===q[qi])qi++;if(qi===q.length)return true;}
   return false;
 };
+window.togglePartnerLayout=()=>{
+  const cur=window.partnerLayoutMode||localStorage.getItem("shraynex_partner_layout")||"list";
+  window.partnerLayoutMode=cur==="list"?"grid":"list";
+  try{localStorage.setItem("shraynex_partner_layout",window.partnerLayoutMode);}catch(e){}
+  renderExploreBrandsUI();
+};
 window.handleBrandSearch=(val)=>{
   window.brandSearchQuery=val||'';
   const clearBtn=document.getElementById('clearSearchBtn');
   if(clearBtn){clearBtn.classList.toggle('hidden',!(window.brandSearchQuery.trim().length>0));clearBtn.classList.toggle('flex',window.brandSearchQuery.trim().length>0);}
+  if(typeof window.renderTodayBestDealsUI==="function")window.renderTodayBestDealsUI();
   renderExploreBrandsUI();
 };
 window.clearBrandSearch=()=>{const input=document.getElementById('brandSearchInput');if(input){input.value='';input.focus();}window.handleBrandSearch('');};
@@ -2136,25 +2151,42 @@ function renderExploreBrandsUI(){
   if(cs&&window.exploreBrands){cs.innerHTML=window.exploreBrands.map(b=>`<option value="${escapeHtml(b.title)}">${escapeHtml(b.title)}${b.badge?` (${escapeHtml(b.badge)})`:''}</option>`).join('')+`<option value="Other">Other Partner</option>`;updateClaimProfitPreview();}
   if(!window.exploreBrands||!window.exploreBrands.length){c.classList.add('hidden');return;}
   c.classList.remove('hidden');
-  const q=(window.brandSearchQuery||'').trim(),indexedBrands=getShuffledPartnerItems(window.exploreBrands).filter(item=>window.matchesBrandSearch(item.b.title,q));
+  const q=(window.brandSearchQuery||'').trim(),indexedBrands=getShuffledPartnerItems(window.exploreBrands).filter(item=>window.matchesBrandSearch(item.b.title,q)||(q&&`${item.b.title||''} ${item.b.badge||''}`.toLowerCase().includes(q.toLowerCase())));
   if(indexedBrands.length===0){
     g.className="w-full py-6";
     g.innerHTML=`<div class="bg-white border border-dashed border-gray-300 rounded-2xl p-8 text-center max-w-sm mx-auto shadow-sm"><div class="w-14 h-14 bg-primary/10 text-primary rounded-full flex items-center justify-center mx-auto mb-3 text-2xl"><i class="fa-solid fa-clock-rotate-left"></i></div><p class="text-xs font-bold text-gray-400 uppercase tracking-widest mb-1">"${escapeHtml(q)}"</p><h4 class="text-xl font-black text-gray-900 mb-1">Coming Soon...</h4><p class="text-xs text-gray-500 font-medium">Yeh partner jald hi SHRAYNEX par add kiya jayega!</p></div>`;
     return;
   }
-  g.className="grid grid-cols-1 md:grid-cols-2 gap-2.5";
-  const ringMap={diwali:"border-orange-300/80 shadow-[0_4px_14px_rgba(251,146,60,0.16)]",chhath:"border-yellow-300/80 shadow-[0_4px_14px_rgba(250,204,21,0.16)]",navratri:"border-red-300/80 shadow-[0_4px_14px_rgba(248,113,113,0.16)]",janmashtami:"border-blue-300/80 shadow-[0_4px_14px_rgba(96,165,250,0.16)]",newyear:"border-purple-300/80 shadow-[0_4px_14px_rgba(192,132,252,0.16)]"};
-  const ringCls=ringMap[window.APP_FESTIVAL_THEME]||"border-gray-200/90";
+  const layoutMode=window.partnerLayoutMode||localStorage.getItem("shraynex_partner_layout")||"list";
+  window.partnerLayoutMode=layoutMode;
+  const toggleBtn=document.getElementById("partnerLayoutToggleBtn");
+  if(toggleBtn){toggleBtn.innerHTML=layoutMode==="grid"?`<i class="fa-solid fa-list text-[10px]"></i> <span>List View</span>`:`<i class="fa-solid fa-table-cells-large text-[10px]"></i> <span>2x2 Grid</span>`;}
+  g.className=layoutMode==="grid"?"grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2.5 sm:gap-3":"grid grid-cols-1 md:grid-cols-2 gap-2.5";
   g.innerHTML=indexedBrands.map(({b,idx})=>{
-    const rateText = b.badge ? escapeHtml(b.badge) : 'Instant Cashback Tracked';
-    return `<div class="brand-card-pro bg-white rounded-2xl border border-slate-200/85 px-3 py-2.5 flex items-center justify-between gap-3 shadow-[0_2px_10px_rgba(15,23,42,0.03)] hover:shadow-[0_8px_24px_rgba(15,23,42,0.08)] hover:border-slate-300/90 transition">
+    const rateText=b.badge?escapeHtml(b.badge):'Instant Cashback Tracked';
+    if(layoutMode==="grid"){
+      return `<div class="brand-card-pro bg-white rounded-2xl border border-slate-200/85 p-3 flex flex-col items-center justify-between text-center shadow-[0_2px_10px_rgba(15,23,42,0.03)] hover:shadow-md transition">
+        <div onclick="triggerBrandRedirectByIdx(${idx})" class="w-full flex flex-col items-center cursor-pointer">
+          <div class="w-16 h-14 rounded-xl bg-white border border-slate-200/90 p-1.5 flex items-center justify-center shadow-2xs overflow-hidden">
+            <img src="${escapeHtml(b.img)}" loading="lazy" decoding="async" class="w-full h-full object-contain mix-blend-multiply" onerror="handleImageError(this)">
+          </div>
+          <p class="text-[11px] font-bold text-slate-500 mt-2 whitespace-normal break-words leading-tight">${escapeHtml(b.title)}</p>
+          <p class="text-xs font-black text-emerald-700 mt-1 whitespace-normal break-words leading-tight">${rateText}</p>
+        </div>
+        <div class="grid grid-cols-2 gap-1.5 w-full mt-2.5">
+          <button type="button" onclick="copyExploreBrandLink('${idx}')" class="bg-slate-50 hover:bg-slate-100 border border-slate-200 text-slate-700 font-extrabold text-[10px] py-1.5 rounded-xl flex items-center justify-center gap-1 transition active:scale-95"><i class="fa-regular fa-copy text-[9px]"></i> Copy</button>
+          <button type="button" onclick="shareExploreBrand('${idx}')" class="bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold text-[10px] py-1.5 rounded-xl flex items-center justify-center gap-1 shadow-xs transition active:scale-95"><i class="fa-solid fa-share-nodes text-[9px]"></i> Share</button>
+        </div>
+      </div>`;
+    }
+    return `<div class="brand-card-pro bg-white rounded-2xl border border-slate-200/85 px-3 py-2.5 flex items-center justify-between gap-2.5 shadow-[0_2px_10px_rgba(15,23,42,0.03)] hover:shadow-[0_8px_24px_rgba(15,23,42,0.08)] hover:border-slate-300/90 transition">
       <div onclick="triggerBrandRedirectByIdx(${idx})" class="flex items-center gap-3 min-w-0 flex-1 cursor-pointer">
-        <div class="w-[72px] h-12 rounded-xl bg-white border border-slate-200/90 p-1.5 flex items-center justify-center shrink-0 shadow-2xs overflow-hidden">
+        <div class="w-[68px] h-12 rounded-xl bg-white border border-slate-200/90 p-1.5 flex items-center justify-center shrink-0 shadow-2xs overflow-hidden">
           <img src="${escapeHtml(b.img)}" loading="lazy" decoding="async" class="w-full h-full object-contain mix-blend-multiply" onerror="handleImageError(this)">
         </div>
         <div class="min-w-0 flex-1">
-          <p class="text-[11.5px] font-semibold text-slate-400 truncate">${escapeHtml(b.title)}</p>
-          <p class="text-[13.5px] sm:text-sm font-black text-slate-900 truncate mt-0.5">${rateText}</p>
+          <p class="text-[11.5px] font-semibold text-slate-500 whitespace-normal break-words leading-tight">${escapeHtml(b.title)}</p>
+          <p class="text-[13px] sm:text-sm font-black text-slate-900 whitespace-normal break-words leading-tight mt-0.5">${rateText}</p>
         </div>
       </div>
       <div class="flex items-center gap-1.5 shrink-0">
@@ -2291,7 +2323,7 @@ async function initUserDoc(u,e={}){
 }
 window.handleLogout=async()=>{await signOut(auth);window.showSuccessPopup("Logged Out","You have successfully logged out.","check");switchTab('Feed');};
 let authStateResolved=false;
-onAuthStateChanged(auth,async(u)=>{currentUser=u;authStateResolved=true;if(!window.isAdminMode){loadShraynexApiConfig();loadBrands();}if(u){if(!window.isAdminMode){try{await initUserDoc(u);if(unsubUser)unsubUser();unsubUser=onSnapshot(doc(db,USERS_COL,u.uid),(d)=>{if(d.exists()){userData=d.data();updateProfileUI();if(typeof window.renderReportUI==='function')window.renderReportUI();if(userData.status==='suspended'&&userData.role!=='admin'){signOut(auth);showToast("Account Suspended.");}}});loadOrders();loadUserWithdrawals();}catch(e){}}}else{if(unsubUser)unsubUser();if(unsubOrders)unsubOrders();userData=null;userOrdersList=[];userWithdrawalsList=[];updateProfileUI();if(typeof window.renderReportUI==='function')window.renderReportUI();}if(typeof window.checkAndRoute==='function')window.checkAndRoute();});
+onAuthStateChanged(auth,async(u)=>{currentUser=u;authStateResolved=true;if(!window.isAdminMode){loadShraynexApiConfig();loadBrands();if(typeof window.loadTodayDeals==="function")window.loadTodayDeals();}if(u){if(!window.isAdminMode){try{await initUserDoc(u);if(unsubUser)unsubUser();unsubUser=onSnapshot(doc(db,USERS_COL,u.uid),(d)=>{if(d.exists()){userData=d.data();updateProfileUI();if(typeof window.renderReportUI==='function')window.renderReportUI();if(userData.status==='suspended'&&userData.role!=='admin'){signOut(auth);showToast("Account Suspended.");}}});loadOrders();loadUserWithdrawals();}catch(e){}}}else{if(unsubUser)unsubUser();if(unsubOrders)unsubOrders();userData=null;userOrdersList=[];userWithdrawalsList=[];updateProfileUI();if(typeof window.renderReportUI==='function')window.renderReportUI();}if(typeof window.checkAndRoute==='function')window.checkAndRoute();});
 window.checkAndRoute=()=>{if(authStateResolved&&window.splashFinished){const s=document.getElementById('splashScreen');if(s&&s.style.display!=='none'){s.classList.add('opacity-0');setTimeout(()=>{s.style.display='none';},300);}if(!window.isAdminMode){document.getElementById('landingPage').classList.remove('active');document.getElementById('appPage').classList.add('active');if(!document.querySelector('.tab-content:not(.hidden)'))switchTab('Feed');}}};
 window.switchTab=(t,skipHistory=false)=>{
   if((t==='MakeLinks'||t==='Claims'||t==='Report'||t==='Profile')&&!currentUser){openModal('authModal');return showToast("Please login or sign up to continue.");}
