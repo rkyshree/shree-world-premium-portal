@@ -181,7 +181,7 @@ body{background-color:#e5e7eb;-webkit-tap-highlight-color:transparent;margin:0;f
 <section id="appPage" class="page active bg-meesho-gray">
   <header class="px-4 py-3 flex items-center justify-between sticky top-0 glass-header z-20 border-b border-gray-200/70">
     <div class="flex items-center cursor-pointer select-none" onclick="handleAdminTripleTap()">
-      <img src="https://i.ibb.co/m5sCwLLc/Picsart-26-12-17-00-02-41-760.jpg" alt="SHRAYNEX" class="h-10 sm:h-11 w-auto max-w-[170px] object-contain rounded-xl shadow-xs border border-gray-100 bg-white px-1.5 py-0.5">
+      <img src="https://i.ibb.co/m5sCwLLc/Picsart-26-12-17-00-02-41-760.jpg" alt="SHRAYNEX" class="h-9 sm:h-10 w-auto max-w-[165px] object-contain -ml-1.5">
       <span id="headerUserName" class="hidden">Guest</span>
     </div>
     <div class="flex items-center gap-2">
@@ -217,7 +217,7 @@ body{background-color:#e5e7eb;-webkit-tap-highlight-color:transparent;margin:0;f
           </div>
           <span class="bg-rose-50 text-rose-600 border border-rose-200 px-2.5 py-1 rounded-full text-[9.5px] font-extrabold uppercase">Live Deals</span>
         </div>
-        <div id="todayBestDealsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5"></div>
+        <div id="todayBestDealsGrid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2.5 sm:gap-3"></div>
       </div>
       <div id="exploreBrandsView" class="px-3 pb-6 pt-3 max-w-5xl mx-auto">
         <div class="flex justify-between items-center mb-4 px-0.5">
@@ -1879,31 +1879,32 @@ window.renderTodayBestDealsUI=()=>{
   const deals=window.todayDeals||[];
   if(!deals.length){sec.classList.add("hidden");grid.innerHTML="";return;}
   sec.classList.remove("hidden");
-  grid.innerHTML=deals.map((d,idx)=>{
+  const shuffled=typeof getShuffledPartnerItems==="function"?getShuffledPartnerItems(deals):deals.map((b,idx)=>({b,idx}));
+  grid.innerHTML=shuffled.map(({b:d,idx})=>{
     const brand=escapeHtml(d.brand||"SHRAYNEX");
     const price=escapeHtml(d.price||"Best Price");
     const profit=escapeHtml(d.profitText||"Upto 8% Profit");
     const hasImg=!!(d.img&&d.img.trim());
-    const imgHtml=hasImg?`<img src="${escapeHtml(d.img)}" class="w-full h-auto block group-hover:scale-[1.02] transition duration-300" onerror="this.style.display='none'">`:`<div class="h-44 w-full bg-gradient-to-br from-blue-600 via-indigo-600 to-sky-500 flex items-center justify-center text-white text-center px-3"><p class="font-black text-lg">${brand}</p></div>`;
-    return `<div class="bg-white rounded-2xl border border-gray-200/80 shadow-sm hover:shadow-md transition overflow-hidden flex flex-col">
+    const imgHtml=hasImg?`<img src="${escapeHtml(d.img)}" class="w-full h-auto block group-hover:scale-[1.02] transition duration-300" onerror="this.style.display='none'">`:`<div class="h-28 w-full bg-gradient-to-br from-blue-600 via-indigo-600 to-sky-500 flex items-center justify-center text-white text-center px-2"><p class="font-black text-sm">${brand}</p></div>`;
+    return `<div class="bg-white rounded-2xl border border-slate-200/85 shadow-[0_2px_10px_rgba(15,23,42,0.04)] hover:shadow-md transition overflow-hidden flex flex-col">
       <div onclick="openTodayDeal(${idx})" class="relative w-full overflow-hidden cursor-pointer group">
         ${imgHtml}
-        <span class="absolute top-2.5 left-2.5 bg-white/95 text-gray-900 px-2.5 py-1 rounded-lg text-[10.5px] font-black shadow-sm border border-gray-100">${brand}</span>
+        <span class="absolute top-1.5 left-1.5 bg-white/95 text-gray-900 px-2 py-0.5 rounded-md text-[9.5px] font-black shadow-sm border border-gray-100">${brand}</span>
       </div>
-      <div class="p-3.5 space-y-3 bg-white flex-1 flex flex-col justify-between">
-        <div class="grid grid-cols-2 gap-2 text-center border-y border-gray-100 py-2">
-          <div class="border-r border-gray-100 pr-2">
-            <p class="text-[9.5px] font-bold text-gray-400 uppercase tracking-wider">STARTING FROM</p>
-            <p class="text-sm font-black text-gray-900 mt-0.5">${price}</p>
+      <div class="p-2.5 space-y-2 bg-white flex-1 flex flex-col justify-between">
+        <div class="grid grid-cols-2 gap-1 text-center border-y border-gray-100 py-1.5">
+          <div class="border-r border-gray-100 pr-1 min-w-0">
+            <p class="text-[8px] font-bold text-gray-400 uppercase tracking-wider truncate">FROM</p>
+            <p class="text-[11px] sm:text-xs font-black text-gray-900 mt-0.5 truncate">${price}</p>
           </div>
-          <div class="pl-2">
-            <p class="text-[9.5px] font-bold text-gray-400 uppercase tracking-wider">PER SALE YOU EARN</p>
-            <p class="text-sm font-black text-gray-900 mt-0.5">${profit}</p>
+          <div class="pl-1 min-w-0">
+            <p class="text-[8px] font-bold text-gray-400 uppercase tracking-wider truncate">EARN</p>
+            <p class="text-[11px] sm:text-xs font-black text-emerald-700 mt-0.5 truncate">${profit}</p>
           </div>
         </div>
-        <div class="grid grid-cols-2 gap-2.5">
-          <button onclick="copyTodayDealLink(${idx})" class="border border-emerald-600 text-emerald-700 hover:bg-emerald-50 font-extrabold text-xs py-2.5 rounded-full flex items-center justify-center gap-1.5 transition">Copy Link <i class="fa-regular fa-copy"></i></button>
-          <button onclick="shareTodayDeal(${idx})" class="bg-[#009926] hover:bg-[#008220] text-white font-extrabold text-xs py-2.5 rounded-full flex items-center justify-center gap-1.5 shadow-sm transition">Share Now <i class="fa-brands fa-whatsapp text-sm"></i></button>
+        <div class="grid grid-cols-2 gap-1.5">
+          <button onclick="copyTodayDealLink(${idx})" class="border border-emerald-600 text-emerald-700 hover:bg-emerald-50 font-extrabold text-[10px] py-1.5 px-1 rounded-full flex items-center justify-center gap-1 transition"><i class="fa-regular fa-copy text-[9px]"></i> Copy</button>
+          <button onclick="shareTodayDeal(${idx})" class="bg-[#009926] hover:bg-[#008220] text-white font-extrabold text-[10px] py-1.5 px-1 rounded-full flex items-center justify-center gap-1 shadow-sm transition"><i class="fa-brands fa-whatsapp text-[10px]"></i> Share</button>
         </div>
       </div>
     </div>`;
