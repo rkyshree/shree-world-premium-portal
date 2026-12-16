@@ -1147,15 +1147,19 @@ body{background-color:#e5e7eb;-webkit-tap-highlight-color:transparent;margin:0;f
           <span class="text-[10px] font-bold text-[#00e676] bg-[#00e676]/10 border border-[#00e676]/30 px-3 py-1 rounded-full self-start">Auto-Live on Home</span>
         </div>
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <input id="newDealImg" type="text" placeholder="Product Photo URL (Required if no Title)" class="bg-[#0a0a0a] border border-[#333] text-white text-xs p-3 rounded-xl outline-none focus:border-[#00e676]">
+          <div class="bg-[#0a0a0a] border border-[#333] rounded-xl p-2.5 flex items-center justify-between gap-2">
+            <label for="newDealImgFile" class="text-xs font-bold text-gray-300 cursor-pointer flex items-center gap-2 truncate">
+              <span class="bg-[#00e676]/15 text-[#00e676] px-2.5 py-1 rounded-lg text-[11px] font-black shrink-0">📷 Upload Photo</span>
+              <span id="newDealImgFileName" class="text-[11px] text-gray-400 truncate">Auto 16:9 format</span>
+            </label>
+            <input id="newDealImgFile" type="file" accept="image/*" onchange="processTodayDealImageFile(this)" class="hidden">
+            <img id="newDealImgPreview" class="hidden w-16 aspect-video rounded object-contain bg-white shrink-0 border border-[#333]">
+          </div>
           <input id="newDealLink" type="text" placeholder="Product / Affiliate Link URL (Required)" class="bg-[#0a0a0a] border border-[#333] text-white text-xs p-3 rounded-xl outline-none focus:border-[#00e676]">
           <input id="newDealTitle" type="text" placeholder="Product Title (Optional)" class="bg-[#0a0a0a] border border-[#333] text-white text-xs p-3 rounded-xl outline-none focus:border-[#00e676]">
           <input id="newDealBrand" type="text" placeholder="Brand Name (Optional, e.g. Flipkart)" class="bg-[#0a0a0a] border border-[#333] text-white text-xs p-3 rounded-xl outline-none focus:border-[#00e676]">
           <input id="newDealPrice" type="text" placeholder="Starting Price (Optional, e.g. ₹243)" class="bg-[#0a0a0a] border border-[#333] text-white text-xs p-3 rounded-xl outline-none focus:border-[#00e676]">
-          <div class="grid grid-cols-2 gap-2">
-            <input id="newDealProfit" type="text" placeholder="Profit (e.g. Upto 8% Profit)" class="bg-[#0a0a0a] border border-[#333] text-white text-xs p-3 rounded-xl outline-none focus:border-[#00e676]">
-            <input id="newDealTag" type="text" placeholder="Tag (e.g. LOWEST PRICES)" class="bg-[#0a0a0a] border border-[#333] text-white text-xs p-3 rounded-xl outline-none focus:border-[#00e676]">
-          </div>
+          <input id="newDealProfit" type="text" placeholder="Profit (e.g. Upto 8% Profit)" class="bg-[#0a0a0a] border border-[#333] text-white text-xs p-3 rounded-xl outline-none focus:border-[#00e676]">
         </div>
         <button onclick="addAdminTodayDeal()" class="bg-[#00e676] text-black px-5 py-2.5 rounded-xl font-black text-xs shadow-lg hover:bg-[#00c853] transition">+ Publish to TODAY Best Deals</button>
         <div class="border-t border-[#222] pt-4">
@@ -1401,15 +1405,30 @@ window.scrollToOurPartners = () => {
 window.detectPartnerFromUrls = (urls) => {
   const list = Array.isArray(urls) ? urls : [urls];
   const brands = window.exploreBrands || [];
+  const getDomainRoot = (hostname) => {
+    const parts = hostname.replace(/^www\./i, "").toLowerCase().split(".").filter(Boolean);
+    if (parts.length >= 3 && ["co", "com", "org", "net", "in"].includes(parts[parts.length - 2])) return parts[parts.length - 3];
+    if (parts.length >= 2) return parts[parts.length - 2];
+    return parts[0] || "";
+  };
   for (const raw of list) {
     try {
       const u = new URL(raw);
       const host = u.hostname.replace(/^www\./i, "").toLowerCase();
-      const hostRoot = host.split(".")[0];
+      const domainRoot = getDomainRoot(host).replace(/[^a-z0-9]/g, "");
+      if (!domainRoot || domainRoot.length < 3) continue;
       const matched = brands.find(b => {
         const bt = String(b.title || "").toLowerCase().replace(/[^a-z0-9]/g, "");
-        const bl = String(b.link || "").toLowerCase();
-        return (bt && (host.includes(bt) || bt.includes(hostRoot))) || (hostRoot && bl.includes(hostRoot));
+        if (!bt || bt.length < 3) return false;
+        if (bt === domainRoot) return true;
+        if (bt.length >= 4 && domainRoot.includes(bt)) return true;
+        if (domainRoot.length >= 4 && bt.includes(domainRoot)) return true;
+        try {
+          const bHost = new URL(b.link || "").hostname.replace(/^www\./i, "").toLowerCase();
+          const bRoot = getDomainRoot(bHost).replace(/[^a-z0-9]/g, "");
+          if (bRoot && bRoot.length >= 3 && bRoot === domainRoot && !["bit", "bitly", "ekaro", "earnkaro", "fkrt", "surl", "tinyurl", "shorturl", "vcommission", "cuelinks", "involve", "track"].includes(bRoot)) return true;
+        } catch (e) {}
+        return false;
       });
       if (matched) return { name: matched.title, img: matched.img || "", matched: true };
     } catch (e) {}
@@ -1827,6 +1846,31 @@ window.loadTodayDeals=async()=>{
     if(window.isAdminMode)window.renderAdminTodayDeals();
   }catch(e){}
 };
+window._pendingTodayDealImgDataUrl="";
+window.processTodayDealImageFile=(input)=>{
+  const file=input&&input.files&&input.files[0];
+  if(!file)return;
+  const nameEl=document.getElementById("newDealImgFileName"),prevEl=document.getElementById("newDealImgPreview");
+  if(nameEl)nameEl.innerText=file.name;
+  const reader=new FileReader();
+  reader.onload=(ev)=>{
+    const img=new Image();
+    img.onload=()=>{
+      const canvas=document.createElement("canvas");
+      canvas.width=960;canvas.height=540;
+      const ctx=canvas.getContext("2d");
+      ctx.fillStyle="#ffffff";ctx.fillRect(0,0,960,540);
+      const scale=Math.min(960/img.width,540/img.height);
+      const w=img.width*scale,h=img.height*scale;
+      ctx.drawImage(img,(960-w)/2,(540-h)/2,w,h);
+      window._pendingTodayDealImgDataUrl=canvas.toDataURL("image/jpeg",0.82);
+      if(prevEl){prevEl.src=window._pendingTodayDealImgDataUrl;prevEl.classList.remove("hidden");}
+      showToast("16:9 Image Ready!");
+    };
+    img.src=ev.target.result;
+  };
+  reader.readAsDataURL(file);
+};
 window.renderTodayBestDealsUI=()=>{
   const sec=document.getElementById("todayBestDealsSection"),grid=document.getElementById("todayBestDealsGrid");
   if(!sec||!grid)return;
@@ -1835,18 +1879,16 @@ window.renderTodayBestDealsUI=()=>{
   sec.classList.remove("hidden");
   grid.innerHTML=deals.map((d,idx)=>{
     const brand=escapeHtml(d.brand||"SHRAYNEX");
-    const tag=escapeHtml(d.tag||"LOWEST PRICES");
     const title=escapeHtml(d.title||"");
     const price=escapeHtml(d.price||"Best Price");
     const profit=escapeHtml(d.profitText||"Upto 8% Profit");
     const hasImg=!!(d.img&&d.img.trim());
-    const bannerClass=hasImg?"bg-slate-50":"bg-gradient-to-br from-blue-600 via-indigo-600 to-sky-500";
+    const bannerClass=hasImg?"bg-white":"bg-gradient-to-br from-blue-600 via-indigo-600 to-sky-500";
     const imgHtml=hasImg?`<img src="${escapeHtml(d.img)}" class="w-full h-full object-contain group-hover:scale-105 transition duration-300" onerror="this.style.display='none'">`:`<div class="text-white text-center px-3"><p class="font-black text-base leading-snug line-clamp-3">${title||brand}</p></div>`;
     return `<div class="bg-white rounded-2xl border border-gray-200/80 shadow-sm hover:shadow-md transition overflow-hidden flex flex-col">
-      <div onclick="openTodayDeal(${idx})" class="relative h-52 ${bannerClass} overflow-hidden cursor-pointer flex items-center justify-center p-2.5 group">
+      <div onclick="openTodayDeal(${idx})" class="relative w-full aspect-video ${bannerClass} overflow-hidden cursor-pointer flex items-center justify-center group border-b border-gray-100">
         ${imgHtml}
         <span class="absolute top-2.5 left-2.5 bg-white/95 text-gray-900 px-2.5 py-1 rounded-lg text-[10.5px] font-black shadow-sm border border-gray-100">${brand}</span>
-        <span class="absolute top-2.5 right-2.5 bg-rose-500 text-white px-2.5 py-0.5 rounded-full text-[9.5px] font-black uppercase tracking-wide shadow-sm">${tag}</span>
       </div>
       <div class="p-3.5 space-y-2.5 bg-white flex-1 flex flex-col justify-between">
         ${title?`<p class="font-extrabold text-xs sm:text-sm text-gray-900 line-clamp-2">${title}</p>`:''}
@@ -1871,8 +1913,7 @@ window.renderTodayBestDealsUI=()=>{
 window.openTodayDeal=(idx)=>{
   const d=(window.todayDeals||[])[idx];
   if(!d||!d.link)return showToast("Deal link unavailable.");
-  window.recordPartnerActivity("click",d.brand||d.title||"Deal",d.img||"");
-  window.open(d.link,"_blank");
+  window.triggerBrandRedirect(d.brand||d.title||"SHRAYNEX Deal",d.img||"",d.link,"TODAY DEAL");
 };
 window.copyTodayDealLink=async(idx)=>{
   const d=(window.todayDeals||[])[idx];
@@ -1922,33 +1963,38 @@ window.addAdminTodayDeal=async()=>{
   const title=(document.getElementById("newDealTitle")?.value||"").trim();
   const rawBrand=(document.getElementById("newDealBrand")?.value||"").trim();
   const rawLink=(document.getElementById("newDealLink")?.value||"").trim();
-  const img=(document.getElementById("newDealImg")?.value||"").trim();
+  const img=window._pendingTodayDealImgDataUrl||"";
   const price=(document.getElementById("newDealPrice")?.value||"").trim()||"Best Price";
   const profitText=(document.getElementById("newDealProfit")?.value||"").trim()||"Upto 8% Profit";
-  const tag=(document.getElementById("newDealTag")?.value||"").trim()||"LOWEST PRICES";
-  if(!rawLink||(!img&&!title))return showToast("Enter Product Link and Photo URL (or Title).");
+  if(!rawLink||(!img&&!title))return showToast("Upload a Photo (or Title) and enter Product Link.");
   let brand=rawBrand;
   if(!brand){try{const h=new URL(rawLink).hostname.replace(/^www\./,"").split(".")[0];if(h)brand=h.charAt(0).toUpperCase()+h.slice(1);}catch(e){} if(!brand)brand="SHRAYNEX";}
   let finalLink=rawLink;
   try{finalLink=await window.convertDealViaShraynex(rawLink);}catch(e){}
-  window.todayDeals=[{title,brand,link:finalLink,img,price,profitText,tag,createdAt:Date.now()},...(window.todayDeals||[])];
+  window.todayDeals=[{title,brand,link:finalLink,img,price,profitText,createdAt:Date.now()},...(window.todayDeals||[])];
   await setDoc(doc(db,SETTINGS_COL,"today_deals"),{list:window.todayDeals},{merge:true});
-  ['newDealTitle','newDealBrand','newDealLink','newDealImg','newDealPrice','newDealProfit','newDealTag'].forEach(id=>{const el=document.getElementById(id);if(el)el.value='';});
+  ['newDealTitle','newDealBrand','newDealLink','newDealPrice','newDealProfit','newDealImgFile'].forEach(id=>{const el=document.getElementById(id);if(el)el.value='';});
+  window._pendingTodayDealImgDataUrl="";
+  const fnEl=document.getElementById("newDealImgFileName"),pvEl=document.getElementById("newDealImgPreview");
+  if(fnEl)fnEl.innerText="Auto 16:9 format";if(pvEl){pvEl.src="";pvEl.classList.add("hidden");}
   window.renderTodayBestDealsUI();window.renderAdminTodayDeals();showToast("🔥 Live in TODAY Best Deals!");
 };
 window.editAdminTodayDeal=async(i)=>{
   const d=(window.todayDeals||[])[i];if(!d)return;
-  const res=await openAdminDialog({title:"Edit TODAY Best Deal",fields:[{placeholder:"Product Title (optional)",value:d.title||""},{placeholder:"Brand Name",value:d.brand||""},{placeholder:"Product Link",value:d.link||""},{placeholder:"Image URL",value:d.img||""},{placeholder:"Starting Price",value:d.price||""},{placeholder:"Profit Text",value:d.profitText||""},{placeholder:"Tag Pill",value:d.tag||""}],confirmText:"Save"});
+  const res=await openAdminDialog({title:"Edit TODAY Best Deal",fields:[{placeholder:"Product Title (optional)",value:d.title||""},{placeholder:"Brand Name",value:d.brand||""},{placeholder:"Product Link",value:d.link||""},{placeholder:"Starting Price",value:d.price||""},{placeholder:"Profit Text",value:d.profitText||""}],confirmText:"Save"});
   if(!res||!res[2].trim())return;
-  window.todayDeals[i]={...d,title:res[0].trim(),brand:res[1].trim()||"SHRAYNEX",link:res[2].trim(),img:res[3].trim(),price:res[4].trim()||"Best Price",profitText:res[5].trim()||"Upto 8% Profit",tag:res[6].trim()||"LOWEST PRICES"};
+  window.todayDeals[i]={...d,title:res[0].trim(),brand:res[1].trim()||"SHRAYNEX",link:res[2].trim(),price:res[3].trim()||"Best Price",profitText:res[4].trim()||"Upto 8% Profit"};
   await setDoc(doc(db,SETTINGS_COL,"today_deals"),{list:window.todayDeals},{merge:true});
   window.renderTodayBestDealsUI();window.renderAdminTodayDeals();showToast("Deal Updated!");
 };
 window.deleteAdminTodayDeal=async(i)=>{
-  if(!await openAdminConfirm({title:"Delete Deal",message:"Remove this product from TODAY Best Deals?",confirmText:"Delete"}))return;
+  if(!Array.isArray(window.todayDeals)||i<0||i>=window.todayDeals.length)return;
   window.todayDeals.splice(i,1);
-  await setDoc(doc(db,SETTINGS_COL,"today_deals"),{list:window.todayDeals},{merge:true});
-  window.renderTodayBestDealsUI();window.renderAdminTodayDeals();showToast("Deal Deleted!");
+  window.renderTodayBestDealsUI();window.renderAdminTodayDeals();
+  try{
+    await setDoc(doc(db,SETTINGS_COL,"today_deals"),{list:window.todayDeals});
+    showToast("🗑️ Deal Deleted!");
+  }catch(e){showToast("Error deleting deal.");}
 };
 window.adminConvertDealText=async()=>{
   const input=document.getElementById("adminTestDealInput")?.value.trim(),convertOpt=document.getElementById("adminConvertOptionSelect")?.value||"convert_only";
@@ -2100,21 +2146,29 @@ function renderExploreBrandsUI(){
   const ringMap={diwali:"border-orange-300/80 shadow-[0_4px_14px_rgba(251,146,60,0.16)]",chhath:"border-yellow-300/80 shadow-[0_4px_14px_rgba(250,204,21,0.16)]",navratri:"border-red-300/80 shadow-[0_4px_14px_rgba(248,113,113,0.16)]",janmashtami:"border-blue-300/80 shadow-[0_4px_14px_rgba(96,165,250,0.16)]",newyear:"border-purple-300/80 shadow-[0_4px_14px_rgba(192,132,252,0.16)]"};
   const ringCls=ringMap[window.APP_FESTIVAL_THEME]||"border-gray-200/90";
   g.innerHTML=indexedBrands.map(({b,idx})=>{
-    const btn=`<button onclick="shareExploreBrand('${idx}')" class="text-white bg-indigo-600 hover:bg-indigo-700 py-1.5 px-2.5 rounded-xl w-full transition shadow-sm flex items-center justify-center gap-1.5 mt-2 active:scale-95"><i class="fa-solid fa-share-nodes text-[9.5px]"></i><span class="text-[10px] font-black tracking-wide">Share Link</span></button>`;
+    const btn=`<div class="grid grid-cols-2 gap-1.5 w-full mt-2"><button onclick="copyExploreBrandLink('${idx}')" class="text-slate-700 bg-slate-100 hover:bg-slate-200 border border-slate-200 py-1.5 px-1.5 rounded-xl transition flex items-center justify-center gap-1 active:scale-95"><i class="fa-regular fa-copy text-[9px]"></i><span class="text-[9.5px] font-extrabold">Copy</span></button><button onclick="shareExploreBrand('${idx}')" class="text-white bg-indigo-600 hover:bg-indigo-700 py-1.5 px-1.5 rounded-xl transition shadow-sm flex items-center justify-center gap-1 active:scale-95"><i class="fa-solid fa-share-nodes text-[9px]"></i><span class="text-[9.5px] font-black">Share</span></button></div>`;
     return `<div class="brand-card-pro bg-white rounded-2xl border ${ringCls} p-2.5 flex flex-col items-center relative shadow-2xs"><div class="w-full flex items-center justify-between gap-1 mb-1.5 min-h-[20px]"><span class="bg-slate-100 text-slate-700 text-[7.5px] font-black px-1.5 py-0.5 rounded-md uppercase tracking-wider">SHRAYNEX</span>${b.badge?`<span class="bg-gradient-to-r from-emerald-500 to-teal-600 text-white text-[8.5px] font-black px-2 py-0.5 rounded-full shadow-sm border border-emerald-400/30 whitespace-nowrap flex items-center gap-0.5"><i class="fa-solid fa-bolt text-yellow-300 text-[8px]"></i>${escapeHtml(b.badge)}</span>`:'<span></span>'}</div><a href="javascript:void(0)" onclick="triggerBrandRedirectByIdx(${idx})" class="w-16 h-16 rounded-2xl bg-gray-50 border border-gray-100 p-2 flex items-center justify-center overflow-hidden hover:scale-105 transition-transform"><img src="${escapeHtml(b.img)}" loading="lazy" decoding="async" class="w-full h-full object-contain mix-blend-multiply" onerror="handleImageError(this)"></a><a href="javascript:void(0)" onclick="triggerBrandRedirectByIdx(${idx})" class="text-[11px] font-extrabold text-gray-900 truncate w-full text-center mt-2 hover:text-primary transition-colors">${escapeHtml(b.title)}</a>${btn}</div>`;
   }).join('');
   renderMakeLinksPartnerSlider();
   if(typeof window.renderReportUI==='function')window.renderReportUI();
 }
-window.shareExploreBrand=async(i)=>{
+window.copyExploreBrandLink=(i)=>{
   const b=window.exploreBrands[i];if(!b)return;
-  showToast("Generating your SHRAYNEX Profit Link...");
-  const affiliateUrl=await window.convertDealViaShraynex(window.resolveBrandTargetUrl(b));
+  const affiliateUrl=window.resolveBrandTargetUrl(b);
+  window.copyGenericText(affiliateUrl,`✅ ${b.title} Link Copied!`);
+  window.recordPartnerActivity(b.title,"share",b.img);
+};
+window.shareExploreBrand=(i)=>{
+  const b=window.exploreBrands[i];if(!b)return;
+  const affiliateUrl=window.resolveBrandTargetUrl(b);
   const t=`🔥 Best Deal via SHRAYNEX!\n🛍️ Shop from ${b.title} & save:\n👉 Buy here & save: ${affiliateUrl}`;
-  try{
-    if(navigator.share){await navigator.share({title:`${b.title} - SHRAYNEX`,text:t});window.recordPartnerActivity(b.title,"share",b.img);}
-    else{window.copyGenericText(t,"✅ SHRAYNEX Profit Link Copied!");window.recordPartnerActivity(b.title,"share",b.img);}
-  }catch(e){}
+  window.recordPartnerActivity(b.title,"share",b.img);
+  if(navigator.share){
+    navigator.share({title:`${b.title} - SHRAYNEX`,text:t,url:affiliateUrl}).catch(()=>{});
+  }else{
+    window.copyGenericText(t,`✅ ${b.title} Share Link Copied!`);
+    window.open(`https://wa.me/?text=${encodeURIComponent(t)}`,"_blank");
+  }
 };
 let makeLinksSliderTimer=null;
 function renderMakeLinksPartnerSlider(){
