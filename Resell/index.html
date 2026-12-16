@@ -1191,7 +1191,7 @@ View SHRAYNEX PARTNERS <i class="fa-solid fa-arrow-right text-[10px]"></i>
 </div>
 <input id="newDealLink" type="text" placeholder="Product / Affiliate Link URL (Required)" class="bg-[#0a0a0a] border border-[#333] text-white text-xs p-3 rounded-xl outline-none focus:border-[#00e676]">
 <input id="newDealBrand" type="text" placeholder="Brand Name (Optional, e.g. Flipkart)" class="bg-[#0a0a0a] border border-[#333] text-white text-xs p-3 rounded-xl outline-none focus:border-[#00e676]">
-<input id="newDealPrice" type="text" placeholder="Starting Price (Optional, e.g. ₹243)" class="bg-[#0a0a0a] border border-[#333] text-white text-xs p-3 rounded-xl outline-none focus:border-[#00e676]">
+<input id="newDealPrice" type="text" value="₹" oninput="if(this.value&&!this.value.startsWith('₹'))this.value='₹'+this.value.replace(/^₹+/, '');" placeholder="Starting Price (e.g. ₹243)" class="bg-[#0a0a0a] border border-[#333] text-white text-xs p-3 rounded-xl outline-none focus:border-[#00e676]">
 <input id="newDealProfit" type="text" placeholder="Profit (e.g. Upto 8% Profit)" class="bg-[#0a0a0a] border border-[#333] text-white text-xs p-3 rounded-xl outline-none focus:border-[#00e676]">
 <input id="newDealTimer" type="text" placeholder="Deal Timer (e.g. 15 or 15:30 hrs, Optional)" class="bg-[#0a0a0a] border border-[#333] text-white text-xs p-3 rounded-xl outline-none focus:border-[#00e676]">
 </div>
@@ -1969,7 +1969,9 @@ const isLarge=window.todayDealsLayout==="large";
 grid.className=isLarge?"grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5":"grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2.5 sm:gap-3";
 grid.innerHTML=filtered.map(({b:d,idx})=>{
 const brand=escapeHtml(d.brand||"SHRAYNEX");
-const price=escapeHtml(d.price||"Best Price");
+const rawP=String(d.price||"").trim();
+const fmtP=(!rawP||rawP==="₹"||/^best price$/i.test(rawP))?"Best Price":(rawP.startsWith("₹")?rawP:`₹${rawP}`);
+const price=escapeHtml(fmtP);
 const profit=escapeHtml(d.profitText||"Upto 8% Profit");
 const hasImg=!!(d.img&&d.img.trim());
 const imgHtml=hasImg?`<img src="${escapeHtml(d.img)}" class="w-full h-auto block group-hover:scale-[1.02] transition duration-300" onerror="this.style.display='none'">`:`<div class="h-28 w-full bg-gradient-to-br from-blue-600 via-indigo-600 to-sky-500 flex items-center justify-center text-white text-center px-2"><p class="font-black text-sm">${brand}</p></div>`;
@@ -1982,11 +1984,11 @@ ${d.timerEndAt&&Number(d.timerEndAt)>Date.now()?`<div class="today-deal-timer ab
 <div class="p-2.5 space-y-2 bg-white flex-1 flex flex-col justify-between">
 <div class="grid grid-cols-2 gap-1.5 text-center border-y border-gray-100 py-1.5 items-center">
 <div class="border-r border-gray-100 pr-1 min-w-0">
-<p class="text-[8px] font-bold text-gray-400 uppercase tracking-wider">FROM</p>
+<p class="text-[7.5px] sm:text-[8px] font-bold text-gray-400 uppercase tracking-wider leading-tight">Starting From</p>
 <p class="text-[10.5px] sm:text-xs font-black text-gray-900 mt-0.5 whitespace-normal break-words leading-tight">${price}</p>
 </div>
 <div class="pl-1 min-w-0">
-<p class="text-[8px] font-bold text-gray-400 uppercase tracking-wider">EARN</p>
+<p class="text-[7.5px] sm:text-[8px] font-bold text-gray-400 uppercase tracking-wider leading-tight">PER SALE YOU EARN</p>
 <p class="text-[10.5px] sm:text-xs font-black text-emerald-700 mt-0.5 whitespace-normal break-words leading-tight">${profit}</p>
 </div>
 </div>
@@ -2057,7 +2059,8 @@ window.addAdminTodayDeal=async()=>{
 const rawBrand=(document.getElementById("newDealBrand")?.value||"").trim();
 const rawLink=(document.getElementById("newDealLink")?.value||"").trim();
 const img=window._pendingTodayDealImgDataUrl||"";
-const price=(document.getElementById("newDealPrice")?.value||"").trim()||"Best Price";
+const rawPr=(document.getElementById("newDealPrice")?.value||"").trim();
+const price=(!rawPr||rawPr==="₹"||/^best price$/i.test(rawPr))?"Best Price":(rawPr.startsWith("₹")?rawPr:`₹${rawPr}`);
 const profitText=(document.getElementById("newDealProfit")?.value||"").trim()||"Upto 8% Profit";
 const timerMs=window.parseDealTimerMs(document.getElementById("newDealTimer")?.value||"");
 const timerEndAt=timerMs>0?(Date.now()+timerMs):0;
@@ -2068,7 +2071,8 @@ let finalLink=rawLink;
 try{finalLink=await window.convertDealViaShraynex(rawLink);}catch(e){}
 window.todayDeals=[{title:"",brand,link:finalLink,img,price,profitText,timerEndAt,createdAt:Date.now()},...(window.todayDeals||[])];
 await setDoc(doc(db,SETTINGS_COL,"today_deals"),{list:window.todayDeals},{merge:true});
-['newDealBrand','newDealLink','newDealPrice','newDealProfit','newDealTimer','newDealImgFile'].forEach(id=>{const el=document.getElementById(id);if(el)el.value='';});
+['newDealBrand','newDealLink','newDealProfit','newDealTimer','newDealImgFile'].forEach(id=>{const el=document.getElementById(id);if(el)el.value='';});
+const npEl=document.getElementById('newDealPrice');if(npEl)npEl.value='₹';
 window._pendingTodayDealImgDataUrl="";
 const fnEl=document.getElementById("newDealImgFileName"),pvEl=document.getElementById("newDealImgPreview");
 if(fnEl)fnEl.innerText="Full-size auto fit";if(pvEl){pvEl.src="";pvEl.classList.add("hidden");}
