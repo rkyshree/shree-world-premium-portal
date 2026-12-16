@@ -1,0 +1,1476 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Shraynex Tools - AI Prompts | Free Invoice Generator & PDF Editor & ATS Resume</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/qrcode@1.5.3/build/qrcode.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Outfit:wght@600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+      overflow-x: hidden;
+    }
+    h1, h2, h3, .font-display {
+      font-family: 'Outfit', 'Inter', sans-serif;
+    }
+    .hero-bg {
+      background: linear-gradient(135deg, #eff6ff 0%, #ffffff 55%, #eef2ff 100%);
+    }
+    .tool-card {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
+    }
+    .tool-card:hover {
+      transform: translateY(-3px);
+      border-color: #3b82f6;
+      box-shadow: 0 12px 24px -8px rgba(37, 99, 235, 0.18);
+    }
+    @keyframes marqueeScroll {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(-50%); }
+    }
+    .marquee-track {
+      display: flex;
+      width: max-content;
+      animation: marqueeScroll 32s linear infinite;
+    }
+    .marquee-track:hover {
+      animation-play-state: paused;
+    }
+    @media print {
+      body * { visibility: hidden !important; }
+      #print-area, #print-area * { visibility: visible !important; }
+      #print-area {
+        position: fixed !important;
+        left: 0 !important;
+        top: 0 !important;
+        width: 100% !important;
+        background: #ffffff !important;
+        color: #000000 !important;
+        padding: 16px !important;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- ==================== TOP NAVBAR ==================== -->
+  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+      <a href="#home" class="flex items-center gap-2.5 shrink-0">
+        <div class="w-9 h-9 rounded-xl bg-blue-600 text-white flex items-center justify-center font-display font-black text-lg shadow">
+          S
+        </div>
+        <span class="font-display font-extrabold text-xl text-slate-900">Shraynex <span class="text-blue-600">Tools</span></span>
+      </a>
+
+      <nav class="hidden lg:flex items-center gap-6 text-sm font-semibold text-slate-700">
+        <a href="#home" class="hover:text-blue-600 transition">Home</a>
+        <a href="#popular-tools" class="hover:text-blue-600 transition">Free Tools</a>
+        <button data-tool="computer-lab" class="quick-open hover:text-blue-600 transition cursor-pointer">Online Computer Courses</button>
+        <button data-tool="latest-jobs" class="quick-open hover:text-blue-600 transition cursor-pointer">Latest Job</button>
+        <a href="#download-app" class="hover:text-blue-600 transition">Download App</a>
+      </nav>
+
+      <div class="flex items-center gap-2">
+        <button data-tool="pdf-editor" class="quick-open bg-blue-600 hover:bg-blue-700 text-white text-xs sm:text-sm font-bold px-4 py-2 rounded-xl shadow cursor-pointer transition">
+          PDF Editor
+        </button>
+        <button id="mobile-btn" class="lg:hidden p-2 rounded-lg border border-slate-200 text-slate-700" aria-label="Menu">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Menu -->
+    <div id="mobile-menu" class="hidden lg:hidden bg-white border-b border-slate-200 px-4 py-3 space-y-2 text-sm font-semibold text-slate-700">
+      <a href="#home" class="block py-1 mobile-link">Home</a>
+      <a href="#popular-tools" class="block py-1 mobile-link">Free Tools</a>
+      <button data-tool="computer-lab" class="quick-open block py-1 mobile-link text-left w-full">Online Computer Courses</button>
+      <button data-tool="latest-jobs" class="quick-open block py-1 mobile-link text-left w-full">Latest Job</button>
+      <a href="#download-app" class="block py-1 mobile-link">Download App</a>
+    </div>
+  </header>
+
+  <!-- ==================== HERO SECTION ==================== -->
+  <section id="home" class="hero-bg border-b border-slate-200 py-12 sm:py-16 px-4 sm:px-6">
+    <div class="max-w-6xl mx-auto text-center space-y-6">
+      <span class="inline-block px-4 py-1 rounded-full bg-blue-100 text-blue-700 text-xs font-bold uppercase tracking-wider">
+        Useful 100% Free Tools
+      </span>
+      <h1 class="font-display text-3xl sm:text-5xl font-black text-slate-900">
+        Shraynex Tools for <span class="text-blue-600">Smart Person</span>
+      </h1>
+      <p class="text-slate-600 max-w-2xl mx-auto text-sm sm:text-base">
+        All-in-one free online PDF Editor, Passport Photo Maker, ATS Resume Builder, GST Invoice Generator, Marriage Biodata Maker, Typing Master, and Government Portal Links.
+      </p>
+
+      <!-- Search Bar -->
+      <div class="max-w-xl mx-auto">
+        <div class="relative">
+          <input id="tool-search" type="text" placeholder="Search tools (Passport Photo, PDF Editor, Resume, Biodata, QR...)" class="w-full rounded-2xl bg-white border-2 border-slate-200 px-5 py-3.5 pl-11 text-sm text-slate-800 focus:outline-none focus:border-blue-500 shadow-sm" />
+          <span class="absolute left-4 top-3.5 text-slate-400">🔍</span>
+        </div>
+      </div>
+
+      <!-- Quick Pill Links (like ShardaTool top bar) -->
+      <div class="flex flex-wrap justify-center gap-2 max-w-4xl mx-auto pt-1">
+        <button data-tool="passport" class="quick-open px-3 py-1.5 rounded-full bg-white border border-slate-200 hover:border-blue-500 text-xs font-semibold text-slate-700 cursor-pointer">Passport Photo Maker</button>
+        <button data-tool="img-compress" class="quick-open px-3 py-1.5 rounded-full bg-white border border-slate-200 hover:border-blue-500 text-xs font-semibold text-slate-700 cursor-pointer">Image Size Resizer</button>
+        <button data-tool="resume" class="quick-open px-3 py-1.5 rounded-full bg-white border border-slate-200 hover:border-blue-500 text-xs font-semibold text-slate-700 cursor-pointer">Resume Maker</button>
+        <button data-tool="age" class="quick-open px-3 py-1.5 rounded-full bg-white border border-slate-200 hover:border-blue-500 text-xs font-semibold text-slate-700 cursor-pointer">Age Calculator</button>
+        <button data-tool="pdf-editor" class="quick-open px-3 py-1.5 rounded-full bg-white border border-slate-200 hover:border-blue-500 text-xs font-semibold text-slate-700 cursor-pointer">PDF Editor</button>
+        <button data-tool="qr" class="quick-open px-3 py-1.5 rounded-full bg-white border border-slate-200 hover:border-blue-500 text-xs font-semibold text-slate-700 cursor-pointer">QR Generator</button>
+        <button data-tool="ai-prompts" class="quick-open px-3 py-1.5 rounded-full bg-white border border-slate-200 hover:border-blue-500 text-xs font-semibold text-slate-700 cursor-pointer">AI Prompt</button>
+        <button data-tool="pdf-compress" class="quick-open px-3 py-1.5 rounded-full bg-white border border-slate-200 hover:border-blue-500 text-xs font-semibold text-slate-700 cursor-pointer">PDF Compressor</button>
+        <button data-tool="biodata" class="quick-open px-3 py-1.5 rounded-full bg-white border border-slate-200 hover:border-blue-500 text-xs font-semibold text-slate-700 cursor-pointer">Biodata Maker</button>
+        <button data-tool="invoice" class="quick-open px-3 py-1.5 rounded-full bg-white border border-slate-200 hover:border-blue-500 text-xs font-semibold text-slate-700 cursor-pointer">Invoice Generator</button>
+        <button data-tool="up-books" class="quick-open px-3 py-1.5 rounded-full bg-amber-50 border border-amber-300 hover:border-blue-500 text-xs font-bold text-amber-800 cursor-pointer">📚 UP Board Books (1-10)</button>
+        <button data-tool="latest-jobs" class="quick-open px-3 py-1.5 rounded-full bg-rose-50 border border-rose-300 hover:border-blue-500 text-xs font-bold text-rose-800 cursor-pointer">📢 Sarkari Result & Jobs</button>
+        <button data-tool="marks-calc" class="quick-open px-3 py-1.5 rounded-full bg-emerald-50 border border-emerald-300 hover:border-blue-500 text-xs font-bold text-emerald-800 cursor-pointer">🎓 Marks % & CGPA</button>
+      </div>
+
+
+    </div>
+  </section>
+
+  <!-- ==================== OUR PREMIUM FREE TOOLS MARQUEE ==================== -->
+  <section class="bg-blue-700 text-white py-4 overflow-hidden border-b border-blue-800">
+    <div class="max-w-7xl mx-auto px-4 mb-2 text-center text-xs font-extrabold tracking-widest uppercase text-blue-100">
+      OUR PREMIUM FREE TOOLS
+    </div>
+    <div class="marquee-track gap-3 px-4">
+      <button data-tool="pdf-editor" class="quick-open bg-white/15 hover:bg-white/25 px-4 py-1.5 rounded-full text-xs font-bold cursor-pointer">Edit PDF</button>
+      <button data-tool="resume" class="quick-open bg-white/15 hover:bg-white/25 px-4 py-1.5 rounded-full text-xs font-bold cursor-pointer">Free Resume Maker</button>
+      <button data-tool="typing" class="quick-open bg-white/15 hover:bg-white/25 px-4 py-1.5 rounded-full text-xs font-bold cursor-pointer">Shraynex Typing Master</button>
+      <button data-tool="pdf-to-img" class="quick-open bg-white/15 hover:bg-white/25 px-4 py-1.5 rounded-full text-xs font-bold cursor-pointer">PDF to Text / Image</button>
+      <button data-tool="calendar" class="quick-open bg-white/15 hover:bg-white/25 px-4 py-1.5 rounded-full text-xs font-bold cursor-pointer">Calendar Maker</button>
+      <button data-tool="letterhead" class="quick-open bg-white/15 hover:bg-white/25 px-4 py-1.5 rounded-full text-xs font-bold cursor-pointer">Letterhead Maker</button>
+      <button data-tool="idcard" class="quick-open bg-white/15 hover:bg-white/25 px-4 py-1.5 rounded-full text-xs font-bold cursor-pointer">ID Card Maker</button>
+      <button data-tool="ai-prompts" class="quick-open bg-white/15 hover:bg-white/25 px-4 py-1.5 rounded-full text-xs font-bold cursor-pointer">AI Image Prompts</button>
+      <button data-tool="meta-glasses" class="quick-open bg-white/15 hover:bg-white/25 px-4 py-1.5 rounded-full text-xs font-bold cursor-pointer">Meta Glasses Converter</button>
+      <button data-tool="wedding-card" class="quick-open bg-white/15 hover:bg-white/25 px-4 py-1.5 rounded-full text-xs font-bold cursor-pointer">Animated Wedding Cards</button>
+      <button data-tool="passport" class="quick-open bg-white/15 hover:bg-white/25 px-4 py-1.5 rounded-full text-xs font-bold cursor-pointer">Passport Photo</button>
+      <button data-tool="qr" class="quick-open bg-white/15 hover:bg-white/25 px-4 py-1.5 rounded-full text-xs font-bold cursor-pointer">QR Code Generator</button>
+      <button data-tool="computer-lab" class="quick-open bg-white/15 hover:bg-white/25 px-4 py-1.5 rounded-full text-xs font-bold cursor-pointer">Shraynex Learn</button>
+      <button data-tool="biodata" class="quick-open bg-white/15 hover:bg-white/25 px-4 py-1.5 rounded-full text-xs font-bold cursor-pointer">BioData Maker</button>
+      <button data-tool="age" class="quick-open bg-white/15 hover:bg-white/25 px-4 py-1.5 rounded-full text-xs font-bold cursor-pointer">Age Calculator</button>
+      <button data-tool="pdf-compress" class="quick-open bg-white/15 hover:bg-white/25 px-4 py-1.5 rounded-full text-xs font-bold cursor-pointer">PDF Compressor</button>
+      <!-- Duplicate for seamless loop -->
+      <button data-tool="pdf-editor" class="quick-open bg-white/15 hover:bg-white/25 px-4 py-1.5 rounded-full text-xs font-bold cursor-pointer">Edit PDF</button>
+      <button data-tool="resume" class="quick-open bg-white/15 hover:bg-white/25 px-4 py-1.5 rounded-full text-xs font-bold cursor-pointer">Free Resume Maker</button>
+      <button data-tool="typing" class="quick-open bg-white/15 hover:bg-white/25 px-4 py-1.5 rounded-full text-xs font-bold cursor-pointer">Shraynex Typing Master</button>
+      <button data-tool="passport" class="quick-open bg-white/15 hover:bg-white/25 px-4 py-1.5 rounded-full text-xs font-bold cursor-pointer">Passport Photo</button>
+    </div>
+  </section>
+
+  <!-- ==================== POPULAR TOOLS SECTIONS ==================== -->
+  <main id="popular-tools" class="max-w-7xl mx-auto w-full px-4 sm:px-6 py-12 space-y-12">
+    <div class="text-center space-y-2">
+      <h2 class="font-display text-2xl sm:text-4xl font-black text-slate-900">Popular Tools</h2>
+      <p class="text-slate-600 text-sm sm:text-base">Everything you need to manage your documents, images, and portal links.</p>
+    </div>
+
+    <!-- Category Sections Rendered Here -->
+    <div id="sections-container" class="space-y-12"></div>
+    <p id="no-results" class="hidden text-center text-slate-500 py-8 font-semibold">No matching tools found.</p>
+
+    <!-- ==================== SARKARI RESULT & UP BOARD STUDENT HUB ==================== -->
+    <section id="sarkari-student-hub" class="space-y-6 pt-4">
+      <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 pb-3">
+        <div>
+          <h2 class="font-display text-2xl font-black text-slate-900">Sarkari Result, Jobs &amp; UP Board Free Books (1st–10th)</h2>
+          <p class="text-xs text-slate-600">100% Free official links &amp; study tools for students.</p>
+        </div>
+        <button data-tool="up-books" class="quick-open bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold px-4 py-2 rounded-xl cursor-pointer">📚 Open Class 1–10 Books</button>
+      </div>
+
+      <div class="grid md:grid-cols-3 gap-5">
+        <div class="tool-card rounded-2xl p-5 space-y-3 border-t-4 border-t-rose-600">
+          <h3 class="font-display font-bold text-rose-700 text-base">📢 Latest Sarkari Jobs</h3>
+          <ul class="text-xs text-slate-700 space-y-2 font-medium">
+            <li><a href="https://ssc.gov.in/" target="_blank" rel="noopener noreferrer" class="text-blue-600 hover:underline">→ SSC CGL / CHSL / GD Constable Portal</a></li>
+            <li><a href="https://uppbpb.gov.in/" target="_blank" rel="noopener noreferrer" class="text-blue-600 hover:underline">→ UP Police Recruitment (UPPRPB)</a></li>
+            <li><a href="https://upsssc.gov.in/" target="_blank" rel="noopener noreferrer" class="text-blue-600 hover:underline">→ UPSSSC PET, Lekhpal &amp; VDO</a></li>
+            <li><a href="https://uppsc.up.nic.in/" target="_blank" rel="noopener noreferrer" class="text-blue-600 hover:underline">→ UPPSC PCS &amp; RO/ARO Official</a></li>
+            <li><a href="https://www.rrbcdg.gov.in/" target="_blank" rel="noopener noreferrer" class="text-blue-600 hover:underline">→ Railway RRB NTPC / Group D</a></li>
+            <li><a href="https://joinindianarmy.nic.in/" target="_blank" rel="noopener noreferrer" class="text-blue-600 hover:underline">→ Indian Army Agniveer Bharti</a></li>
+          </ul>
+        </div>
+
+        <div class="tool-card rounded-2xl p-5 space-y-3 border-t-4 border-t-emerald-600">
+          <h3 class="font-display font-bold text-emerald-700 text-base">🎓 Sarkari Result &amp; Scholarship</h3>
+          <ul class="text-xs text-slate-700 space-y-2 font-medium">
+            <li><a href="https://results.upmsp.edu.in/" target="_blank" rel="noopener noreferrer" class="text-blue-600 hover:underline">→ UP Board 10th &amp; 12th Result (UPMSP)</a></li>
+            <li><a href="https://scholarship.up.gov.in/" target="_blank" rel="noopener noreferrer" class="text-blue-600 hover:underline">→ UP Scholarship Registration &amp; Status</a></li>
+            <li><a href="https://pfms.nic.in/" target="_blank" rel="noopener noreferrer" class="text-blue-600 hover:underline">→ PFMS Scholarship Payment Status</a></li>
+            <li><a href="https://www.nta.ac.in/" target="_blank" rel="noopener noreferrer" class="text-blue-600 hover:underline">→ NTA JEE / NEET / CUET Admit Card</a></li>
+            <li><a href="https://student.nielit.gov.in/" target="_blank" rel="noopener noreferrer" class="text-blue-600 hover:underline">→ NIELIT CCC / O-Level Admit Card &amp; Result</a></li>
+          </ul>
+        </div>
+
+        <div class="tool-card rounded-2xl p-5 space-y-3 border-t-4 border-t-amber-500">
+          <h3 class="font-display font-bold text-amber-700 text-base">📚 UP Board Books (Class 1–10)</h3>
+          <p class="text-xs text-slate-600">Hindi, English, Maths, Science, Social Science, Sanskrit &amp; Computer free PDF books.</p>
+          <div class="grid grid-cols-5 gap-1.5 pt-1">
+            <button data-tool="up-books" data-cls="1" class="up-cls-jump bg-amber-50 hover:bg-amber-100 border border-amber-200 text-amber-900 font-bold text-xs py-1.5 rounded-lg cursor-pointer">1</button>
+            <button data-tool="up-books" data-cls="2" class="up-cls-jump bg-amber-50 hover:bg-amber-100 border border-amber-200 text-amber-900 font-bold text-xs py-1.5 rounded-lg cursor-pointer">2</button>
+            <button data-tool="up-books" data-cls="3" class="up-cls-jump bg-amber-50 hover:bg-amber-100 border border-amber-200 text-amber-900 font-bold text-xs py-1.5 rounded-lg cursor-pointer">3</button>
+            <button data-tool="up-books" data-cls="4" class="up-cls-jump bg-amber-50 hover:bg-amber-100 border border-amber-200 text-amber-900 font-bold text-xs py-1.5 rounded-lg cursor-pointer">4</button>
+            <button data-tool="up-books" data-cls="5" class="up-cls-jump bg-amber-50 hover:bg-amber-100 border border-amber-200 text-amber-900 font-bold text-xs py-1.5 rounded-lg cursor-pointer">5</button>
+            <button data-tool="up-books" data-cls="6" class="up-cls-jump bg-amber-50 hover:bg-amber-100 border border-amber-200 text-amber-900 font-bold text-xs py-1.5 rounded-lg cursor-pointer">6</button>
+            <button data-tool="up-books" data-cls="7" class="up-cls-jump bg-amber-50 hover:bg-amber-100 border border-amber-200 text-amber-900 font-bold text-xs py-1.5 rounded-lg cursor-pointer">7</button>
+            <button data-tool="up-books" data-cls="8" class="up-cls-jump bg-amber-50 hover:bg-amber-100 border border-amber-200 text-amber-900 font-bold text-xs py-1.5 rounded-lg cursor-pointer">8</button>
+            <button data-tool="up-books" data-cls="9" class="up-cls-jump bg-amber-50 hover:bg-amber-100 border border-amber-200 text-amber-900 font-bold text-xs py-1.5 rounded-lg cursor-pointer">9</button>
+            <button data-tool="up-books" data-cls="10" class="up-cls-jump bg-amber-50 hover:bg-amber-100 border border-amber-200 text-amber-900 font-bold text-xs py-1.5 rounded-lg cursor-pointer">10</button>
+          </div>
+          <div class="text-xs space-y-1 pt-1">
+            <a href="https://ncert.nic.in/textbook.php" target="_blank" rel="noopener noreferrer" class="block text-blue-600 hover:underline">→ Official NCERT Free E-Books</a>
+            <a href="https://upmsp.edu.in/Board_Syllabus.aspx" target="_blank" rel="noopener noreferrer" class="block text-blue-600 hover:underline">→ Official UPMSP Syllabus &amp; Model Papers</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== PORTAL SERVICES ==================== -->
+    <section id="portal-services" class="space-y-5 pt-4">
+      <div class="flex items-center gap-2.5 border-b-2 border-dashed border-slate-300 pb-3">
+        <span class="text-2xl text-blue-900">🌐</span>
+        <h2 class="font-display text-2xl font-black text-slate-800">Portal Services</h2>
+      </div>
+      <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4">
+        <button data-portal="aadhaar" class="portal-open tool-card rounded-2xl p-5 border-t-4 border-t-[#0a3678] flex flex-col items-center justify-center text-center gap-3 cursor-pointer min-h-[145px]">
+          <div class="w-12 h-12 rounded-xl bg-amber-50 border border-amber-200 flex items-center justify-center text-2xl">🪪</div>
+          <div class="font-display font-bold text-sm text-slate-800">Aadhaar Information (UIDAI)</div>
+        </button>
+        <button data-portal="pan" class="portal-open tool-card rounded-2xl p-5 border-t-4 border-t-[#0a3678] flex flex-col items-center justify-center text-center gap-3 cursor-pointer min-h-[145px]">
+          <div class="w-12 h-12 rounded-xl bg-pink-50 border border-pink-200 flex items-center justify-center text-2xl">💳</div>
+          <div class="font-display font-bold text-sm text-slate-800">PAN Card Service</div>
+        </button>
+        <button data-portal="voter" class="portal-open tool-card rounded-2xl p-5 border-t-4 border-t-[#0a3678] flex flex-col items-center justify-center text-center gap-3 cursor-pointer min-h-[145px]">
+          <div class="w-12 h-12 rounded-xl bg-slate-900 text-white flex items-center justify-center text-2xl">🗳️</div>
+          <div class="font-display font-bold text-sm text-slate-800">Voter ID Correction (NVSP)</div>
+        </button>
+        <button data-portal="ayushman" class="portal-open tool-card rounded-2xl p-5 border-t-4 border-t-[#0a3678] flex flex-col items-center justify-center text-center gap-3 cursor-pointer min-h-[145px]">
+          <div class="w-12 h-12 rounded-xl bg-emerald-50 border border-emerald-200 flex items-center justify-center text-2xl">🏥</div>
+          <div class="font-display font-bold text-sm text-slate-800">Ayushman Bharat (PM-JAY)</div>
+        </button>
+        <button data-portal="dl" class="portal-open tool-card rounded-2xl p-5 border-t-4 border-t-[#0a3678] flex flex-col items-center justify-center text-center gap-3 cursor-pointer min-h-[145px]">
+          <div class="w-12 h-12 rounded-xl bg-sky-50 border border-sky-200 flex items-center justify-center text-2xl">🚗</div>
+          <div class="font-display font-bold text-sm text-slate-800">Driving Licence Service</div>
+        </button>
+        <button data-portal="rc" class="portal-open tool-card rounded-2xl p-5 border-t-4 border-t-[#0a3678] flex flex-col items-center justify-center text-center gap-3 cursor-pointer min-h-[145px]">
+          <div class="w-12 h-12 rounded-xl bg-slate-100 border border-slate-200 flex items-center justify-center text-2xl">📋</div>
+          <div class="font-display font-bold text-sm text-slate-800">RC Service (Registration)</div>
+        </button>
+        <button data-portal="serviceplus" class="portal-open tool-card rounded-2xl p-5 border-t-4 border-t-[#0a3678] flex flex-col items-center justify-center text-center gap-3 cursor-pointer min-h-[145px]">
+          <div class="w-12 h-12 rounded-xl bg-red-50 border border-red-200 flex items-center justify-center text-2xl">🏛️</div>
+          <div class="font-display font-bold text-sm text-slate-800">Service Plus (State Portals)</div>
+        </button>
+      </div>
+    </section>
+  </main>
+
+  <!-- ==================== OUR VISION ==================== -->
+  <section class="bg-blue-900 text-white py-14 px-4 sm:px-6">
+    <div class="max-w-5xl mx-auto text-center space-y-5">
+      <span class="text-xs font-bold uppercase tracking-widest text-blue-200">OUR VISION</span>
+      <h2 class="font-display text-3xl sm:text-4xl font-black">Democratizing Digital Tools for Everyone.</h2>
+      <p class="text-blue-100 text-sm sm:text-base max-w-3xl mx-auto leading-relaxed">
+        Welcome to Shraynex Tools. In a digital world where premium features are often hidden behind expensive paywalls, we believe in free access. Whether you are a student, a job seeker, or a business owner, we bring premium web utilities directly to your browser at ₹0.
+      </p>
+      <div class="flex flex-wrap justify-center gap-4 pt-2 text-xs font-bold">
+        <span class="bg-white/15 px-4 py-2 rounded-full">✓ 100% Free Forever</span>
+        <span class="bg-white/15 px-4 py-2 rounded-full">🔒 Private &amp; Secure</span>
+        <span class="bg-white/15 px-4 py-2 rounded-full">⚡ Fast Processing</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== OUR ECOSYSTEM ==================== -->
+  <section class="max-w-7xl mx-auto w-full px-4 sm:px-6 py-12 space-y-6">
+    <div class="text-center space-y-2">
+      <h2 class="font-display text-2xl sm:text-3xl font-black text-slate-900">Our Ecosystem</h2>
+      <p class="text-sm text-slate-600">Explore our trusted network of educational and professional utility platforms.</p>
+    </div>
+    <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-5">
+      <a href="https://www.rkyshree.in" target="_blank" rel="noopener noreferrer" class="tool-card rounded-2xl p-5 space-y-2">
+        <h3 class="font-display font-bold text-slate-900">Shraynex Portal</h3>
+        <p class="text-xs text-slate-600">Financial calculators, Share Market guides &amp; digital services.</p>
+        <span class="text-xs font-bold text-blue-600 inline-block pt-1">Explore Portal →</span>
+      </a>
+      <a href="https://www.rkyshree.in/Resell" target="_blank" rel="noopener noreferrer" class="tool-card rounded-2xl p-5 space-y-2">
+        <h3 class="font-display font-bold text-slate-900">Shraynex Resell</h3>
+        <p class="text-xs text-slate-600">Zero-investment reselling, profit tracking &amp; UPI payouts.</p>
+        <span class="text-xs font-bold text-blue-600 inline-block pt-1">Start Reselling →</span>
+      </a>
+      <a href="https://www.rkyshree.in/growth" target="_blank" rel="noopener noreferrer" class="tool-card rounded-2xl p-5 space-y-2">
+        <h3 class="font-display font-bold text-slate-900">GrowthHub</h3>
+        <p class="text-xs text-slate-600">Social media growth &amp; digital marketing panel.</p>
+        <span class="text-xs font-bold text-blue-600 inline-block pt-1">Check Updates →</span>
+      </a>
+      <a href="https://www.rkyshree.in/Edvynox" target="_blank" rel="noopener noreferrer" class="tool-card rounded-2xl p-5 space-y-2">
+        <h3 class="font-display font-bold text-slate-900">Edvynox</h3>
+        <p class="text-xs text-slate-600">Custom web development &amp; digital solutions.</p>
+        <span class="text-xs font-bold text-blue-600 inline-block pt-1">View Solutions →</span>
+      </a>
+    </div>
+  </section>
+
+  <!-- ==================== WHY CHOOSE SHRAYNEX TOOLS ==================== -->
+  <section class="bg-white border-y border-slate-200 py-12 px-4 sm:px-6">
+    <div class="max-w-6xl mx-auto space-y-8">
+      <div class="text-center space-y-1">
+        <h2 class="font-display text-2xl sm:text-3xl font-black text-slate-900">Why Choose Shraynex Tools?</h2>
+        <p class="text-sm text-slate-600">Built with cutting-edge client-side technology for the best user experience.</p>
+      </div>
+      <div class="grid md:grid-cols-3 gap-6">
+        <div class="p-6 rounded-2xl bg-slate-50 border border-slate-200 space-y-2">
+          <div class="text-2xl">⚡</div>
+          <h3 class="font-display font-bold text-slate-900">Lightning Fast</h3>
+          <p class="text-xs text-slate-600 leading-relaxed">Advanced client-side processing processes your files instantly within your browser.</p>
+        </div>
+        <div class="p-6 rounded-2xl bg-slate-50 border border-slate-200 space-y-2">
+          <div class="text-2xl">🔒</div>
+          <h3 class="font-display font-bold text-slate-900">Secure by Design</h3>
+          <p class="text-xs text-slate-600 leading-relaxed">We do not upload your sensitive documents to servers. Everything stays on your device.</p>
+        </div>
+        <div class="p-6 rounded-2xl bg-slate-50 border border-slate-200 space-y-2">
+          <div class="text-2xl">💎</div>
+          <h3 class="font-display font-bold text-slate-900">Forever Free</h3>
+          <p class="text-xs text-slate-600 leading-relaxed">No hidden charges, no mandatory signups, and zero watermarks on your exports.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== LATEST INSIGHTS & FAQ ==================== -->
+  <section class="max-w-5xl mx-auto w-full px-4 sm:px-6 py-12 space-y-12">
+    <div class="space-y-5">
+      <h2 class="font-display text-2xl font-black text-center text-slate-900">Latest Insights</h2>
+      <div class="grid md:grid-cols-3 gap-4">
+        <button data-guide="resize" class="guide-btn tool-card rounded-2xl p-5 text-left space-y-2 cursor-pointer">
+          <span class="text-xs font-bold text-blue-600">Resize Photo</span>
+          <h3 class="font-display font-bold text-sm text-slate-900">How to Resize a Photo Without Losing Quality</h3>
+          <span class="text-xs font-bold text-slate-500">Read Guide →</span>
+        </button>
+        <button data-guide="pdf" class="guide-btn tool-card rounded-2xl p-5 text-left space-y-2 cursor-pointer">
+          <span class="text-xs font-bold text-blue-600">Edit PDF</span>
+          <h3 class="font-display font-bold text-sm text-slate-900">How to Edit a PDF Document Online for Free</h3>
+          <span class="text-xs font-bold text-slate-500">Read Guide →</span>
+        </button>
+        <button data-guide="passport" class="guide-btn tool-card rounded-2xl p-5 text-left space-y-2 cursor-pointer">
+          <span class="text-xs font-bold text-blue-600">Passport Photo</span>
+          <h3 class="font-display font-bold text-sm text-slate-900">How to Make a Passport Size Photo Online</h3>
+          <span class="text-xs font-bold text-slate-500">Read Guide →</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="space-y-4">
+      <h2 class="font-display text-2xl font-black text-center text-slate-900">Frequently Asked Questions</h2>
+      <div class="space-y-2.5 text-sm">
+        <details class="bg-white border border-slate-200 rounded-xl p-4" open>
+          <summary class="font-bold text-slate-900 cursor-pointer">Are these tools really 100% free?</summary>
+          <p class="text-xs text-slate-600 mt-2">Yes! All tools provided on Shraynex Tools are completely free to use with no hidden fees or subscriptions.</p>
+        </details>
+        <details class="bg-white border border-slate-200 rounded-xl p-4">
+          <summary class="font-bold text-slate-900 cursor-pointer">Are my documents and images safe?</summary>
+          <p class="text-xs text-slate-600 mt-2">Absolutely. Our tools run locally in your browser. Your files are processed directly on your device and are never uploaded to external servers.</p>
+        </details>
+        <details class="bg-white border border-slate-200 rounded-xl p-4">
+          <summary class="font-bold text-slate-900 cursor-pointer">Do I need to install any software?</summary>
+          <p class="text-xs text-slate-600 mt-2">No installation is required. You can use all tools directly from your browser on mobile, tablet, or desktop.</p>
+        </details>
+        <details class="bg-white border border-slate-200 rounded-xl p-4">
+          <summary class="font-bold text-slate-900 cursor-pointer">Will there be a watermark on my documents?</summary>
+          <p class="text-xs text-slate-600 mt-2">No. Shraynex Tools does not add any watermarks to your generated invoices, resumes, biodatas, or edited PDFs and images.</p>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== DOWNLOAD BANNER ==================== -->
+  <section id="download-app" class="max-w-5xl mx-auto w-full px-4 sm:px-6 pb-12">
+    <div class="bg-gradient-to-r from-blue-600 to-indigo-700 rounded-3xl p-8 text-center text-white space-y-4 shadow-xl">
+      <span class="text-xs font-bold uppercase tracking-widest bg-white/20 px-3 py-1 rounded-full">Special Offer • 100% Free</span>
+      <h2 class="font-display text-2xl sm:text-3xl font-black">Use Shraynex Tools Anytime, Anywhere</h2>
+      <p class="text-xs sm:text-sm text-blue-100 max-w-xl mx-auto">Add Shraynex Tools to your mobile home screen or use it directly on www.rkyshree.in.</p>
+      <button id="install-tip-btn" class="bg-white text-blue-700 font-bold text-sm px-6 py-3 rounded-xl shadow cursor-pointer hover:bg-blue-50">
+        📱 Download / Install Web App
+      </button>
+    </div>
+  </section>
+
+  <!-- ==================== FOOTER ==================== -->
+  <footer class="bg-slate-900 text-slate-300 py-10 px-4 sm:px-6 mt-auto">
+    <div class="max-w-7xl mx-auto grid sm:grid-cols-2 lg:grid-cols-4 gap-8 text-xs">
+      <div class="space-y-2">
+        <div class="font-display font-black text-lg text-white">Shraynex Tools</div>
+        <p class="text-slate-400">Shraynex Tools is a platform providing 100% free online utilities directly in your browser.</p>
+      </div>
+      <div class="space-y-2">
+        <div class="font-bold text-white uppercase">Quick Links</div>
+        <ul class="space-y-1.5">
+          <li><a href="#home" class="hover:text-white">Home</a></li>
+          <li><button data-tool="mock-test" class="quick-open hover:text-white cursor-pointer">Free Mock Test</button></li>
+          <li><button data-tool="resume" class="quick-open hover:text-white cursor-pointer">Resume Builder</button></li>
+          <li><button data-tool="latest-jobs" class="quick-open hover:text-white cursor-pointer">Shraynex Result &amp; Jobs</button></li>
+        </ul>
+      </div>
+      <div class="space-y-2">
+        <div class="font-bold text-white uppercase">Legal &amp; Info</div>
+        <ul class="space-y-1.5">
+          <li><button data-legal="about" class="legal-btn hover:text-white cursor-pointer">About Us</button></li>
+          <li><button data-legal="privacy" class="legal-btn hover:text-white cursor-pointer">Privacy Policy</button></li>
+          <li><button data-legal="terms" class="legal-btn hover:text-white cursor-pointer">Terms &amp; Conditions</button></li>
+          <li><button data-legal="disclaimer" class="legal-btn hover:text-white cursor-pointer">Disclaimer</button></li>
+        </ul>
+      </div>
+      <div class="space-y-2">
+        <div class="font-bold text-white uppercase">Contact Us</div>
+        <p>Shraynex Digital</p>
+        <p>Deoria, Uttar Pradesh, India</p>
+        <p>+91 9451239239</p>
+        <p>shraynexofficial@gmail.com</p>
+      </div>
+    </div>
+    <div class="max-w-7xl mx-auto border-t border-slate-800 mt-8 pt-6 text-center text-xs text-slate-500 space-y-1">
+      <p>© 2026 Shraynex Tools. All Rights Reserved.</p>
+      <p>"This is a private website and not affiliated with any government organization."</p>
+    </div>
+  </footer>
+
+  <!-- ==================== TOOL WORKSPACE MODAL ==================== -->
+  <div id="tool-modal" class="hidden fixed inset-0 z-50 bg-slate-900/75 backdrop-blur-sm flex items-center justify-center p-2 sm:p-4">
+    <div class="bg-white rounded-3xl max-w-5xl w-full max-h-[92vh] flex flex-col shadow-2xl overflow-hidden border border-slate-200">
+      <div class="px-5 py-3.5 border-b border-slate-200 flex items-center justify-between bg-slate-50">
+        <div class="flex items-center gap-2.5">
+          <span id="modal-icon" class="text-xl">🛠️</span>
+          <h3 id="modal-title" class="font-display font-bold text-lg text-slate-900">Tool</h3>
+        </div>
+        <button id="close-modal-btn" class="px-3 py-1 rounded-lg bg-slate-200 hover:bg-slate-300 text-xs font-bold text-slate-800 cursor-pointer">✕ Close</button>
+      </div>
+      <div id="modal-body" class="p-4 sm:p-6 overflow-y-auto flex-1 space-y-4 text-slate-800"></div>
+    </div>
+  </div>
+
+  <div id="print-area" class="hidden"></div>
+  <div id="toast" class="hidden fixed bottom-5 right-5 z-50 bg-emerald-600 text-white px-4 py-2.5 rounded-xl shadow-xl text-xs font-bold"></div>
+
+  <script>
+    // =========================================================================
+    // CENTRALIZED WEBSITE CONFIGURATION (Yahan se sab kuch aasani se badlein)
+    // =========================================================================
+    const SITE_CONFIG = {
+      brandName: "Shraynex",
+      brandAccent: "Tools",
+      tagline: "Useful 100% Free Tools",
+      websiteUrl: "https://www.rkyshree.in",
+      contactBrand: "Shraynex Digital",
+      contactLocation: "Deoria, Uttar Pradesh, India",
+      contactPhone: "+91 9451239239",
+      contactEmail: "shraynexofficial@gmail.com",
+      copyrightText: "© 2026 Shraynex Tools. All Rights Reserved.",
+      disclaimerText: "This is a private website and not affiliated with any government organization."
+    };
+
+    window.addEventListener("DOMContentLoaded", () => {
+      if (window.pdfjsLib) {
+        window.pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+      }
+    });
+
+    function toast(msg, err = false) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.className = `fixed bottom-5 right-5 z-50 px-4 py-2.5 rounded-xl shadow-xl text-xs font-bold text-white ${err ? "bg-rose-600" : "bg-emerald-600"}`;
+      el.classList.remove("hidden");
+      setTimeout(() => el.classList.add("hidden"), 2800);
+    }
+
+    function printHTML(html) {
+      const pa = document.getElementById("print-area");
+      pa.innerHTML = html;
+      pa.classList.remove("hidden");
+      window.print();
+      setTimeout(() => { pa.classList.add("hidden"); pa.innerHTML = ""; }, 500);
+    }
+
+    function downloadBlob(blob, filename) {
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url; a.download = filename;
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
+    // ==================== EXACT SHARDATOOL SECTIONS & TOOLS ====================
+    const SECTIONS = [
+      {
+        heading: "Document & PDF Tools",
+        icon: "📄",
+        items: [
+          { id: "letterhead", badge: "free", icon: "📝", title: "Letterhead Maker" },
+          { id: "templates", badge: "Editable", icon: "📑", title: "Download Template" },
+          { id: "wedding-card", badge: "Online", icon: "💌", title: "Animated Cards Generator" },
+          { id: "passport", badge: "HOT", icon: "📸", title: "Passport Size Photo" },
+          { id: "resume", badge: "ATS Friendly", icon: "📋", title: "Resume Maker" },
+          { id: "ai-prompts", badge: "AI", icon: "🤖", title: "AI Prompts" },
+          { id: "auto-crop", badge: "AI", icon: "🖨️", title: "AI Auto Crop" },
+          { id: "calendar", badge: "Free", icon: "📅", title: "Calendar Maker" },
+          { id: "meta-glasses", badge: "AI", icon: "🕶️", title: "Meta Glasses" },
+          { id: "computer-lab", badge: "Free", icon: "💻", title: "Computer Lab Practice" },
+          { id: "invoice", badge: "Free", icon: "🧾", title: "Invoice Generator" },
+          { id: "pdf-editor", badge: "100% Free", icon: "✍️", title: "Online PDF Editor" },
+          { id: "biodata", badge: "Marriage", icon: "💍", title: "Marriage Biodata Maker" },
+          { id: "pdf-compress", badge: "", icon: "🗜️", title: "PDF Compressor" },
+          { id: "pdf-to-img", badge: "", icon: "🖼️", title: "PDF to Image" },
+          { id: "merge-pdf", badge: "", icon: "🔗", title: "Merge PDF" },
+          { id: "idcard", badge: "free", icon: "🪪", title: "Id Card Maker" },
+          { id: "file-org", badge: "File", icon: "🗂️", title: "File Organizer" }
+        ]
+      },
+      {
+        heading: "Image & Photo Tools",
+        icon: "🖼️",
+        items: [
+          { id: "passport", badge: "HOT", icon: "📸", title: "Passport Photo" },
+          { id: "img-convert", badge: "", icon: "🔄", title: "PNG to JPG" },
+          { id: "letterhead", badge: "free", icon: "📝", title: "Letterhead Maker" },
+          { id: "idcard", badge: "free", icon: "🪪", title: "Id Card Maker" },
+          { id: "bg-remove", badge: "", icon: "✂️", title: "Background Remover" },
+          { id: "img-compress", badge: "", icon: "📐", title: "Image Compressor" },
+          { id: "img-convert", badge: "", icon: "🗂️", title: "Image Converter" },
+          { id: "text-repeat", badge: "", icon: "🔁", title: "Text Repeater" }
+        ]
+      },
+      {
+        heading: "Career, Student & Utility Tools",
+        icon: "💼",
+        items: [
+          { id: "resume", badge: "ATS Friendly", icon: "📄", title: "Pro Resume Maker" },
+          { id: "mock-test", badge: "Free", icon: "🧠", title: "Online Mock Test" },
+          { id: "fresher-resume", badge: "Fresher", icon: "📝", title: "Fresher Resume" },
+          { id: "en-typing", badge: "New", icon: "⌨️", title: "English Typing Master" },
+          { id: "qr", badge: "Free", icon: "📱", title: "QR Generator" },
+          { id: "latest-jobs", badge: "Fast", icon: "📢", title: "Latest Jobs" },
+          { id: "age", badge: "Free", icon: "🎂", title: "Age Calculator" },
+          { id: "hi-typing", badge: "Free", icon: "⌨️", title: "Hindi Typing Master" },
+          { id: "computer-course", badge: "Online", icon: "🎓", title: "Computer Course" },
+          { id: "biodata", badge: "HOT", icon: "💍", title: "Biodata Maker" },
+          { id: "up-books", badge: "Free", icon: "📚", title: "UP Board Books (1–10)" },
+          { id: "marks-calc", badge: "Student", icon: "📊", title: "Marks % & CGPA" },
+          { id: "study-timer", badge: "Focus", icon: "⏱️", title: "Study Timer & Plan" },
+          { id: "app-writer", badge: "School", icon: "✉️", title: "Application Writer" },
+          { id: "formula-sheet", badge: "Revision", icon: "📐", title: "Maths & Science Formulas" },
+          { id: "unit-calc", badge: "Free", icon: "📏", title: "Unit Converter" }
+        ]
+      }
+    ];
+
+    const PORTAL_LINKS = {
+      aadhaar: { title: "Aadhaar Information (UIDAI)", links: [
+        ["Access Official Aadhaar Portal", "https://myaadhaar.uidai.gov.in/"],
+        ["Download E-Aadhaar (Official)", "https://myaadhaar.uidai.gov.in/genrate-pvc"],
+        ["Check Aadhaar Mobile Number / Status", "https://myaadhaar.uidai.gov.in/check-aadhaar"],
+        ["Find Aadhaar Number / EID", "https://myaadhaar.uidai.gov.in/retrieve-eid-uid"],
+        ["Aadhaar Enrolment / Update Form", "https://uidai.gov.in/en/my-aadhaar/downloads/enrolment-and-update-forms.html"]
+      ]},
+      pan: { title: "PAN Card Service (NSDL)", links: [
+        ["New PAN Apply (NSDL)", "https://www.onlineservices.nsdl.com/paam/endUserRegisterContact.html"],
+        ["E-PAN Download (NSDL)", "https://www.onlineservices.nsdl.com/paam/requestAndDownloadEPAN.html"],
+        ["Link Aadhaar to PAN", "https://eportal.incometax.gov.in/iec/foservices/#/pre-login/bl-link-aadhaar"]
+      ]},
+      voter: { title: "Voter ID Correction & Status (NVSP)", links: [
+        ["Voters Service Portal Login", "https://voters.eci.gov.in/"],
+        ["Search Name in E-Roll", "https://electoralsearch.eci.gov.in/"]
+      ]},
+      ayushman: { title: "Ayushman Bharat (PM-JAY)", links: [
+        ["PM-JAY Official Beneficiary Portal", "https://beneficiary.nha.gov.in/"]
+      ]},
+      dl: { title: "Driving Licence Service (Parivahan)", links: [
+        ["Parivahan Sewa Portal", "https://parivahan.gov.in/"],
+        ["Sarathi DL Services", "https://sarathi.parivahan.gov.in/"]
+      ]},
+      rc: { title: "RC Service (Registration Certificate)", links: [
+        ["Check Vehicle RC Status", "https://vahan.parivahan.gov.in/nrservices/"]
+      ]},
+      serviceplus: { title: "Service Plus (State Portals)", links: [
+        ["Official ServicePlus Portal", "https://serviceonline.gov.in/"],
+        ["UP e-District (Income / Caste / Domicile)", "https://edistrict.up.gov.in/"]
+      ]}
+    };
+
+    let searchQ = "";
+    function renderSections() {
+      const container = document.getElementById("sections-container");
+      let totalShown = 0;
+      container.innerHTML = SECTIONS.map(sec => {
+        const list = sec.items.filter(i => !searchQ || i.title.toLowerCase().includes(searchQ));
+        totalShown += list.length;
+        if (!list.length) return "";
+        return `
+          <section class="space-y-5">
+            <div class="flex items-center gap-2.5 border-b-2 border-dashed border-slate-300 pb-3">
+              <span class="text-2xl">${sec.icon}</span>
+              <h3 class="font-display text-xl sm:text-2xl font-black text-slate-800">${sec.heading}</h3>
+            </div>
+            <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4">
+              ${list.map(t => `
+                <button data-tool="${t.id}" class="quick-open tool-card rounded-2xl p-4 pt-6 relative flex flex-col items-center justify-center text-center gap-3 cursor-pointer min-h-[140px]">
+                  ${t.badge ? `<span class="absolute top-2.5 right-2.5 bg-red-500 text-white text-[10px] font-bold px-2.5 py-0.5 rounded-full shadow-sm">${t.badge}</span>` : ""}
+                  <div class="w-12 h-12 rounded-2xl bg-blue-50 border border-blue-100 flex items-center justify-center text-2xl">${t.icon}</div>
+                  <h4 class="font-display font-bold text-xs sm:text-sm text-slate-800 leading-snug">${t.title}</h4>
+                </button>
+              `).join("")}
+            </div>
+          </section>`;
+      }).join("");
+      document.getElementById("no-results").classList.toggle("hidden", totalShown > 0);
+      bindQuickOpens();
+    }
+
+    function bindQuickOpens() {
+      document.querySelectorAll(".quick-open").forEach(btn => {
+        btn.onclick = () => openTool(btn.dataset.tool);
+      });
+      document.querySelectorAll(".up-cls-jump").forEach(btn => {
+        btn.onclick = () => { window.__selectedUpClass = Number(btn.dataset.cls); openTool("up-books"); };
+      });
+      document.querySelectorAll(".portal-open").forEach(btn => {
+        btn.onclick = () => {
+          const p = PORTAL_LINKS[btn.dataset.portal];
+          document.getElementById("modal-icon").textContent = "🌐";
+          document.getElementById("modal-title").textContent = p.title;
+          document.getElementById("modal-body").innerHTML = `<div class="space-y-2.5 text-xs">${p.links.map(([label, url]) => `<a href="${url}" target="_blank" rel="noopener noreferrer" class="block p-3.5 rounded-xl border border-slate-200 hover:border-blue-500 font-bold text-blue-600">→ ${label}</a>`).join("")}</div>`;
+          document.getElementById("tool-modal").classList.remove("hidden");
+        };
+      });
+    }
+
+    document.getElementById("tool-search").addEventListener("input", e => {
+      searchQ = e.target.value.trim().toLowerCase();
+      renderSections();
+    });
+
+    function openTool(id) {
+      const all = SECTIONS.flatMap(s => s.items);
+      const meta = all.find(t => t.id === id) || { icon: "🛠️", title: "Shraynex Tool" };
+      document.getElementById("modal-icon").textContent = meta.icon;
+      document.getElementById("modal-title").textContent = meta.title;
+      const body = document.getElementById("modal-body");
+      body.innerHTML = "";
+      document.getElementById("tool-modal").classList.remove("hidden");
+      if (TOOL_RENDERERS[id]) TOOL_RENDERERS[id](body);
+    }
+
+    document.getElementById("close-modal-btn").addEventListener("click", () => {
+      document.getElementById("tool-modal").classList.add("hidden");
+    });
+
+    // ==================== 100% WORKING TOOL RENDERERS ====================
+    const TOOL_RENDERERS = {
+      passport(el) {
+        el.innerHTML = `
+          <div class="grid md:grid-cols-2 gap-4">
+            <div class="space-y-3">
+              <label class="block text-xs font-bold">Upload Photo</label>
+              <input id="pp-file" type="file" accept="image/*" class="w-full text-xs file:mr-3 file:py-2 file:px-4 file:rounded-xl file:border-0 file:bg-blue-600 file:text-white file:font-bold" />
+              <div class="grid grid-cols-2 gap-2">
+                <div><label class="text-xs text-slate-600">Copies (1–12)</label><input id="pp-copies" type="number" min="1" max="12" value="6" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs" /></div>
+                <div><label class="text-xs text-slate-600">Size</label><select id="pp-size" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs"><option value="in">India (3.5×4.5 cm)</option><option value="us">USA (2×2 in)</option></select></div>
+              </div>
+              <input id="pp-label" type="text" placeholder="Optional Name & DOB strip" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs" />
+              <div class="flex gap-2">
+                <button id="pp-dl" class="bg-blue-600 text-white font-bold text-xs px-4 py-2.5 rounded-xl cursor-pointer">Download A4 PNG</button>
+                <button id="pp-print" class="bg-slate-200 text-slate-800 font-bold text-xs px-4 py-2.5 rounded-xl cursor-pointer">Print</button>
+              </div>
+            </div>
+            <div class="bg-slate-100 rounded-2xl p-2 flex items-center justify-center"><canvas id="pp-canvas" width="600" height="420" class="max-w-full h-auto bg-white border"></canvas></div>
+          </div>`;
+        let img = null;
+        const c = el.querySelector("#pp-canvas"), ctx = c.getContext("2d");
+        const draw = () => {
+          ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, c.width, c.height);
+          if (!img) { ctx.fillStyle = "#64748b"; ctx.font = "14px Inter"; ctx.textAlign = "center"; ctx.fillText("Upload a photo to generate A4 Passport Sheet", c.width/2, c.height/2); return; }
+          const copies = Math.min(12, Math.max(1, Number(el.querySelector("#pp-copies").value) || 6));
+          const isUS = el.querySelector("#pp-size").value === "us";
+          const w = isUS ? 110 : 90, h = isUS ? 110 : 115, gap = 12, label = el.querySelector("#pp-label").value.trim();
+          for (let i = 0; i < copies; i++) {
+            const x = 20 + (i % 5) * (w + gap), y = 20 + Math.floor(i / 5) * (h + gap + 10);
+            ctx.drawImage(img, x, y, w, h);
+            ctx.strokeStyle = "#000"; ctx.lineWidth = 1.5; ctx.strokeRect(x, y, w, h);
+            if (label) { ctx.fillStyle = "rgba(255,255,255,0.9)"; ctx.fillRect(x+1, y+h-18, w-2, 17); ctx.fillStyle = "#000"; ctx.font = "bold 9px Inter"; ctx.textAlign = "center"; ctx.fillText(label, x+w/2, y+h-6); }
+          }
+        };
+        draw();
+        el.querySelector("#pp-file").addEventListener("change", e => { const f = e.target.files[0]; if (!f) return; const r = new FileReader(); r.onload = () => { img = new Image(); img.onload = draw; img.src = r.result; }; r.readAsDataURL(f); });
+        ["#pp-copies", "#pp-size", "#pp-label"].forEach(s => el.querySelector(s).addEventListener("input", draw));
+        el.querySelector("#pp-dl").addEventListener("click", () => c.toBlob(b => downloadBlob(b, "shraynex-passport.png")));
+        el.querySelector("#pp-print").addEventListener("click", () => printHTML(`<img src="${c.toDataURL()}" style="width:100%"/>`));
+      },
+
+      "img-compress"(el) {
+        el.innerHTML = `
+          <div class="space-y-4">
+            <input id="ic-file" type="file" accept="image/*" class="w-full text-xs file:mr-3 file:py-2 file:px-4 file:rounded-xl file:border-0 file:bg-blue-600 file:text-white file:font-bold" />
+            <div class="grid sm:grid-cols-3 gap-3">
+              <div><label class="text-xs">Quality: <span id="ic-qv">75</span>%</label><input id="ic-q" type="range" min="10" max="100" value="75" class="w-full" /></div>
+              <div><label class="text-xs">Max Width (px)</label><input id="ic-w" type="number" placeholder="Original" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs" /></div>
+              <div class="flex items-end"><button id="ic-dl" class="w-full bg-blue-600 text-white font-bold text-xs py-2.5 rounded-xl cursor-pointer">Download Compressed</button></div>
+            </div>
+            <div id="ic-stats" class="text-xs text-emerald-700 font-bold"></div>
+            <img id="ic-prev" class="max-h-64 rounded-xl mx-auto border hidden" />
+          </div>`;
+        let origImg = null, origSize = 0, outBlob = null;
+        const process = () => {
+          if (!origImg) return;
+          const q = Number(el.querySelector("#ic-q").value) / 100;
+          el.querySelector("#ic-qv").textContent = Math.round(q * 100);
+          const maxW = Number(el.querySelector("#ic-w").value) || origImg.width;
+          const scale = Math.min(1, maxW / origImg.width);
+          const c = document.createElement("canvas");
+          c.width = Math.round(origImg.width * scale); c.height = Math.round(origImg.height * scale);
+          c.getContext("2d").drawImage(origImg, 0, 0, c.width, c.height);
+          c.toBlob(b => {
+            outBlob = b;
+            el.querySelector("#ic-prev").src = URL.createObjectURL(b);
+            el.querySelector("#ic-prev").classList.remove("hidden");
+            el.querySelector("#ic-stats").textContent = `Original: ${(origSize/1024).toFixed(1)} KB → Compressed: ${(b.size/1024).toFixed(1)} KB (${c.width}×${c.height}px)`;
+          }, "image/jpeg", q);
+        };
+        el.querySelector("#ic-file").addEventListener("change", e => { const f = e.target.files[0]; if (!f) return; origSize = f.size; const r = new FileReader(); r.onload = () => { origImg = new Image(); origImg.onload = process; origImg.src = r.result; }; r.readAsDataURL(f); });
+        el.querySelector("#ic-q").addEventListener("input", process);
+        el.querySelector("#ic-w").addEventListener("input", process);
+        el.querySelector("#ic-dl").addEventListener("click", () => outBlob ? downloadBlob(outBlob, "shraynex-compressed.jpg") : toast("Upload an image first", true));
+      },
+
+      "img-convert"(el) {
+        el.innerHTML = `
+          <div class="space-y-4">
+            <input id="conv-file" type="file" accept="image/*" class="w-full text-xs file:mr-3 file:py-2 file:px-4 file:rounded-xl file:border-0 file:bg-blue-600 file:text-white file:font-bold" />
+            <div class="flex flex-wrap gap-3">
+              <select id="conv-fmt" class="rounded-xl border border-slate-300 px-4 py-2 text-xs">
+                <option value="image/png">PNG</option><option value="image/jpeg">JPG</option><option value="image/webp">WEBP</option><option value="ico">Favicon (64×64 PNG)</option>
+              </select>
+              <button id="conv-dl" class="bg-blue-600 text-white font-bold text-xs px-5 py-2 rounded-xl cursor-pointer">Convert &amp; Download</button>
+            </div>
+            <img id="conv-prev" class="max-h-60 rounded-xl mx-auto hidden" />
+          </div>`;
+        let img = null;
+        el.querySelector("#conv-file").addEventListener("change", e => { const f = e.target.files[0]; if (!f) return; const r = new FileReader(); r.onload = () => { img = new Image(); img.onload = () => { el.querySelector("#conv-prev").src = r.result; el.querySelector("#conv-prev").classList.remove("hidden"); }; img.src = r.result; }; r.readAsDataURL(f); });
+        el.querySelector("#conv-dl").addEventListener("click", () => {
+          if (!img) return toast("Select an image first", true);
+          const fmt = el.querySelector("#conv-fmt").value, c = document.createElement("canvas");
+          c.width = fmt === "ico" ? 64 : img.width; c.height = fmt === "ico" ? 64 : img.height;
+          c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+          const mime = fmt === "ico" ? "image/png" : fmt, ext = fmt === "ico" ? "png" : mime.split("/")[1];
+          c.toBlob(b => downloadBlob(b, `shraynex-converted.${ext}`), mime, 0.92);
+        });
+      },
+
+      "bg-remove"(el) {
+        el.innerHTML = `
+          <div class="space-y-3">
+            <p class="text-xs text-slate-600">Upload a photo and click on the background color to remove it cleanly.</p>
+            <div class="flex flex-wrap gap-3 items-center">
+              <input id="bg-file" type="file" accept="image/*" class="text-xs file:mr-3 file:py-2 file:px-4 file:rounded-xl file:border-0 file:bg-blue-600 file:text-white file:font-bold" />
+              <label class="text-xs">Tolerance: <input id="bg-tol" type="range" min="10" max="120" value="45" /></label>
+              <button id="bg-dl" class="bg-blue-600 text-white font-bold text-xs px-4 py-2 rounded-xl cursor-pointer">Download Transparent PNG</button>
+            </div>
+            <div class="bg-slate-200 rounded-2xl p-2 flex justify-center"><canvas id="bg-canvas" class="max-h-72 max-w-full cursor-crosshair bg-white"></canvas></div>
+          </div>`;
+        const c = el.querySelector("#bg-canvas"), ctx = c.getContext("2d");
+        let origData = null, targetRGB = null;
+        const apply = () => {
+          if (!origData) return;
+          const imgData = new ImageData(new Uint8ClampedArray(origData.data), origData.width, origData.height);
+          const tol = Number(el.querySelector("#bg-tol").value);
+          const [tr, tg, tb] = targetRGB || [origData.data[0], origData.data[1], origData.data[2]];
+          for (let i = 0; i < imgData.data.length; i += 4) {
+            if (Math.hypot(imgData.data[i]-tr, imgData.data[i+1]-tg, imgData.data[i+2]-tb) < tol) imgData.data[i+3] = 0;
+          }
+          ctx.putImageData(imgData, 0, 0);
+        };
+        el.querySelector("#bg-file").addEventListener("change", e => {
+          const f = e.target.files[0]; if (!f) return;
+          const r = new FileReader(); r.onload = () => {
+            const im = new Image(); im.onload = () => {
+              const s = Math.min(1, 500 / im.width); c.width = im.width * s; c.height = im.height * s;
+              ctx.drawImage(im, 0, 0, c.width, c.height); origData = ctx.getImageData(0, 0, c.width, c.height); targetRGB = null; apply();
+            }; im.src = r.result;
+          }; r.readAsDataURL(f);
+        });
+        c.addEventListener("click", e => {
+          if (!origData) return;
+          const rect = c.getBoundingClientRect();
+          const x = Math.floor((e.clientX - rect.left) * (c.width / rect.width));
+          const y = Math.floor((e.clientY - rect.top) * (c.height / rect.height));
+          const idx = (y * c.width + x) * 4;
+          targetRGB = [origData.data[idx], origData.data[idx+1], origData.data[idx+2]]; apply();
+        });
+        el.querySelector("#bg-tol").addEventListener("input", apply);
+        el.querySelector("#bg-dl").addEventListener("click", () => c.toBlob(b => downloadBlob(b, "shraynex-nobg.png")));
+      },
+
+      "pdf-editor"(el) {
+        el.innerHTML = `
+          <div class="space-y-3">
+            <div class="flex flex-wrap gap-2 items-center">
+              <input id="pe-file" type="file" accept=".pdf,image/*" class="text-xs file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-blue-600 file:text-white file:font-bold" />
+              <input id="pe-text" type="text" placeholder="Text to stamp..." class="rounded-lg border border-slate-300 px-3 py-1.5 text-xs" />
+              <button id="pe-addtxt" class="bg-slate-800 text-white text-xs px-3 py-1.5 rounded-lg cursor-pointer">Click Canvas to Add Text</button>
+              <button id="pe-clear" class="bg-slate-200 text-slate-800 text-xs px-3 py-1.5 rounded-lg cursor-pointer">Clear</button>
+              <button id="pe-save" class="bg-emerald-600 text-white font-bold text-xs px-4 py-1.5 rounded-lg cursor-pointer">Save PDF</button>
+            </div>
+            <div class="bg-slate-100 rounded-xl p-2 flex justify-center overflow-auto">
+              <canvas id="pe-c" width="600" height="450" class="bg-white border shadow cursor-crosshair"></canvas>
+            </div>
+          </div>`;
+        const c = el.querySelector("#pe-c"), ctx = c.getContext("2d");
+        ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, c.width, c.height);
+        let mode = "draw", drawing = false;
+        el.querySelector("#pe-addtxt").addEventListener("click", () => { mode = "text"; toast("Click anywhere on canvas to place text"); });
+        el.querySelector("#pe-file").addEventListener("change", async e => {
+          const f = e.target.files[0]; if (!f) return;
+          if (f.type === "application/pdf" && window.pdfjsLib) {
+            const pdf = await window.pdfjsLib.getDocument({ data: await f.arrayBuffer() }).promise;
+            const page = await pdf.getPage(1);
+            const vp = page.getViewport({ scale: 1.2 });
+            c.width = vp.width; c.height = vp.height;
+            await page.render({ canvasContext: ctx, viewport: vp }).promise;
+          } else {
+            const r = new FileReader(); r.onload = () => { const im = new Image(); im.onload = () => { c.width = Math.min(700, im.width); c.height = im.height * (c.width / im.width); ctx.drawImage(im, 0, 0, c.width, c.height); }; im.src = r.result; }; r.readAsDataURL(f);
+          }
+        });
+        c.addEventListener("mousedown", e => {
+          const rect = c.getBoundingClientRect(), x = (e.clientX - rect.left) * (c.width / rect.width), y = (e.clientY - rect.top) * (c.height / rect.height);
+          if (mode === "text") {
+            ctx.fillStyle = "#0f172a"; ctx.font = "bold 18px Inter";
+            ctx.fillText(el.querySelector("#pe-text").value || "Shraynex", x, y);
+            mode = "draw";
+          } else { drawing = true; ctx.beginPath(); ctx.moveTo(x, y); }
+        });
+        c.addEventListener("mousemove", e => {
+          if (!drawing) return;
+          const rect = c.getBoundingClientRect(), x = (e.clientX - rect.left) * (c.width / rect.width), y = (e.clientY - rect.top) * (c.height / rect.height);
+          ctx.strokeStyle = "#1d4ed8"; ctx.lineWidth = 2.5; ctx.lineTo(x, y); ctx.stroke();
+        });
+        window.addEventListener("mouseup", () => drawing = false);
+        el.querySelector("#pe-clear").addEventListener("click", () => { ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, c.width, c.height); });
+        el.querySelector("#pe-save").addEventListener("click", async () => {
+          const doc = await window.PDFLib.PDFDocument.create();
+          const png = await doc.embedPng(c.toDataURL("image/png"));
+          const page = doc.addPage([c.width, c.height]);
+          page.drawImage(png, { x: 0, y: 0, width: c.width, height: c.height });
+          downloadBlob(new Blob([await doc.save()], { type: "application/pdf" }), "shraynex-edited.pdf");
+        });
+      },
+
+      "pdf-to-img"(el) {
+        el.innerHTML = `
+          <div class="space-y-4">
+            <input id="pti-file" type="file" accept=".pdf" class="w-full text-xs file:mr-3 file:py-2 file:px-4 file:rounded-xl file:border-0 file:bg-blue-600 file:text-white file:font-bold" />
+            <div id="pti-text" class="p-3 rounded-xl bg-slate-100 text-xs max-h-32 overflow-y-auto hidden"></div>
+            <div id="pti-pages" class="grid sm:grid-cols-2 gap-3"></div>
+          </div>`;
+        el.querySelector("#pti-file").addEventListener("change", async e => {
+          const f = e.target.files[0]; if (!f || !window.pdfjsLib) return;
+          const pdf = await window.pdfjsLib.getDocument({ data: await f.arrayBuffer() }).promise;
+          const pagesEl = el.querySelector("#pti-pages"), txtEl = el.querySelector("#pti-text");
+          pagesEl.innerHTML = ""; let fullTxt = "";
+          for (let i = 1; i <= Math.min(pdf.numPages, 6); i++) {
+            const page = await pdf.getPage(i);
+            const tc = await page.getTextContent();
+            fullTxt += tc.items.map(it => it.str).join(" ") + "\n";
+            const vp = page.getViewport({ scale: 1.1 });
+            const c = document.createElement("canvas"); c.width = vp.width; c.height = vp.height;
+            await page.render({ canvasContext: c.getContext("2d"), viewport: vp }).promise;
+            const wrap = document.createElement("div"); wrap.className = "border rounded-xl p-2 text-center space-y-2";
+            c.className = "max-w-full h-auto";
+            const btn = document.createElement("button"); btn.textContent = `Download Page ${i} PNG`;
+            btn.className = "bg-blue-600 text-white text-xs font-bold px-3 py-1.5 rounded-lg cursor-pointer";
+            btn.onclick = () => c.toBlob(b => downloadBlob(b, `page-${i}.png`));
+            wrap.append(c, btn); pagesEl.appendChild(wrap);
+          }
+          txtEl.textContent = fullTxt.trim() || "No selectable text found.";
+          txtEl.classList.remove("hidden");
+        });
+      },
+
+      "pdf-compress"(el) {
+        el.innerHTML = `
+          <div class="space-y-4">
+            <p class="text-xs text-slate-600">Upload a PDF to re-encode and optimize its pages at compact resolution.</p>
+            <input id="pc-file" type="file" accept=".pdf" class="w-full text-xs file:mr-3 file:py-2 file:px-4 file:rounded-xl file:border-0 file:bg-blue-600 file:text-white file:font-bold" />
+            <button id="pc-go" class="bg-blue-600 text-white font-bold text-xs px-5 py-2.5 rounded-xl cursor-pointer">Compress &amp; Download PDF</button>
+            <div id="pc-msg" class="text-xs font-bold text-emerald-700"></div>
+          </div>`;
+        el.querySelector("#pc-go").addEventListener("click", async () => {
+          const f = el.querySelector("#pc-file").files[0]; if (!f) return toast("Select a PDF first", true);
+          const pdf = await window.pdfjsLib.getDocument({ data: await f.arrayBuffer() }).promise;
+          const out = await window.PDFLib.PDFDocument.create();
+          for (let i = 1; i <= pdf.numPages; i++) {
+            const p = await pdf.getPage(i), vp = p.getViewport({ scale: 1.0 });
+            const c = document.createElement("canvas"); c.width = vp.width; c.height = vp.height;
+            await p.render({ canvasContext: c.getContext("2d"), viewport: vp }).promise;
+            const jpg = await out.embedJpg(c.toDataURL("image/jpeg", 0.55));
+            const np = out.addPage([vp.width, vp.height]);
+            np.drawImage(jpg, { x: 0, y: 0, width: vp.width, height: vp.height });
+          }
+          const bytes = await out.save();
+          el.querySelector("#pc-msg").textContent = `Done! ${(f.size/1024).toFixed(1)} KB → ${(bytes.byteLength/1024).toFixed(1)} KB`;
+          downloadBlob(new Blob([bytes], { type: "application/pdf" }), "shraynex-compressed.pdf");
+        });
+      },
+
+      "merge-pdf"(el) {
+        el.innerHTML = `
+          <div class="space-y-4">
+            <input id="mp-files" type="file" multiple accept=".pdf,image/*" class="w-full text-xs file:mr-3 file:py-2 file:px-4 file:rounded-xl file:border-0 file:bg-blue-600 file:text-white file:font-bold" />
+            <button id="mp-go" class="bg-blue-600 text-white font-bold text-xs px-5 py-2.5 rounded-xl cursor-pointer">Merge &amp; Download PDF</button>
+          </div>`;
+        el.querySelector("#mp-go").addEventListener("click", async () => {
+          const files = el.querySelector("#mp-files").files; if (!files.length) return toast("Select files first", true);
+          const { PDFDocument } = window.PDFLib, merged = await PDFDocument.create();
+          for (const f of files) {
+            const bytes = await f.arrayBuffer();
+            if (f.type === "application/pdf") {
+              const src = await PDFDocument.load(bytes);
+              (await merged.copyPages(src, src.getPageIndices())).forEach(p => merged.addPage(p));
+            } else if (f.type.startsWith("image/")) {
+              const img = f.type === "image/png" ? await merged.embedPng(bytes) : await merged.embedJpg(bytes);
+              merged.addPage([img.width, img.height]).drawImage(img, { x: 0, y: 0, width: img.width, height: img.height });
+            }
+          }
+          downloadBlob(new Blob([await merged.save()], { type: "application/pdf" }), "shraynex-merged.pdf");
+        });
+      },
+
+      "auto-crop"(el) {
+        el.innerHTML = `
+          <div class="space-y-3">
+            <div class="grid sm:grid-cols-2 gap-3">
+              <div><label class="text-xs font-bold">Front Side</label><input id="ac-f" type="file" accept="image/*" class="w-full text-xs" /></div>
+              <div><label class="text-xs font-bold">Back Side</label><input id="ac-b" type="file" accept="image/*" class="w-full text-xs" /></div>
+            </div>
+            <button id="ac-dl" class="bg-blue-600 text-white font-bold text-xs px-4 py-2 rounded-xl cursor-pointer">Download A4 Sheet</button>
+            <div class="bg-slate-100 rounded-2xl p-2 flex justify-center"><canvas id="ac-c" width="595" height="420" class="max-w-full h-auto bg-white border"></canvas></div>
+          </div>`;
+        let fImg = null, bImg = null;
+        const c = el.querySelector("#ac-c"), ctx = c.getContext("2d");
+        const draw = () => {
+          ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, c.width, c.height);
+          ctx.strokeStyle = "#cbd5e1"; ctx.strokeRect(30, 40, 250, 160); ctx.strokeRect(310, 40, 250, 160);
+          if (fImg) ctx.drawImage(fImg, 30, 40, 250, 160);
+          if (bImg) ctx.drawImage(bImg, 310, 40, 250, 160);
+        };
+        draw();
+        const load = (inp, cb) => inp.addEventListener("change", e => { const f = e.target.files[0]; if (!f) return; const r = new FileReader(); r.onload = () => { const i = new Image(); i.onload = () => { cb(i); draw(); }; i.src = r.result; }; r.readAsDataURL(f); });
+        load(el.querySelector("#ac-f"), i => fImg = i); load(el.querySelector("#ac-b"), i => bImg = i);
+        el.querySelector("#ac-dl").addEventListener("click", () => c.toBlob(b => downloadBlob(b, "shraynex-id-a4.png")));
+      },
+
+      resume(el) {
+        el.innerHTML = `
+          <div class="grid md:grid-cols-2 gap-4">
+            <div class="space-y-2 text-xs">
+              <input id="rs-name" type="text" value="Rajan Yadav" class="w-full rounded-xl border border-slate-300 px-3 py-2" />
+              <input id="rs-role" type="text" value="Web Developer & Digital Marketer" class="w-full rounded-xl border border-slate-300 px-3 py-2" />
+              <input id="rs-contact" type="text" value="shraynexofficial@gmail.com | +91 9451239239 | Deoria, UP" class="w-full rounded-xl border border-slate-300 px-3 py-2" />
+              <textarea id="rs-sum" rows="2" class="w-full rounded-xl border border-slate-300 px-3 py-2">Experienced web developer building responsive portals and digital services.</textarea>
+              <input id="rs-skills" type="text" value="HTML5, Tailwind CSS, JavaScript, SEO, Digital Marketing" class="w-full rounded-xl border border-slate-300 px-3 py-2" />
+              <textarea id="rs-exp" rows="3" class="w-full rounded-xl border border-slate-300 px-3 py-2">Founder, SHRAYNEX (www.rkyshree.in)</textarea>
+              <button id="rs-print" class="w-full bg-blue-600 text-white font-bold py-2.5 rounded-xl cursor-pointer">Print / Save ATS PDF</button>
+            </div>
+            <div id="rs-prev" class="border rounded-2xl p-6 text-xs space-y-3 bg-white"></div>
+          </div>`;
+        const render = () => {
+          el.querySelector("#rs-prev").innerHTML = `
+            <div style="border-bottom:2px solid #0f172a;padding-bottom:6px;"><h1 style="font-size:20px;font-weight:800;">${el.querySelector("#rs-name").value}</h1><div style="font-weight:700;color:#2563eb;">${el.querySelector("#rs-role").value}</div><div>${el.querySelector("#rs-contact").value}</div></div>
+            <div><strong>SUMMARY</strong><p>${el.querySelector("#rs-sum").value}</p></div>
+            <div><strong>SKILLS</strong><p>${el.querySelector("#rs-skills").value}</p></div>
+            <div><strong>EXPERIENCE</strong><p style="white-space:pre-wrap;">${el.querySelector("#rs-exp").value}</p></div>`;
+        };
+        el.querySelectorAll("input, textarea").forEach(i => i.addEventListener("input", render));
+        el.querySelector("#rs-print").addEventListener("click", () => printHTML(el.querySelector("#rs-prev").innerHTML));
+        render();
+      },
+
+      biodata(el) {
+        el.innerHTML = `
+          <div class="grid md:grid-cols-2 gap-4">
+            <div class="space-y-2 text-xs">
+              <input id="bd-name" type="text" value="Aarav Sharma" class="w-full rounded-xl border border-slate-300 px-3 py-2" />
+              <input id="bd-dob" type="text" value="15 Aug 1998 | 5'9&quot;" class="w-full rounded-xl border border-slate-300 px-3 py-2" />
+              <input id="bd-edu" type="text" value="B.Tech (Computer Science)" class="w-full rounded-xl border border-slate-300 px-3 py-2" />
+              <input id="bd-job" type="text" value="Software Engineer" class="w-full rounded-xl border border-slate-300 px-3 py-2" />
+              <textarea id="bd-fam" rows="3" class="w-full rounded-xl border border-slate-300 px-3 py-2">Father: Businessman&#10;Mother: Homemaker&#10;Address: Deoria, UP</textarea>
+              <button id="bd-print" class="w-full bg-blue-600 text-white font-bold py-2.5 rounded-xl cursor-pointer">Print / Save Biodata</button>
+            </div>
+            <div id="bd-prev" class="bg-[#fffbeb] text-[#78350f] border-4 border-[#d97706] rounded-2xl p-6 text-xs space-y-2"></div>
+          </div>`;
+        const render = () => {
+          el.querySelector("#bd-prev").innerHTML = `<div style="text-align:center;font-weight:800;font-size:16px;border-bottom:2px solid #d97706;padding-bottom:6px;">|| SHRI GANESHAY NAMAH ||<br>MARRIAGE BIODATA</div><div><strong>Name:</strong> ${el.querySelector("#bd-name").value}</div><div><strong>DOB &amp; Height:</strong> ${el.querySelector("#bd-dob").value}</div><div><strong>Education:</strong> ${el.querySelector("#bd-edu").value}</div><div><strong>Occupation:</strong> ${el.querySelector("#bd-job").value}</div><div style="white-space:pre-wrap;"><strong>Family:</strong><br>${el.querySelector("#bd-fam").value}</div>`;
+        };
+        el.querySelectorAll("input, textarea").forEach(i => i.addEventListener("input", render));
+        el.querySelector("#bd-print").addEventListener("click", () => printHTML(el.querySelector("#bd-prev").outerHTML));
+        render();
+      },
+
+      invoice(el) {
+        el.innerHTML = `
+          <div class="grid md:grid-cols-2 gap-4">
+            <div class="space-y-2 text-xs">
+              <input id="inv-biz" type="text" value="SHRAYNEX DIGITAL" class="w-full rounded-xl border border-slate-300 px-3 py-2" />
+              <input id="inv-client" type="text" value="Client Name" class="w-full rounded-xl border border-slate-300 px-3 py-2" />
+              <div class="grid grid-cols-3 gap-2">
+                <input id="inv-item" type="text" value="Web Design" class="rounded-xl border border-slate-300 px-2 py-2" />
+                <input id="inv-amt" type="number" value="5000" class="rounded-xl border border-slate-300 px-2 py-2" />
+                <input id="inv-gst" type="number" value="18" class="rounded-xl border border-slate-300 px-2 py-2" />
+              </div>
+              <button id="inv-print" class="w-full bg-blue-600 text-white font-bold py-2.5 rounded-xl cursor-pointer">Print GST Invoice</button>
+            </div>
+            <div id="inv-prev" class="border rounded-2xl p-6 text-xs space-y-3 bg-white"></div>
+          </div>`;
+        const render = () => {
+          const amt = Number(el.querySelector("#inv-amt").value) || 0, gst = Number(el.querySelector("#inv-gst").value) || 0, tax = amt * gst / 100;
+          el.querySelector("#inv-prev").innerHTML = `<div style="display:flex;justify-content:space-between;border-bottom:2px solid #000;padding-bottom:6px;"><strong>${el.querySelector("#inv-biz").value}</strong><span>TAX INVOICE</span></div><div><strong>Bill To:</strong> ${el.querySelector("#inv-client").value}</div><table style="width:100%;border-collapse:collapse;" border="1" cellpadding="6"><tr><th>Item</th><th>Amount</th><th>GST (${gst}%)</th><th>Total</th></tr><tr><td>${el.querySelector("#inv-item").value}</td><td>₹${amt}</td><td>₹${tax.toFixed(2)}</td><td><strong>₹${(amt+tax).toFixed(2)}</strong></td></tr></table>`;
+        };
+        el.querySelectorAll("input").forEach(i => i.addEventListener("input", render));
+        el.querySelector("#inv-print").addEventListener("click", () => printHTML(el.querySelector("#inv-prev").innerHTML));
+        render();
+      },
+
+      letterhead(el) {
+        el.innerHTML = `
+          <div class="grid md:grid-cols-2 gap-4">
+            <div class="space-y-2 text-xs">
+              <input id="lh-co" type="text" value="SHRAYNEX SERVICES" class="w-full rounded-xl border border-slate-300 px-3 py-2" />
+              <input id="lh-sub" type="text" value="Deoria, UP | shraynexofficial@gmail.com | www.rkyshree.in" class="w-full rounded-xl border border-slate-300 px-3 py-2" />
+              <textarea id="lh-txt" rows="5" class="w-full rounded-xl border border-slate-300 px-3 py-2">Date: 16 Dec 2026&#10;Subject: Official Letter&#10;&#10;Write your letter here...</textarea>
+              <button id="lh-print" class="w-full bg-blue-600 text-white font-bold py-2.5 rounded-xl cursor-pointer">Print Letterhead</button>
+            </div>
+            <div id="lh-prev" class="border rounded-2xl p-6 text-xs space-y-4 bg-white"></div>
+          </div>`;
+        const render = () => { el.querySelector("#lh-prev").innerHTML = `<div style="border-bottom:3px solid #2563eb;padding-bottom:8px;text-align:center;"><h2 style="font-size:18px;font-weight:900;color:#2563eb;">${el.querySelector("#lh-co").value}</h2><div style="font-size:10px;color:#475569;">${el.querySelector("#lh-sub").value}</div></div><div style="white-space:pre-wrap;">${el.querySelector("#lh-txt").value}</div>`; };
+        el.querySelectorAll("input, textarea").forEach(i => i.addEventListener("input", render));
+        el.querySelector("#lh-print").addEventListener("click", () => printHTML(el.querySelector("#lh-prev").innerHTML));
+        render();
+      },
+
+      idcard(el) {
+        el.innerHTML = `
+          <div class="grid md:grid-cols-2 gap-4 items-center">
+            <div class="space-y-2 text-xs">
+              <input id="id-org" type="text" value="SHRAYNEX ACADEMY" class="w-full rounded-xl border border-slate-300 px-3 py-2" />
+              <input id="id-name" type="text" value="Rajan Yadav" class="w-full rounded-xl border border-slate-300 px-3 py-2" />
+              <input id="id-role" type="text" value="ID: SHX-101 • Founder" class="w-full rounded-xl border border-slate-300 px-3 py-2" />
+              <button id="id-dl" class="w-full bg-blue-600 text-white font-bold py-2.5 rounded-xl cursor-pointer">Download ID Card PNG</button>
+            </div>
+            <canvas id="id-c" width="260" height="360" class="mx-auto rounded-2xl border shadow"></canvas>
+          </div>`;
+        const c = el.querySelector("#id-c"), ctx = c.getContext("2d");
+        const draw = () => {
+          ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, 260, 360);
+          ctx.fillStyle = "#2563eb"; ctx.fillRect(0, 0, 260, 80);
+          ctx.fillStyle = "#fff"; ctx.font = "bold 16px Outfit"; ctx.textAlign = "center"; ctx.fillText(el.querySelector("#id-org").value, 130, 46);
+          ctx.fillStyle = "#e2e8f0"; ctx.beginPath(); ctx.arc(130, 150, 48, 0, Math.PI*2); ctx.fill();
+          ctx.fillStyle = "#0f172a"; ctx.font = "bold 18px Outfit"; ctx.fillText(el.querySelector("#id-name").value, 130, 235);
+          ctx.fillStyle = "#475569"; ctx.font = "13px Inter"; ctx.fillText(el.querySelector("#id-role").value, 130, 262);
+          ctx.fillStyle = "#0f172a"; ctx.fillRect(0, 330, 260, 30);
+        };
+        el.querySelectorAll("input").forEach(i => i.addEventListener("input", draw));
+        el.querySelector("#id-dl").addEventListener("click", () => c.toBlob(b => downloadBlob(b, "shraynex-id.png")));
+        draw();
+      },
+
+      calendar(el) {
+        el.innerHTML = `<div class="space-y-4"><div class="flex gap-2"><input id="cal-m" type="month" value="2026-12" class="rounded-xl border border-slate-300 px-3 py-2 text-xs" /><button id="cal-print" class="bg-blue-600 text-white font-bold text-xs px-4 py-2 rounded-xl cursor-pointer">Print</button></div><div id="cal-out"></div></div>`;
+        const render = () => {
+          const [y, m] = el.querySelector("#cal-m").value.split("-").map(Number);
+          const first = new Date(y, m - 1, 1).getDay(), days = new Date(y, m, 0).getDate();
+          let h = `<h3 style="text-align:center;font-weight:800;font-size:18px;margin-bottom:8px;">${new Date(y, m-1).toLocaleString('en',{month:'long',year:'numeric'})}</h3><div style="display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center;font-size:12px;">`;
+          ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"].forEach(d => h += `<div style="font-weight:700;padding:4px;background:#e2e8f0;">${d}</div>`);
+          for (let i = 0; i < first; i++) h += `<div></div>`;
+          for (let d = 1; d <= days; d++) h += `<div style="border:1px solid #cbd5e1;padding:8px;">${d}</div>`;
+          el.querySelector("#cal-out").innerHTML = h + "</div>";
+        };
+        el.querySelector("#cal-m").addEventListener("input", render);
+        el.querySelector("#cal-print").addEventListener("click", () => printHTML(el.querySelector("#cal-out").innerHTML));
+        render();
+      },
+
+      "wedding-card"(el) {
+        el.innerHTML = `
+          <div class="grid md:grid-cols-2 gap-4 items-center">
+            <div class="space-y-2 text-xs">
+              <input id="wc-t" type="text" value="Wedding Invitation" class="w-full rounded-xl border border-slate-300 px-3 py-2" />
+              <input id="wc-n" type="text" value="Aarav & Ananya" class="w-full rounded-xl border border-slate-300 px-3 py-2" />
+              <input id="wc-d" type="text" value="25 December 2026 • Deoria, UP" class="w-full rounded-xl border border-slate-300 px-3 py-2" />
+              <button id="wc-print" class="w-full bg-blue-600 text-white font-bold py-2.5 rounded-xl cursor-pointer">Print Card</button>
+            </div>
+            <div id="wc-prev" class="rounded-2xl p-8 text-center bg-gradient-to-br from-rose-800 to-amber-800 border-4 border-amber-400 text-amber-100 space-y-2 animate-pulse"></div>
+          </div>`;
+        const render = () => { el.querySelector("#wc-prev").innerHTML = `<div style="font-size:12px;letter-spacing:2px;">${el.querySelector("#wc-t").value}</div><div style="font-size:24px;font-weight:900;color:#fde047;">${el.querySelector("#wc-n").value}</div><div style="font-size:13px;">${el.querySelector("#wc-d").value}</div>`; };
+        el.querySelectorAll("input").forEach(i => i.addEventListener("input", render));
+        el.querySelector("#wc-print").addEventListener("click", () => printHTML(el.querySelector("#wc-prev").outerHTML));
+        render();
+      },
+
+      templates(el) {
+        const list = [
+          { name: "ATS Resume Template (.html)", content: "<h1>Your Name</h1><p>Email | Phone</p><h2>Summary</h2><p>Write summary...</p>" },
+          { name: "GST Invoice Template (.html)", content: "<h1>TAX INVOICE</h1><p>Company: Shraynex</p><p>Total: ₹1180</p>" },
+          { name: "Marriage Biodata Template (.txt)", content: "MARRIAGE BIODATA\nName:\nDOB:\nEducation:\nFamily:" }
+        ];
+        el.innerHTML = `<div class="space-y-3">${list.map((t, i) => `
+          <div class="p-4 rounded-xl border flex justify-between items-center">
+            <span class="text-xs font-bold">${t.name}</span>
+            <button data-i="${i}" class="dl-tpl bg-blue-600 text-white text-xs font-bold px-3 py-1.5 rounded-lg cursor-pointer">Download</button>
+          </div>`).join("")}</div>`;
+        el.querySelectorAll(".dl-tpl").forEach(b => b.addEventListener("click", () => {
+          const item = list[b.dataset.i];
+          downloadBlob(new Blob([item.content], { type: "text/plain" }), item.name);
+        }));
+      },
+
+      "meta-glasses"(el) {
+        el.innerHTML = `
+          <div class="space-y-4 text-center">
+            <p class="text-xs text-slate-600">Upload a photo to preview a 3D spin story card and export an optimized square story JPG.</p>
+            <input id="mg-file" type="file" accept="image/*" class="text-xs" />
+            <div class="flex justify-center"><img id="mg-img" class="max-h-56 rounded-2xl shadow-lg hidden transition-transform duration-700 hover:rotate-12 hover:scale-105" /></div>
+            <button id="mg-dl" class="bg-blue-600 text-white text-xs font-bold px-4 py-2 rounded-xl cursor-pointer">Export Story JPG</button>
+          </div>`;
+        let loaded = null;
+        el.querySelector("#mg-file").addEventListener("change", e => { const f = e.target.files[0]; if (!f) return; const r = new FileReader(); r.onload = () => { loaded = new Image(); loaded.onload = () => { el.querySelector("#mg-img").src = r.result; el.querySelector("#mg-img").classList.remove("hidden"); }; loaded.src = r.result; }; r.readAsDataURL(f); });
+        el.querySelector("#mg-dl").addEventListener("click", () => {
+          if (!loaded) return toast("Upload a photo first", true);
+          const c = document.createElement("canvas"); c.width = 1080; c.height = 1080;
+          c.getContext("2d").drawImage(loaded, 0, 0, 1080, 1080);
+          c.toBlob(b => downloadBlob(b, "shraynex-story-3d.jpg"), "image/jpeg", 0.92);
+        });
+      },
+
+      "computer-lab"(el) {
+        let score = 0;
+        el.innerHTML = `
+          <div class="space-y-4 text-center">
+            <div class="text-sm font-bold text-blue-600">Computer Lab Practice • Score: <span id="cl-s">0</span></div>
+            <p class="text-xs text-slate-600">Click the moving target or press <strong>Ctrl + C</strong> / <strong>Enter</strong> to complete tasks!</p>
+            <div class="h-44 bg-slate-100 rounded-2xl border relative overflow-hidden flex items-center justify-center">
+              <button id="cl-btn" class="bg-emerald-600 text-white text-xs font-bold px-4 py-2 rounded-xl cursor-pointer absolute">Click Me!</button>
+            </div>
+          </div>`;
+        const btn = el.querySelector("#cl-btn");
+        btn.addEventListener("click", () => {
+          score += 10; el.querySelector("#cl-s").textContent = score;
+          btn.style.left = Math.random() * 75 + "%"; btn.style.top = Math.random() * 70 + "%";
+        });
+      },
+
+      qr(el) {
+        el.innerHTML = `<div class="space-y-4 text-center"><input id="qr-txt" type="text" value="https://www.rkyshree.in" class="w-full rounded-xl border border-slate-300 px-4 py-2 text-xs" /><div class="inline-block p-3 border rounded-2xl"><canvas id="qr-c"></canvas></div><div><button id="qr-dl" class="bg-blue-600 text-white font-bold text-xs px-5 py-2.5 rounded-xl cursor-pointer">Download QR PNG</button></div></div>`;
+        const c = el.querySelector("#qr-c"), gen = () => window.QRCode.toCanvas(c, el.querySelector("#qr-txt").value || "https://www.rkyshree.in", { width: 200 });
+        el.querySelector("#qr-txt").addEventListener("input", gen);
+        el.querySelector("#qr-dl").addEventListener("click", () => c.toBlob(b => downloadBlob(b, "shraynex-qr.png")));
+        gen();
+      },
+
+      age(el) {
+        el.innerHTML = `<div class="space-y-4 max-w-md mx-auto text-center"><input id="age-dob" type="date" value="2000-01-01" class="w-full rounded-xl border border-slate-300 px-4 py-2.5 text-sm" /><div id="age-res" class="p-4 rounded-2xl bg-blue-50 text-blue-800 font-bold text-sm"></div></div>`;
+        const calc = () => {
+          const dob = new Date(el.querySelector("#age-dob").value), now = new Date();
+          if (isNaN(dob) || dob > now) { el.querySelector("#age-res").textContent = "Enter valid past date."; return; }
+          let y = now.getFullYear() - dob.getFullYear(), m = now.getMonth() - dob.getMonth(), d = now.getDate() - dob.getDate();
+          if (d < 0) { m--; d += new Date(now.getFullYear(), now.getMonth(), 0).getDate(); }
+          if (m < 0) { y--; m += 12; }
+          el.querySelector("#age-res").textContent = `${y} Years, ${m} Months, ${d} Days`;
+        };
+        el.querySelector("#age-dob").addEventListener("input", calc); calc();
+      },
+
+      "text-repeat"(el) {
+        el.innerHTML = `<div class="space-y-3"><div class="flex gap-2"><input id="tr-txt" type="text" value="Shraynex Tools" class="flex-1 rounded-xl border px-3 py-2 text-xs" /><input id="tr-cnt" type="number" min="1" max="500" value="10" class="w-24 rounded-xl border px-3 py-2 text-xs" /><button id="tr-copy" class="bg-blue-600 text-white font-bold text-xs px-4 py-2 rounded-xl cursor-pointer">Copy</button></div><textarea id="tr-out" rows="6" readonly class="w-full rounded-xl border p-3 text-xs"></textarea></div>`;
+        const gen = () => { el.querySelector("#tr-out").value = Array(Math.min(500, Math.max(1, Number(el.querySelector("#tr-cnt").value) || 1))).fill(el.querySelector("#tr-txt").value).join("\n"); };
+        el.querySelector("#tr-txt").addEventListener("input", gen); el.querySelector("#tr-cnt").addEventListener("input", gen);
+        el.querySelector("#tr-copy").addEventListener("click", () => { el.querySelector("#tr-out").select(); document.execCommand("copy"); toast("Copied!"); });
+        gen();
+      },
+
+      typing(el) {
+        const s = { en: "Shraynex Tools makes daily digital work fast, private, and 100% free.", hi: "श्रेनेक्स टूल्स के साथ हिंदी और अंग्रेजी टाइपिंग का अभ्यास करें।" };
+        el.innerHTML = `<div class="space-y-3"><div class="flex justify-between"><select id="ty-lang" class="rounded-xl border px-3 py-1.5 text-xs"><option value="en">English</option><option value="hi">Hindi</option></select><div id="ty-stat" class="text-xs font-bold text-blue-600">WPM: 0 | Accuracy: 100%</div></div><div id="ty-target" class="p-4 rounded-xl bg-slate-100 text-sm font-medium"></div><textarea id="ty-in" rows="3" placeholder="Start typing..." class="w-full rounded-xl border p-3 text-sm"></textarea></div>`;
+        let start = null;
+        const set = () => { el.querySelector("#ty-target").textContent = s[el.querySelector("#ty-lang").value]; el.querySelector("#ty-in").value = ""; start = null; };
+        el.querySelector("#ty-lang").addEventListener("change", set);
+        el.querySelector("#ty-in").addEventListener("input", e => {
+          if (!start) start = Date.now();
+          const t = el.querySelector("#ty-target").textContent, v = e.target.value, mins = Math.max(0.05, (Date.now()-start)/60000);
+          let ok = 0; for (let i = 0; i < v.length; i++) if (v[i] === t[i]) ok++;
+          el.querySelector("#ty-stat").textContent = `WPM: ${Math.round((v.length/5)/mins)} | Accuracy: ${v.length ? Math.round((ok/v.length)*100) : 100}%`;
+        });
+        set();
+      },
+
+      "mock-test"(el) {
+        const qs = [
+          { q: "What does CPU stand for?", opts: ["Central Processing Unit", "Computer Personal Unit"], a: 0 },
+          { q: "Shortcut to copy text?", opts: ["Ctrl + V", "Ctrl + C"], a: 1 },
+          { q: "Full form of PDF?", opts: ["Portable Document Format", "Public Data File"], a: 0 }
+        ];
+        el.innerHTML = `<div class="space-y-3">${qs.map((item, i) => `<div class="p-3 rounded-xl border text-xs space-y-1"><div class="font-bold">${i+1}. ${item.q}</div>${item.opts.map((o, oi) => `<label class="block cursor-pointer"><input type="radio" name="q${i}" value="${oi}" /> ${o}</label>`).join("")}</div>`).join("")}<button id="mt-sub" class="bg-blue-600 text-white font-bold text-xs px-5 py-2.5 rounded-xl cursor-pointer">Submit Test</button><div id="mt-res" class="font-bold text-emerald-700 text-sm"></div></div>`;
+        el.querySelector("#mt-sub").addEventListener("click", () => {
+          let sc = 0; qs.forEach((item, i) => { const s = el.querySelector(`input[name="q${i}"]:checked`); if (s && Number(s.value) === item.a) sc++; });
+          el.querySelector("#mt-res").textContent = `Score: ${sc} / ${qs.length}`;
+        });
+      },
+
+      "ai-prompts"(el) {
+        const p = [
+          { title: "3D Logo Prompt", text: "Minimalist 3D glossy emblem logo, blue and gold palette, dark studio lighting, 8k." },
+          { title: "YouTube Thumbnail", text: "High-contrast cinematic YouTube thumbnail, glowing neon arrow, bold text area, 8k." }
+        ];
+        el.innerHTML = `<div class="space-y-3">${p.map((x, i) => `<div class="p-4 rounded-xl border flex justify-between items-center gap-3"><div><div class="font-bold text-xs text-blue-600">${x.title}</div><p class="text-xs text-slate-600 mt-1">${x.text}</p></div><button data-i="${i}" class="cp-p bg-slate-900 text-white text-xs px-3 py-1.5 rounded-lg cursor-pointer">Copy</button></div>`).join("")}</div>`;
+        el.querySelectorAll(".cp-p").forEach(b => b.addEventListener("click", () => { navigator.clipboard?.writeText(p[b.dataset.i].text).catch(()=>{}); toast("Prompt copied!"); }));
+      },
+
+      "file-org"(el) {
+        el.innerHTML = `<div class="space-y-3"><input id="fo-f" type="file" multiple class="text-xs" /><div id="fo-o" class="text-xs space-y-2"></div></div>`;
+        el.querySelector("#fo-f").addEventListener("change", e => {
+          const g = { Images: [], Documents: [], Others: [] };
+          for (const f of e.target.files) { if (f.type.startsWith("image/")) g.Images.push(f.name); else if (f.type.includes("pdf") || f.type.includes("text")) g.Documents.push(f.name); else g.Others.push(f.name); }
+          el.querySelector("#fo-o").innerHTML = Object.entries(g).map(([k, v]) => `<div class="p-3 rounded-xl border"><strong>${k} (${v.length})</strong>: ${v.join(", ") || "None"}</div>`).join("");
+        });
+      },
+
+      "fresher-resume"(el) {
+        TOOL_RENDERERS.resume(el);
+        el.querySelector("#rs-role").value = "Fresher / Graduate Trainee";
+        el.querySelector("#rs-exp").value = "Academic Projects & Internship Experience";
+        el.querySelector("#rs-role").dispatchEvent(new Event("input"));
+      },
+      "en-typing"(el) {
+        TOOL_RENDERERS.typing(el);
+      },
+      "hi-typing"(el) {
+        TOOL_RENDERERS.typing(el);
+        el.querySelector("#ty-lang").value = "hi";
+        el.querySelector("#ty-lang").dispatchEvent(new Event("change"));
+      },
+      "computer-course"(el) {
+        el.innerHTML = `
+          <div class="space-y-3 text-xs">
+            <div class="p-4 rounded-xl bg-blue-50 border border-blue-200"><strong class="text-blue-800">Free Online Computer Courses (Shraynex Learn)</strong><p class="text-slate-600 mt-1">Learn CCC, DCA, ADCA, MS Office, Tally Prime, and HTML/Web Basics step by step.</p></div>
+            <div class="grid sm:grid-cols-2 gap-3">
+              <div class="p-3.5 rounded-xl border"><strong>1. Computer Fundamentals &amp; OS</strong><p class="text-slate-600 mt-1">Hardware, Software, Windows Shortcuts, File Management.</p></div>
+              <div class="p-3.5 rounded-xl border"><strong>2. MS Word, Excel &amp; PowerPoint</strong><p class="text-slate-600 mt-1">Formatting, Formulas (SUM, VLOOKUP, IF), Presentations.</p></div>
+              <div class="p-3.5 rounded-xl border"><strong>3. Internet, Email &amp; Cyber Safety</strong><p class="text-slate-600 mt-1">Online Forms, UPI Safety, Digilocker, E-Governance.</p></div>
+              <div class="p-3.5 rounded-xl border"><strong>4. Practice Now</strong><div class="mt-2 flex gap-2"><button id="cc-lab" class="bg-blue-600 text-white font-bold px-3 py-1.5 rounded-lg cursor-pointer">Open Lab</button><button id="cc-test" class="bg-emerald-600 text-white font-bold px-3 py-1.5 rounded-lg cursor-pointer">Mock Test</button></div></div>
+            </div>
+          </div>`;
+        el.querySelector("#cc-lab").addEventListener("click", () => openTool("computer-lab"));
+        el.querySelector("#cc-test").addEventListener("click", () => openTool("mock-test"));
+      },
+      "latest-jobs"(el) {
+        el.innerHTML = `
+          <div class="grid sm:grid-cols-2 gap-4 text-xs">
+            <div class="p-4 rounded-xl border space-y-2">
+              <div class="font-bold text-rose-700 text-sm">📢 Latest Sarkari Jobs</div>
+              <ul class="space-y-1.5 text-blue-600 font-medium">
+                <li><a href="https://ssc.gov.in/" target="_blank" rel="noopener noreferrer" class="hover:underline">→ SSC (CGL / CHSL / MTS / GD)</a></li>
+                <li><a href="https://uppbpb.gov.in/" target="_blank" rel="noopener noreferrer" class="hover:underline">→ UP Police Constable &amp; SI</a></li>
+                <li><a href="https://upsssc.gov.in/" target="_blank" rel="noopener noreferrer" class="hover:underline">→ UPSSSC PET &amp; Lekhpal</a></li>
+                <li><a href="https://uppsc.up.nic.in/" target="_blank" rel="noopener noreferrer" class="hover:underline">→ UPPSC PCS / RO-ARO</a></li>
+                <li><a href="https://www.rrbcdg.gov.in/" target="_blank" rel="noopener noreferrer" class="hover:underline">→ Railway RRB NTPC / Group D</a></li>
+                <li><a href="https://joinindianarmy.nic.in/" target="_blank" rel="noopener noreferrer" class="hover:underline">→ Indian Army Agniveer</a></li>
+              </ul>
+            </div>
+            <div class="p-4 rounded-xl border space-y-2">
+              <div class="font-bold text-emerald-700 text-sm">🎓 Results, Admit Card &amp; Scholarship</div>
+              <ul class="space-y-1.5 text-blue-600 font-medium">
+                <li><a href="https://results.upmsp.edu.in/" target="_blank" rel="noopener noreferrer" class="hover:underline">→ UP Board 10th / 12th Result</a></li>
+                <li><a href="https://scholarship.up.gov.in/" target="_blank" rel="noopener noreferrer" class="hover:underline">→ UP Scholarship Portal</a></li>
+                <li><a href="https://pfms.nic.in/" target="_blank" rel="noopener noreferrer" class="hover:underline">→ PFMS Payment Status</a></li>
+                <li><a href="https://www.nta.ac.in/" target="_blank" rel="noopener noreferrer" class="hover:underline">→ NTA JEE / NEET / CUET</a></li>
+                <li><a href="https://student.nielit.gov.in/" target="_blank" rel="noopener noreferrer" class="hover:underline">→ NIELIT CCC Admit Card &amp; Result</a></li>
+              </ul>
+            </div>
+          </div>`;
+      },
+
+      "up-books"(el) {
+        const subjectsByClass = {
+          1: ["Hindi (Kalrav / Sarangi)", "English (Raindrops / Mridang)", "Mathematics (Ganit / Joyful Maths)", "Urdu"],
+          2: ["Hindi (Kislay / Sarangi)", "English (Marigold / Mridang)", "Mathematics (Ganit)", "Urdu"],
+          3: ["Hindi (Pankhuri / Veena)", "English (Spring / Santoor)", "Mathematics (Ank Jagat)", "Paryavaran (Hamara Parivesh)", "Sanskrit"],
+          4: ["Hindi (Phulwari)", "English (Spring)", "Mathematics (Ank Jagat)", "Paryavaran (Hamara Parivesh)", "Sanskrit"],
+          5: ["Hindi (Vatika)", "English (Petals)", "Mathematics (Ganit Gyan)", "Paryavaran (Prakriti)", "Sanskrit"],
+          6: ["Hindi (Manjari)", "English (Poorvi / Rainbow)", "Mathematics (Ganit)", "Science (Vigyan)", "Social Science (History, Civics, Geography)", "Sanskrit", "Computer / Home Science"],
+          7: ["Hindi (Manjari)", "English (Rainbow)", "Mathematics (Ganit)", "Science (Vigyan)", "Social Science (Hamara Itihas, Bhugol)", "Sanskrit", "Agriculture / Computer"],
+          8: ["Hindi (Manjari)", "English (Rainbow)", "Mathematics (Ganit)", "Science (Vigyan)", "Social Science (History, Civics, Geography)", "Sanskrit", "Computer / Art"],
+          9: ["Hindi (UPMSP NCERT)", "English (Beehive & Moments)", "Mathematics (Ganit)", "Science (Vigyan)", "Social Science (History, Geography, Civics, Economics)", "Sanskrit", "Computer / Drawing"],
+          10: ["Hindi (UPMSP Class 10)", "English (First Flight & Footprints)", "Mathematics (Ganit)", "Science (Vigyan)", "Social Science (Samajik Vigyan)", "Sanskrit", "Computer / Art (Kala)"]
+        };
+        let activeCls = window.__selectedUpClass || 10;
+        el.innerHTML = `
+          <div class="space-y-4">
+            <div class="flex flex-wrap gap-1.5">
+              ${[1,2,3,4,5,6,7,8,9,10].map(c => `<button data-c="${c}" class="cls-tab px-3 py-1.5 rounded-lg text-xs font-bold cursor-pointer border">${'Class ' + c}</button>`).join("")}
+            </div>
+            <div id="upb-list" class="grid sm:grid-cols-2 gap-3 text-xs"></div>
+            <div class="p-3 rounded-xl bg-blue-50 text-xs text-blue-800 flex flex-wrap gap-4 justify-between items-center">
+              <span><strong>Official Free Portals:</strong></span>
+              <div class="flex flex-wrap gap-3 font-bold">
+                <a href="https://ncert.nic.in/textbook.php" target="_blank" rel="noopener noreferrer" class="underline">NCERT E-Books PDF</a>
+                <a href="https://diksha.gov.in/" target="_blank" rel="noopener noreferrer" class="underline">DIKSHA UP Portal</a>
+                <a href="https://upmsp.edu.in/Board_Syllabus.aspx" target="_blank" rel="noopener noreferrer" class="underline">UPMSP Syllabus</a>
+              </div>
+            </div>
+          </div>`;
+        const renderCls = () => {
+          el.querySelectorAll(".cls-tab").forEach(b => {
+            const c = Number(b.dataset.c);
+            b.className = c === activeCls
+              ? "cls-tab px-3 py-1.5 rounded-lg text-xs font-bold cursor-pointer border bg-blue-600 text-white border-blue-600"
+              : "cls-tab px-3 py-1.5 rounded-lg text-xs font-bold cursor-pointer border bg-slate-50 text-slate-700 border-slate-200";
+          });
+          el.querySelector("#upb-list").innerHTML = subjectsByClass[activeCls].map(sub => `
+            <div class="p-3.5 rounded-xl border border-slate-200 flex items-center justify-between gap-2 bg-white">
+              <div>
+                <div class="font-bold text-slate-900">${sub}</div>
+                <div class="text-[11px] text-slate-500">UP Board Class ${activeCls} • Hindi &amp; English Medium</div>
+              </div>
+              <a href="https://ncert.nic.in/textbook.php" target="_blank" rel="noopener noreferrer" class="shrink-0 bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-3 py-1.5 rounded-lg">Read / PDF</a>
+            </div>`).join("");
+        };
+        el.querySelectorAll(".cls-tab").forEach(b => b.addEventListener("click", () => { activeCls = Number(b.dataset.c); renderCls(); }));
+        renderCls();
+      },
+
+      "marks-calc"(el) {
+        el.innerHTML = `
+          <div class="space-y-4 max-w-lg mx-auto text-xs">
+            <div class="grid grid-cols-2 gap-2">
+              <input id="mc-1" type="number" min="0" max="100" value="85" placeholder="Hindi" class="rounded-xl border px-3 py-2" />
+              <input id="mc-2" type="number" min="0" max="100" value="82" placeholder="English" class="rounded-xl border px-3 py-2" />
+              <input id="mc-3" type="number" min="0" max="100" value="90" placeholder="Maths" class="rounded-xl border px-3 py-2" />
+              <input id="mc-4" type="number" min="0" max="100" value="88" placeholder="Science" class="rounded-xl border px-3 py-2" />
+              <input id="mc-5" type="number" min="0" max="100" value="84" placeholder="Social Science" class="rounded-xl border px-3 py-2" />
+              <input id="mc-6" type="number" min="0" max="100" value="91" placeholder="Drawing / Computer" class="rounded-xl border px-3 py-2" />
+            </div>
+            <div id="mc-out" class="p-4 rounded-2xl bg-blue-50 text-blue-900 font-bold text-center text-sm"></div>
+          </div>`;
+        const calc = () => {
+          const vals = [1,2,3,4,5,6].map(i => Math.min(100, Math.max(0, Number(el.querySelector(`#mc-${i}`).value) || 0)));
+          const tot = vals.reduce((a,b) => a+b, 0), pct = (tot / 600) * 100, cgpa = (pct / 9.5).toFixed(2);
+          const div = pct >= 60 ? "1st Division" : pct >= 45 ? "2nd Division" : pct >= 33 ? "3rd Division" : "Needs Improvement";
+          el.querySelector("#mc-out").innerHTML = `Total: ${tot} / 600 &nbsp;|&nbsp; ${pct.toFixed(2)}% &nbsp;|&nbsp; CGPA: ${cgpa}<br><span class="text-xs text-emerald-700">${div}</span>`;
+        };
+        el.querySelectorAll("input").forEach(i => i.addEventListener("input", calc));
+        calc();
+      },
+
+      "study-timer"(el) {
+        let secs = 1500, iv = null;
+        el.innerHTML = `
+          <div class="grid md:grid-cols-2 gap-4 text-xs">
+            <div class="p-5 rounded-2xl border text-center space-y-3 bg-slate-50">
+              <div class="font-bold text-slate-700">Pomodoro Study Timer</div>
+              <div id="st-disp" class="font-display text-4xl font-black text-blue-600">25:00</div>
+              <div class="flex justify-center gap-2">
+                <button id="st-start" class="bg-emerald-600 text-white font-bold px-4 py-2 rounded-xl cursor-pointer">Start</button>
+                <button id="st-pause" class="bg-amber-500 text-white font-bold px-4 py-2 rounded-xl cursor-pointer">Pause</button>
+                <button id="st-reset" class="bg-slate-200 text-slate-800 font-bold px-4 py-2 rounded-xl cursor-pointer">Reset</button>
+              </div>
+            </div>
+            <div class="space-y-2">
+              <div class="font-bold">Daily Study Timetable</div>
+              <textarea id="st-plan" rows="5" class="w-full rounded-xl border p-2.5">06:00 AM - Maths Practice&#10;08:00 AM - School / Classes&#10;04:00 PM - Science &amp; Diagrams&#10;07:00 PM - Hindi &amp; English Revision</textarea>
+              <button id="st-print" class="bg-blue-600 text-white font-bold px-4 py-2 rounded-xl cursor-pointer">Print Timetable</button>
+            </div>
+          </div>`;
+        const upd = () => { const m = String(Math.floor(secs/60)).padStart(2,"0"), s = String(secs%60).padStart(2,"0"); el.querySelector("#st-disp").textContent = `${m}:${s}`; };
+        el.querySelector("#st-start").addEventListener("click", () => { if (iv) return; iv = setInterval(() => { if (secs > 0) { secs--; upd(); } else { clearInterval(iv); iv = null; toast("Study session complete!"); } }, 1000); });
+        el.querySelector("#st-pause").addEventListener("click", () => { clearInterval(iv); iv = null; });
+        el.querySelector("#st-reset").addEventListener("click", () => { clearInterval(iv); iv = null; secs = 1500; upd(); });
+        el.querySelector("#st-print").addEventListener("click", () => printHTML(`<h2>My Study Timetable</h2><pre style="font-family:Inter;font-size:14px;">${el.querySelector("#st-plan").value}</pre>`));
+      },
+
+      "app-writer"(el) {
+        const tpls = {
+          leave: `To,\nThe Principal,\n[School Name]\n\nSubject: Application for 2 Days Leave\n\nRespected Sir/Madam,\nI am a student of Class [X]. I am suffering from fever so I cannot attend school from [Date] to [Date]. Kindly grant me leave.\n\nYours obediently,\n[Your Name]`,
+          fee: `To,\nThe Principal,\n[School Name]\n\nSubject: Application for Fee Concession\n\nRespected Sir/Madam,\nMy father's income is modest and I am a regular hardworking student of Class [X]. Kindly grant me full fee concession.\n\nYours obediently,\n[Your Name]`,
+          hindi: `सेवा में,\nश्रीमान प्रधानाचार्य जी,\n[विद्यालय का नाम]\n\nविषय: अवकाश हेतु प्रार्थना पत्र।\n\nमहोदय,\nसविनय निवेदन है कि मैं आपके विद्यालय में कक्षा [X] का छात्र/छात्रा हूँ। अस्वस्थ होने के कारण मैं दिनांक [दिनांक] को विद्यालय आने में असमर्थ हूँ। कृपया मुझे अवकाश प्रदान करें।\n\nआपका आज्ञाकारी शिष्य,\n[आपका नाम]`
+        };
+        el.innerHTML = `<div class="space-y-3 text-xs"><select id="aw-sel" class="rounded-xl border px-3 py-2"><option value="leave">Leave Application (English)</option><option value="fee">Fee Concession Application</option><option value="hindi">अवकाश प्रार्थना पत्र (Hindi)</option></select><textarea id="aw-txt" rows="9" class="w-full rounded-xl border p-3"></textarea><button id="aw-print" class="bg-blue-600 text-white font-bold px-4 py-2 rounded-xl cursor-pointer">Print / Save PDF</button></div>`;
+        const set = () => { el.querySelector("#aw-txt").value = tpls[el.querySelector("#aw-sel").value]; };
+        el.querySelector("#aw-sel").addEventListener("change", set);
+        el.querySelector("#aw-print").addEventListener("click", () => printHTML(`<pre style="font-family:Inter;white-space:pre-wrap;font-size:14px;line-height:1.7;">${el.querySelector("#aw-txt").value}</pre>`));
+        set();
+      },
+
+      "formula-sheet"(el) {
+        const items = [
+          { cat: "Maths", f: "(a + b)² = a² + 2ab + b²" },
+          { cat: "Maths", f: "Area of Circle = πr² | Circumference = 2πr" },
+          { cat: "Maths", f: "Pythagoras: H² = P² + B²" },
+          { cat: "Maths", f: "Quadratic Formula: x = (-b ± √(b² - 4ac)) / 2a" },
+          { cat: "Physics", f: "Ohm's Law: V = I × R" },
+          { cat: "Physics", f: "Force: F = m × a | Work: W = F × d" },
+          { cat: "Chemistry", f: "Water: H₂O | Carbon Dioxide: CO₂ | Salt: NaCl" }
+        ];
+        el.innerHTML = `<div class="space-y-2 text-xs">${items.map(i => `<div class="p-3 rounded-xl border flex justify-between"><strong>${i.f}</strong><span class="text-blue-600 font-bold">${i.cat}</span></div>`).join("")}</div>`;
+      },
+
+      "unit-calc"(el) {
+        el.innerHTML = `<div class="space-y-3 max-w-md mx-auto text-xs"><div class="flex gap-2"><input id="uc-val" type="number" value="1" class="w-28 rounded-xl border px-3 py-2" /><select id="uc-type" class="flex-1 rounded-xl border px-3 py-2"><option value="km-m">Kilometer → Meter</option><option value="m-cm">Meter → Centimeter</option><option value="kg-g">Kilogram → Gram</option><option value="c-f">Celsius → Fahrenheit</option><option value="mb-kb">MB → KB</option></select></div><div id="uc-res" class="p-4 rounded-xl bg-blue-50 text-blue-800 font-bold text-center text-sm"></div></div>`;
+        const calc = () => {
+          const v = Number(el.querySelector("#uc-val").value) || 0, t = el.querySelector("#uc-type").value;
+          const map = { "km-m": `${v * 1000} m`, "m-cm": `${v * 100} cm`, "kg-g": `${v * 1000} g`, "c-f": `${((v * 9/5) + 32).toFixed(2)} °F`, "mb-kb": `${v * 1024} KB` };
+          el.querySelector("#uc-res").textContent = map[t];
+        };
+        el.querySelector("#uc-val").addEventListener("input", calc); el.querySelector("#uc-type").addEventListener("change", calc); calc();
+      }
+    };
+
+    // Guides, Legal Modals, Mobile Nav
+    document.querySelectorAll(".guide-btn").forEach(b => b.addEventListener("click", () => {
+      document.getElementById("modal-icon").textContent = "📘";
+      document.getElementById("modal-title").textContent = "Shraynex Tools Guide";
+      document.getElementById("modal-body").innerHTML = `<p class="text-sm text-slate-700 leading-relaxed">Open the tool directly from the Popular Tools grid above, upload your file (everything stays 100% private in your browser), adjust quality or layout, and click Download or Print!</p>`;
+      document.getElementById("tool-modal").classList.remove("hidden");
+    }));
+
+    document.querySelectorAll(".legal-btn").forEach(b => b.addEventListener("click", () => {
+      document.getElementById("modal-icon").textContent = "⚖️";
+      document.getElementById("modal-title").textContent = b.textContent;
+      document.getElementById("modal-body").innerHTML = `<p class="text-sm text-slate-700">Shraynex Tools (www.rkyshree.in) provides free client-side browser utilities. Contact: shraynexofficial@gmail.com | +91 9451239239.</p>`;
+      document.getElementById("tool-modal").classList.remove("hidden");
+    }));
+
+    document.getElementById("install-tip-btn").addEventListener("click", () => {
+      toast("Tap browser menu (⋮) → Add to Home Screen to install Shraynex Tools!");
+    });
+
+    const mMenu = document.getElementById("mobile-menu");
+    document.getElementById("mobile-btn").addEventListener("click", () => mMenu.classList.toggle("hidden"));
+    document.querySelectorAll(".mobile-link").forEach(l => l.addEventListener("click", () => mMenu.classList.add("hidden")));
+
+    renderSections();
+  </script>
+</body>
+</html>
