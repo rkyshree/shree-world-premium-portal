@@ -1144,7 +1144,11 @@ body{background-color:#e5e7eb;-webkit-tap-highlight-color:transparent;margin:0;f
             <h2 class="font-black text-xl text-white flex items-center gap-2">🔥 TODAY Best Deals Manager</h2>
             <p class="text-xs text-gray-400 mt-1">Sirf Photo + Link dalne par bhi deal live ho jayegi. Website par photo bina cut huye poora dikhega.</p>
           </div>
-          <span class="text-[10px] font-bold text-[#00e676] bg-[#00e676]/10 border border-[#00e676]/30 px-3 py-1 rounded-full self-start">Auto-Live on Home</span>
+          <div class="flex items-center gap-2 self-start flex-wrap">
+            <span class="text-[10px] font-bold text-gray-400 uppercase tracking-wider">Poster Size:</span>
+            <button type="button" id="btnDealsLayoutLarge" onclick="setAdminDealsLayout('large')" class="px-3 py-1.5 rounded-lg text-[11px] font-extrabold border border-[#333] bg-[#0a0a0a] text-gray-300 hover:text-white transition">Large Poster (1x1)</button>
+            <button type="button" id="btnDealsLayoutGrid" onclick="setAdminDealsLayout('grid')" class="px-3 py-1.5 rounded-lg text-[11px] font-extrabold border border-[#00e676] bg-[#00e676]/15 text-[#00e676] transition">Small Grid (2x2)</button>
+          </div>
         </div>
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div class="bg-[#0a0a0a] border border-[#333] rounded-xl p-2.5 flex items-center justify-between gap-2">
@@ -1159,6 +1163,7 @@ body{background-color:#e5e7eb;-webkit-tap-highlight-color:transparent;margin:0;f
           <input id="newDealBrand" type="text" placeholder="Brand Name (Optional, e.g. Flipkart)" class="bg-[#0a0a0a] border border-[#333] text-white text-xs p-3 rounded-xl outline-none focus:border-[#00e676]">
           <input id="newDealPrice" type="text" placeholder="Starting Price (Optional, e.g. ₹243)" class="bg-[#0a0a0a] border border-[#333] text-white text-xs p-3 rounded-xl outline-none focus:border-[#00e676]">
           <input id="newDealProfit" type="text" placeholder="Profit (e.g. Upto 8% Profit)" class="bg-[#0a0a0a] border border-[#333] text-white text-xs p-3 rounded-xl outline-none focus:border-[#00e676]">
+          <input id="newDealTimer" type="text" placeholder="Deal Timer (e.g. 15 or 15:30 hrs, Optional)" class="bg-[#0a0a0a] border border-[#333] text-white text-xs p-3 rounded-xl outline-none focus:border-[#00e676]">
         </div>
         <button onclick="addAdminTodayDeal()" class="bg-[#00e676] text-black px-5 py-2.5 rounded-xl font-black text-xs shadow-lg hover:bg-[#00c853] transition">+ Publish to TODAY Best Deals</button>
         <div class="border-t border-[#222] pt-4">
@@ -1845,10 +1850,51 @@ window.renderAdminFailedBrands=()=>{
     return `<div class="flex items-center justify-between gap-2 bg-[#141414] border border-[#2a2a2a] rounded-lg p-2.5"><div class="flex items-center gap-2.5 min-w-0"><img src="${escapeHtml(b.img)}" class="w-7 h-7 rounded bg-white p-0.5 object-contain shrink-0" onerror="handleImageError(this)"><div class="min-w-0"><p class="text-xs font-bold text-white truncate">${escapeHtml(b.title)}</p><p class="text-[10px] text-gray-500 truncate">${escapeHtml(b.link||'')}</p></div></div><div class="flex items-center gap-1.5 shrink-0"><button onclick="editAdminBrand(${i})" class="px-2.5 py-1 bg-blue-500/20 text-blue-400 hover:bg-blue-500/30 rounded text-[10px] font-bold">Edit</button><button onclick="deleteAdminBrand(${i})" class="px-2.5 py-1 bg-red-500/20 text-red-400 hover:bg-red-500/30 rounded text-[10px] font-bold">Delete</button></div></div>`;
   }).join("");
 };
+window.todayDealsLayout=window.todayDealsLayout||"grid";
+window.parseDealTimerMs=(raw)=>{
+  const s=String(raw||"").trim().toLowerCase();
+  if(!s||s==="0")return 0;
+  const hm=s.match(/^(\d+)(?:h)?[:\s]+(\d+)m?$/);
+  if(hm)return((parseInt(hm[1],10)*60)+parseInt(hm[2],10))*60000;
+  const num=parseFloat(s.replace(/[^0-9.]/g,""));
+  return(!isNaN(num)&&num>0)?Math.round(num*3600000):0;
+};
+window.setAdminDealsLayout=async(mode)=>{
+  window.todayDealsLayout=mode==="large"?"large":"grid";
+  try{
+    await setDoc(doc(db,SETTINGS_COL,"today_deals"),{layoutMode:window.todayDealsLayout},{merge:true});
+    window.renderTodayBestDealsUI();
+    if(typeof window.renderAdminTodayDeals==="function")window.renderAdminTodayDeals();
+    showToast(window.todayDealsLayout==="large"?"Poster Size: Large (Full)":"Poster Size: Small Grid (2x2)");
+  }catch(e){showToast("Error saving layout.");}
+};
+window.startTodayDealsTimer=()=>{
+  if(window._todayDealsTimerInt)clearInterval(window._todayDealsTimerInt);
+  const tick=()=>{
+    const now=Date.now();
+    document.querySelectorAll(".today-deal-timer").forEach(el=>{
+      const end=Number(el.getAttribute("data-end")||0);
+      const valEl=el.querySelector(".timer-val");
+      if(!valEl)return;
+      const diff=end-now;
+      if(diff<=0){valEl.innerText="00h:00m:00s";return;}
+      const h=Math.floor(diff/3600000),m=Math.floor((diff%3600000)/60000),sec=Math.floor((diff%60000)/1000);
+      valEl.innerText=`${String(h).padStart(2,"0")}h:${String(m).padStart(2,"0")}m:${String(sec).padStart(2,"0")}s`;
+    });
+  };
+  tick();
+  window._todayDealsTimerInt=setInterval(tick,1000);
+};
 window.loadTodayDeals=async()=>{
   try{
     const s=await getDoc(doc(db,SETTINGS_COL,"today_deals"));
-    window.todayDeals=(s.exists()&&Array.isArray(s.data().list))?s.data().list:[];
+    if(s.exists()){
+      const d=s.data();
+      window.todayDeals=Array.isArray(d.list)?d.list:[];
+      window.todayDealsLayout=d.layoutMode==="large"?"large":"grid";
+    }else{
+      window.todayDeals=[];
+    }
     window.renderTodayBestDealsUI();
     if(window.isAdminMode)window.renderAdminTodayDeals();
   }catch(e){}
@@ -1888,6 +1934,8 @@ window.renderTodayBestDealsUI=()=>{
   const filtered=q?shuffled.filter(({b:d})=>`${d.brand||""} ${d.price||""} ${d.profitText||""} ${d.title||""}`.toLowerCase().includes(q)||window.matchesBrandSearch(d.brand||"",q)):shuffled;
   if(!filtered.length){sec.classList.add("hidden");grid.innerHTML="";return;}
   sec.classList.remove("hidden");
+  const isLarge=window.todayDealsLayout==="large";
+  grid.className=isLarge?"grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5":"grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2.5 sm:gap-3";
   grid.innerHTML=filtered.map(({b:d,idx})=>{
     const brand=escapeHtml(d.brand||"SHRAYNEX");
     const price=escapeHtml(d.price||"Best Price");
@@ -1898,6 +1946,7 @@ window.renderTodayBestDealsUI=()=>{
       <div onclick="openTodayDeal(${idx})" class="relative w-full overflow-hidden cursor-pointer group">
         ${imgHtml}
         <span class="absolute top-1.5 left-1.5 bg-white/95 text-gray-900 px-2 py-0.5 rounded-md text-[9.5px] font-black shadow-sm border border-gray-100">${brand}</span>
+        ${d.timerEndAt&&Number(d.timerEndAt)>Date.now()?`<div class="today-deal-timer absolute bottom-1.5 right-1.5 bg-slate-900/90 backdrop-blur-xs text-white px-2 py-1 rounded-lg shadow-md border border-white/15 flex items-center gap-1" data-end="${Number(d.timerEndAt)}"><span class="w-1.5 h-1.5 rounded-full bg-rose-500 animate-pulse shrink-0"></span><span class="text-[7.5px] sm:text-[8.5px] font-bold uppercase tracking-wider text-slate-300">DEAL ENDS IN</span><span class="timer-val text-[9px] sm:text-[10px] font-black font-mono text-amber-300 tabular-nums">--h:--m:--s</span></div>`:''}
       </div>
       <div class="p-2.5 space-y-2 bg-white flex-1 flex flex-col justify-between">
         <div class="grid grid-cols-2 gap-1.5 text-center border-y border-gray-100 py-1.5 items-center">
@@ -1917,6 +1966,7 @@ window.renderTodayBestDealsUI=()=>{
       </div>
     </div>`;
   }).join("");
+  if(typeof window.startTodayDealsTimer==="function")window.startTodayDealsTimer();
 };
 window.openTodayDeal=(idx)=>{
   const d=(window.todayDeals||[])[idx];
@@ -1939,6 +1989,10 @@ window.shareTodayDeal=async(idx)=>{
   window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`,"_blank");
 };
 window.renderAdminTodayDeals=()=>{
+  const bL=document.getElementById("btnDealsLayoutLarge"),bG=document.getElementById("btnDealsLayoutGrid");
+  const isL=window.todayDealsLayout==="large";
+  if(bL)bL.className=isL?"px-3 py-1.5 rounded-lg text-[11px] font-extrabold border border-[#00e676] bg-[#00e676]/15 text-[#00e676] transition":"px-3 py-1.5 rounded-lg text-[11px] font-extrabold border border-[#333] bg-[#0a0a0a] text-gray-300 hover:text-white transition";
+  if(bG)bG.className=!isL?"px-3 py-1.5 rounded-lg text-[11px] font-extrabold border border-[#00e676] bg-[#00e676]/15 text-[#00e676] transition":"px-3 py-1.5 rounded-lg text-[11px] font-extrabold border border-[#333] bg-[#0a0a0a] text-gray-300 hover:text-white transition";
   const el=document.getElementById("adminTodayDealsList");
   if(!el)return;
   const deals=window.todayDeals||[];
@@ -1974,14 +2028,16 @@ window.addAdminTodayDeal=async()=>{
   const img=window._pendingTodayDealImgDataUrl||"";
   const price=(document.getElementById("newDealPrice")?.value||"").trim()||"Best Price";
   const profitText=(document.getElementById("newDealProfit")?.value||"").trim()||"Upto 8% Profit";
+  const timerMs=window.parseDealTimerMs(document.getElementById("newDealTimer")?.value||"");
+  const timerEndAt=timerMs>0?(Date.now()+timerMs):0;
   if(!rawLink)return showToast("Enter Product / Affiliate Link URL.");
   let brand=rawBrand;
   if(!brand){try{const h=new URL(rawLink).hostname.replace(/^www\./,"").split(".")[0];if(h)brand=h.charAt(0).toUpperCase()+h.slice(1);}catch(e){} if(!brand)brand="SHRAYNEX";}
   let finalLink=rawLink;
   try{finalLink=await window.convertDealViaShraynex(rawLink);}catch(e){}
-  window.todayDeals=[{title:"",brand,link:finalLink,img,price,profitText,createdAt:Date.now()},...(window.todayDeals||[])];
+  window.todayDeals=[{title:"",brand,link:finalLink,img,price,profitText,timerEndAt,createdAt:Date.now()},...(window.todayDeals||[])];
   await setDoc(doc(db,SETTINGS_COL,"today_deals"),{list:window.todayDeals},{merge:true});
-  ['newDealBrand','newDealLink','newDealPrice','newDealProfit','newDealImgFile'].forEach(id=>{const el=document.getElementById(id);if(el)el.value='';});
+  ['newDealBrand','newDealLink','newDealPrice','newDealProfit','newDealTimer','newDealImgFile'].forEach(id=>{const el=document.getElementById(id);if(el)el.value='';});
   window._pendingTodayDealImgDataUrl="";
   const fnEl=document.getElementById("newDealImgFileName"),pvEl=document.getElementById("newDealImgPreview");
   if(fnEl)fnEl.innerText="Full-size auto fit";if(pvEl){pvEl.src="";pvEl.classList.add("hidden");}
@@ -1989,9 +2045,13 @@ window.addAdminTodayDeal=async()=>{
 };
 window.editAdminTodayDeal=async(i)=>{
   const d=(window.todayDeals||[])[i];if(!d)return;
-  const res=await openAdminDialog({title:"Edit TODAY Best Deal",fields:[{placeholder:"Brand Name",value:d.brand||""},{placeholder:"Product Link",value:d.link||""},{placeholder:"Starting Price",value:d.price||""},{placeholder:"Profit Text",value:d.profitText||""}],confirmText:"Save"});
+  const remH=d.timerEndAt&&d.timerEndAt>Date.now()?Math.max(0.1,((d.timerEndAt-Date.now())/3600000)).toFixed(1):"";
+  const res=await openAdminDialog({title:"Edit TODAY Best Deal",fields:[{placeholder:"Brand Name",value:d.brand||""},{placeholder:"Product Link",value:d.link||""},{placeholder:"Starting Price",value:d.price||""},{placeholder:"Profit Text",value:d.profitText||""},{placeholder:"Timer (e.g. 15 or 15:30, 0 to remove)",value:remH}],confirmText:"Save"});
   if(!res||!res[1].trim())return;
-  window.todayDeals[i]={...d,title:"",brand:res[0].trim()||"SHRAYNEX",link:res[1].trim(),price:res[2].trim()||"Best Price",profitText:res[3].trim()||"Upto 8% Profit"};
+  const tRaw=(res[4]||"").trim();
+  let timerEndAt=d.timerEndAt||0;
+  if(tRaw==="0"){timerEndAt=0;}else if(tRaw){const ms=window.parseDealTimerMs(tRaw);if(ms>0)timerEndAt=Date.now()+ms;}
+  window.todayDeals[i]={...d,title:"",brand:res[0].trim()||"SHRAYNEX",link:res[1].trim(),price:res[2].trim()||"Best Price",profitText:res[3].trim()||"Upto 8% Profit",timerEndAt};
   await setDoc(doc(db,SETTINGS_COL,"today_deals"),{list:window.todayDeals},{merge:true});
   window.renderTodayBestDealsUI();window.renderAdminTodayDeals();showToast("Deal Updated!");
 };
