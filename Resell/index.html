@@ -1544,7 +1544,7 @@ if (!window.readyProfitLinkValue) return;
 const targetUrl = window.extractUrlFromText(window.readyProfitLinkValue) || window.readyProfitLinkValue;
 window.triggerBrandRedirect("Partner Store", "https://i.ibb.co/0V98r6Q6/file-0000000076ec81fab1803a4485e01619.png", targetUrl);
 };
-(function(){window.splashFinished=false;setTimeout(()=>{document.getElementById('splashBg').classList.add('animate-expand-circle');},50);setTimeout(()=>{document.getElementById('splashContent').classList.add('animate-fade-up');},180);setTimeout(()=>{document.getElementById('splashSubtitle').style.opacity='1';document.getElementById('splashSubtitle').style.transition='opacity 0.35s ease';},350);setTimeout(()=>{const s=document.getElementById('splashScreen');s.classList.add('opacity-0');setTimeout(()=>{s.style.display='none';window.splashFinished=true;if(typeof window.checkAndRoute==='function')window.checkAndRoute();},250);},900);})();
+(function(){window.splashFinished=false;setTimeout(()=>{document.getElementById('splashBg').classList.add('animate-expand-circle');},50);setTimeout(()=>{document.getElementById('splashContent').classList.add('animate-fade-up');},180);setTimeout(()=>{document.getElementById('splashSubtitle').style.opacity='1';document.getElementById('splashSubtitle').style.transition='opacity 0.35s ease';},350);setTimeout(()=>{const s=document.getElementById('splashScreen');s.classList.add('opacity-0');setTimeout(()=>{s.style.display='none';window.splashFinished=true;if(typeof window.checkAndRoute==='function'){window.checkAndRoute();}else if(!window.isAdminMode){document.getElementById('landingPage')?.classList.remove('active');document.getElementById('appPage')?.classList.add('active');}},250);},900);})();
 window.redirectTimerId = null;
 window.redirectCancelled = false;
 window.hideRedirectScreenToHome = () => {
@@ -2256,16 +2256,6 @@ renderExploreBrandsUI();if(window.isAdminMode)window.renderAdminBrands();
 if(window.isAdminMode)setTimeout(()=>window.autoSyncPartnerLinksWithApi(),1500);
 }catch(e){}
 }
-(function hydrateCachedHome(){
-try{
-const cb=JSON.parse(localStorage.getItem("shraynex_cache_brands")||"null");
-if(cb&&Array.isArray(cb.list)&&cb.list.length){window.exploreBrands=cb.list.filter(b=>!['meesho',atob('YW1hem9u')].includes(String(b.title||'').trim().toLowerCase()));if(cb.layoutMode==="grid"||cb.layoutMode==="list")window.partnerLayoutMode=cb.layoutMode;}
-const cd=JSON.parse(localStorage.getItem("shraynex_cache_deals")||"null");
-if(cd&&Array.isArray(cd.list)){window.todayDeals=cd.list;if(cd.layoutMode==="large"||cd.layoutMode==="grid")window.todayDealsLayout=cd.layoutMode;}
-}catch(e){}
-if(typeof window.renderTodayBestDealsUI==="function")window.renderTodayBestDealsUI();
-renderExploreBrandsUI();
-})();
 function renderExploreBrandsUI(){
 const g=document.getElementById("dynamicBrandsGrid"),c=document.getElementById("exploreBrandsView"),cs=document.getElementById("claimBrandSelect");
 if(cs&&window.exploreBrands){cs.innerHTML=window.exploreBrands.map(b=>`<option value="${escapeHtml(b.title)}">${escapeHtml(b.title)}${b.badge?` (${escapeHtml(b.badge)})`:''}</option>`).join('')+`<option value="Other">Other Partner</option>`;updateClaimProfitPreview();}
@@ -2444,7 +2434,17 @@ userData={...existing,...up};
 window.handleLogout=async()=>{await signOut(auth);window.showSuccessPopup("Logged Out","You have successfully logged out.","check");switchTab('Feed');};
 let authStateResolved=false;
 onAuthStateChanged(auth,async(u)=>{currentUser=u;authStateResolved=true;if(!window.isAdminMode&&!window._initialPublicDataLoaded){window._initialPublicDataLoaded=true;Promise.allSettled([loadShraynexApiConfig(),loadBrands(),typeof window.loadTodayDeals==="function"?window.loadTodayDeals():Promise.resolve()]);}if(u){if(!window.isAdminMode){try{await initUserDoc(u);if(unsubUser)unsubUser();unsubUser=onSnapshot(doc(db,USERS_COL,u.uid),(d)=>{if(d.exists()){userData=d.data();updateProfileUI();if(typeof window.renderReportUI==='function')window.renderReportUI();if(userData.status==='suspended'&&userData.role!=='admin'){signOut(auth);showToast("Account Suspended.");}}});loadOrders();loadUserWithdrawals();}catch(e){}}}else{if(unsubUser)unsubUser();if(unsubOrders)unsubOrders();userData=null;userOrdersList=[];userWithdrawalsList=[];updateProfileUI();if(typeof window.renderReportUI==='function')window.renderReportUI();}if(typeof window.checkAndRoute==='function')window.checkAndRoute();});
-window.checkAndRoute=()=>{if(authStateResolved&&window.splashFinished){const s=document.getElementById('splashScreen');if(s&&s.style.display!=='none'){s.classList.add('opacity-0');setTimeout(()=>{s.style.display='none';},300);}if(!window.isAdminMode){document.getElementById('landingPage').classList.remove('active');document.getElementById('appPage').classList.add('active');if(!document.querySelector('.tab-content:not(.hidden)'))switchTab('Feed');}}};
+window.checkAndRoute=()=>{if(window.splashFinished){const s=document.getElementById('splashScreen');if(s&&s.style.display!=='none'){s.classList.add('opacity-0');setTimeout(()=>{s.style.display='none';},250);}if(!window.isAdminMode){document.getElementById('landingPage').classList.remove('active');document.getElementById('appPage').classList.add('active');if(!document.querySelector('.tab-content:not(.hidden)'))switchTab('Feed',true);}}};
+(function hydrateCachedHome(){
+try{
+const cb=JSON.parse(localStorage.getItem("shraynex_cache_brands")||"null");
+if(cb&&Array.isArray(cb.list)&&cb.list.length){window.exploreBrands=cb.list.filter(b=>!['meesho',atob('YW1hem9u')].includes(String(b.title||'').trim().toLowerCase()));if(cb.layoutMode==="grid"||cb.layoutMode==="list")window.partnerLayoutMode=cb.layoutMode;}
+const cd=JSON.parse(localStorage.getItem("shraynex_cache_deals")||"null");
+if(cd&&Array.isArray(cd.list)){window.todayDeals=cd.list;if(cd.layoutMode==="large"||cd.layoutMode==="grid")window.todayDealsLayout=cd.layoutMode;}
+}catch(e){}
+try{if(typeof window.renderTodayBestDealsUI==="function")window.renderTodayBestDealsUI();}catch(e){}
+try{renderExploreBrandsUI();}catch(e){}
+})();
 window.switchTab=(t,skipHistory=false)=>{
 if((t==='MakeLinks'||t==='Claims'||t==='Report'||t==='Profile')&&!currentUser){openModal('authModal');return showToast("Please login or sign up to continue.");}
 if(t!=='Feed'&&!skipHistory){try{if(!history.state||history.state.tab!==t)history.pushState({tab:t},"");}catch(e){}}
