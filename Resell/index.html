@@ -598,20 +598,18 @@ window.shareReferralNow=async()=>{const l=window.getUserReferralLink(),c=userDat
 window.shareAppPromo=(e)=>{if(e)e.stopPropagation();window.openReferModal();};
 import{initializeApp}from"https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
 import{getAuth,onAuthStateChanged,GoogleAuthProvider,signInWithPopup,createUserWithEmailAndPassword,signInWithEmailAndPassword,sendPasswordResetEmail,signOut,setPersistence,browserLocalPersistence,indexedDBLocalPersistence}from"https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-import{getFirestore,initializeFirestore,persistentLocalCache,persistentMultipleTabManager,collection,doc,getDoc,getDocs,updateDoc,setDoc,deleteDoc,onSnapshot,query,where,serverTimestamp,runTransaction,increment,writeBatch}from"https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+import{getFirestore,collection,doc,getDoc,getDocs,updateDoc,setDoc,deleteDoc,onSnapshot,query,where,serverTimestamp,runTransaction,increment,writeBatch}from"https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 const fc=typeof __firebase_config!=='undefined'?JSON.parse(__firebase_config):{apiKey:"AIzaSyCOMp4Z4XncCXCLiKb3OwsqkAMe2oFSd2I",authDomain:"rkyshree-2f74b.firebaseapp.com",projectId:"rkyshree-2f74b",storageBucket:"rkyshree-2f74b.firebasestorage.app",messagingSenderId:"354823113610",appId:"1:354823113610:web:1249f2952249ac1a9c9673"};
-const app=initializeApp(fc),auth=getAuth(app),googleProvider=new GoogleAuthProvider();
-let db;
-try{db=initializeFirestore(app,{localCache:persistentLocalCache({tabManager:persistentMultipleTabManager()})});}catch(e){db=getFirestore(app);}
-// Guarantee permanent login session persistence across reloads, app closes, and browser restarts
-const persistenceReady=setPersistence(auth,indexedDBLocalPersistence).catch(()=>setPersistence(auth,browserLocalPersistence)).catch(()=>{});
+const app=initializeApp(fc),auth=getAuth(app),db=getFirestore(app),googleProvider=new GoogleAuthProvider();
+// Keep user permanently logged in until they explicitly click Logout
+const persistenceReady=setPersistence(auth,browserLocalPersistence).catch(()=>setPersistence(auth,indexedDBLocalPersistence)).catch(()=>{});
 const USERS_COL="shraynex_users",ORDERS_COL="shraynex_orders",WITHDRAW_COL="shraynex_withdrawals",SETTINGS_COL="shraynex_settings";
 const USER_CACHE_KEY="shraynex_cache_user_v1";
 window.exploreBrands=[{title:"Flipkart",img:"https://logo.clearbit.com/flipkart.com",link:"https://www.flipkart.com",badge:""},{title:"Myntra",img:"https://logo.clearbit.com/myntra.com",link:"https://www.myntra.com",badge:""},{title:"Ajio",img:"https://logo.clearbit.com/ajio.com",link:"https://www.ajio.com",badge:""},{title:"Nykaa",img:"https://logo.clearbit.com/nykaa.com",link:"https://www.nykaa.com",badge:""},{title:"Adidas",img:"https://logo.clearbit.com/adidas.co.in",link:"https://www.adidas.co.in",badge:"8%"},{title:"Domino's Pizza",img:"https://logo.clearbit.com/dominos.co.in",link:"https://pizzaonline.dominos.co.in",badge:"16.8%"},{title:"PVR Cinemas",img:"https://logo.clearbit.com/pvrcinemas.com",link:"https://www.pvrcinemas.com",badge:"21.0%"},{title:"Blinkit",img:"https://logo.clearbit.com/blinkit.com",link:"https://blinkit.com",badge:"1.4%"},{title:"Zepto",img:"https://logo.clearbit.com/zeptonow.com",link:"https://www.zeptonow.com",badge:"0.6%"},{title:"Instamart",img:"https://logo.clearbit.com/swiggy.com",link:"https://www.swiggy.com/instamart",badge:""},{title:"BookMyShow",img:"https://logo.clearbit.com/in.bookmyshow.com",link:"https://in.bookmyshow.com",badge:"5.4%"},{title:"Bigbasket",img:"https://logo.clearbit.com/bigbasket.com",link:"https://www.bigbasket.com",badge:"2.6%"}];
 window.adminUsers=[];window.adminOrders=[];window.adminWithdraws=[];window.isAdminMode=false;window.brandSearchQuery="";
 let currentUser=null,userData=null,userOrdersList=[],userWithdrawalsList=[],unsubUser=null,unsubOrders=null,unsubWithdraws=null,isSignupMode=false,activeSubUid=null;
 let initUserLockMap=new Map(),reportDirty=true;
-function saveUserCache(d){if(!d||!d.uid)return;try{localStorage.setItem(USER_CACHE_KEY,JSON.stringify({uid:d.uid,name:d.name||"Reseller",phone:d.phone||"",email:d.email||"",status:d.status||"approved",walletBalance:Number(d.walletBalance)||0,referralSlug:d.referralSlug||"",referredBy:d.referredBy||"",referralBonusPaid:Boolean(d.referralBonusPaid),role:d.role||"reseller"}));}catch(e){}}
+function saveUserCache(d,fallbackUid=""){const uid=d?.uid||fallbackUid||currentUser?.uid||"";if(!d||!uid)return;try{localStorage.setItem(USER_CACHE_KEY,JSON.stringify({uid,name:d.name||d.fullName||currentUser?.displayName||"Reseller",phone:d.phone||d.mobile||currentUser?.phoneNumber||"",email:d.email||currentUser?.email||"",status:d.status||"approved",walletBalance:Number(d.walletBalance)||0,referralSlug:d.referralSlug||"",referredBy:d.referredBy||"",referralBonusPaid:Boolean(d.referralBonusPaid),role:d.role||"reseller"}));}catch(e){}}
 function clearUserCache(){try{localStorage.removeItem(USER_CACHE_KEY);}catch(e){}}
 function loadUserCache(){try{return JSON.parse(localStorage.getItem(USER_CACHE_KEY)||"null");}catch(e){return null;}}
 // Immediately paint cached logged-in UI so there is zero Guest flash on reload
@@ -737,8 +735,8 @@ window.selectPartnerForMakeLink=(idx)=>{const b=window.exploreBrands&&window.exp
 window.filterClaimPartnerOptions=(q)=>{const s=document.getElementById('claimBrandSelect');if(!s||!window.exploreBrands)return;const t=(q||'').trim().toLowerCase(),m=window.exploreBrands.filter(b=>!t||window.matchesBrandSearch(b.title,t));s.innerHTML=m.map(b=>`<option value="${escapeHtml(b.title)}">${escapeHtml(b.title)}${b.badge?` (${escapeHtml(b.badge)})`:''}</option>`).join('')+(t?'':`<option value="Other">Other Partner</option>`);if(!m.length&&t)s.innerHTML=`<option value="Other">Other Partner</option>`;updateClaimProfitPreview();};
 window.submitBrandClaimFirebase=async()=>{if(!currentUser){openModal('authModal');return showToast("Please login first.");}if(userData?.status==='suspended')return showToast("Account suspended.");const b=document.getElementById('claimBrandSelect').value,oid=document.getElementById('claimBrandOrderId').value.trim(),amt=parseFloat(document.getElementById('claimBrandOrderAmount').value);if(!oid)return showToast("Please enter the Order ID.");if(!amt||amt<=0)return showToast("Please enter valid Order Amount.");const rate=window.getBrandCommissionPercent(b),calc=window.calculateNetBrandProfit(amt,rate),id="BC"+Math.floor(100000+Math.random()*900000),btn=document.getElementById('claimSubmitBtn'),o=btn.innerText;btn.innerText='Submitting...';btn.disabled=true;try{const cb=writeBatch(db);cb.set(doc(db,ORDERS_COL,id),{orderId:id,productName:`Claim: ${b} (Order: ${oid})`,profit:calc.net,grossProfit:calc.gross,platformCharge:calc.platform,orderAmount:amt,commissionRate:rate,status:"delivered",resellerId:currentUser.uid,resellerName:userData?.name||"",createdAt:serverTimestamp(),isBrandClaim:true,brandName:b,brandOrderId:oid,paidToWallet:true});if(calc.net>0)cb.update(doc(db,USERS_COL,currentUser.uid),{walletBalance:increment(calc.net),totalEarnings:increment(calc.net),lifetimeEarnings:increment(calc.net),updatedAt:serverTimestamp()});await cb.commit();document.getElementById('claimBrandOrderId').value='';document.getElementById('claimBrandOrderAmount').value='';updateClaimProfitPreview();window.showSuccessPopup("Claim Approved!",calc.net>0?`Order of ₹${money(amt)} tracked!\nGross: ₹${money(calc.gross)} | Platform Charge (20%): -₹${money(calc.platform)}\nNet Profit ₹${money(calc.net)} credited to wallet!`:"Your order claim has been automatically accepted.","check");}catch(e){showToast("Failed to submit claim.");}finally{btn.innerText=o;btn.disabled=false;}};
 window.toggleAuthMode=(m)=>{if(typeof window.closeForgotPasswordView==='function')window.closeForgotPasswordView();isSignupMode=m==='signup';document.getElementById('signupFieldsGroup').classList.toggle('hidden',!isSignupMode);document.getElementById('forgotPasswordRow')?.classList.toggle('hidden',isSignupMode);document.getElementById('submitAuthBtn').innerText=isSignupMode?'Sign Up':'Login';document.getElementById('authName').required=isSignupMode;document.getElementById('authPhone').required=isSignupMode;document.getElementById('toggleSignupBtn').className=isSignupMode?"flex-1 py-2 rounded-lg bg-white shadow-sm font-bold text-sm text-gray-900":"flex-1 py-2 rounded-lg text-gray-500 font-bold text-sm";document.getElementById('toggleLoginBtn').className=isSignupMode?"flex-1 py-2 rounded-lg text-gray-500 font-bold text-sm":"flex-1 py-2 rounded-lg bg-white shadow-sm font-bold text-sm text-gray-900";if(isSignupMode){try{const sr=window.getPendingRef(),ri=document.getElementById('authReferralInput'),hi=document.getElementById('referralAppliedHint');if(sr&&ri&&!ri.value){ri.value=sr;if(hi)hi.classList.remove('hidden');}}catch(e){}}};
-window.loginWithGoogle=async()=>{const b=document.getElementById('googleAuthBtn');b.innerHTML='<div class="spinner"></div>';try{await persistenceReady;const r=await signInWithPopup(auth,googleProvider),ri=(document.getElementById('authReferralInput')?.value||window.getPendingRef()||'').trim();if(r.user)await initUserDoc(r.user,{loginType:"google",referralInput:ri});closeModal('authModal');window.showSuccessPopup("Login Successful!","Welcome to SHRAYNEX! You will stay logged in automatically.","check");}catch(e){showToast(e.message);}finally{b.innerHTML='<img src="https://www.google.com/favicon.ico" class="w-4 h-4" onerror="handleImageError(this)"> Continue with Google';}};
-window.handleEmailAuth=async(e)=>{e.preventDefault();const em=document.getElementById('authEmail').value.trim(),pw=document.getElementById('authPassword').value,b=document.getElementById('submitAuthBtn'),o=b.innerText;b.innerHTML='<div class="spinner white"></div>';b.disabled=true;try{await persistenceReady;if(isSignupMode){const nm=document.getElementById('authName').value.trim(),ph=document.getElementById('authPhone').value.trim(),ri=(document.getElementById('authReferralInput')?.value||window.getPendingRef()||'').trim(),r=await createUserWithEmailAndPassword(auth,em,pw);await initUserDoc(r.user,{name:nm,phone:ph,loginType:"email",referralInput:ri});window.showSuccessPopup("Account Created!","Welcome to SHRAYNEX! ₹50 Joining Bonus has been credited to your wallet automatically!","check");}else{const ri=(window.getPendingRef()||'').trim();const r=await signInWithEmailAndPassword(auth,em,pw);if(r.user)await initUserDoc(r.user,{referralInput:ri});window.showSuccessPopup("Login Successful!","Welcome back to SHRAYNEX. You will stay logged in automatically.","check");}closeModal('authModal');}catch(e){showToast(e.message.replace('Firebase: ',''));}finally{b.innerText=o;b.disabled=false;}};
+window.loginWithGoogle=async()=>{const b=document.getElementById('googleAuthBtn');if(b){b.disabled=true;b.innerHTML='<div class="spinner"></div>';}try{await persistenceReady;const r=await signInWithPopup(auth,googleProvider);const ri=(document.getElementById('authReferralInput')?.value||window.getPendingRef()||'').trim();if(r.user){currentUser=r.user;attachUserListeners(r.user);initUserDoc(r.user,{loginType:"google",referralInput:ri}).catch(()=>{});updateProfileUI();}closeModal('authModal');window.showSuccessPopup("Login Successful!","Welcome to SHRAYNEX!","check","",1400);}catch(e){if(e?.code!=='auth/popup-closed-by-user')showToast((e?.message||"Login failed").replace('Firebase: ',''));}finally{if(b){b.disabled=false;b.innerHTML='<img src="https://www.google.com/favicon.ico" class="w-4 h-4" onerror="handleImageError(this)"> Continue with Google';}}};
+window.handleEmailAuth=async(e)=>{e.preventDefault();const em=document.getElementById('authEmail').value.trim(),pw=document.getElementById('authPassword').value,b=document.getElementById('submitAuthBtn'),orig=isSignupMode?'Sign Up':'Login';b.innerHTML='<div class="spinner white"></div>';b.disabled=true;try{await persistenceReady;if(isSignupMode){const nm=document.getElementById('authName').value.trim(),ph=document.getElementById('authPhone').value.trim(),ri=(document.getElementById('authReferralInput')?.value||window.getPendingRef()||'').trim(),r=await createUserWithEmailAndPassword(auth,em,pw);currentUser=r.user;userData={uid:r.user.uid,name:nm||r.user.displayName||"Reseller",phone:ph||"",email:em.toLowerCase(),status:"approved",walletBalance:50};saveUserCache(userData,r.user.uid);attachUserListeners(r.user);initUserDoc(r.user,{name:nm,phone:ph,loginType:"email",referralInput:ri}).catch(()=>{});updateProfileUI();const pwEl=document.getElementById('authPassword');if(pwEl)pwEl.value='';closeModal('authModal');window.showSuccessPopup("Account Created!","Welcome to SHRAYNEX! ₹50 Joining Bonus has been credited to your wallet automatically!","check","",1800);}else{const ri=(window.getPendingRef()||'').trim(),r=await signInWithEmailAndPassword(auth,em,pw);currentUser=r.user;attachUserListeners(r.user);initUserDoc(r.user,{referralInput:ri}).catch(()=>{});updateProfileUI();const pwEl=document.getElementById('authPassword');if(pwEl)pwEl.value='';closeModal('authModal');window.showSuccessPopup("Login Successful!","Welcome back to SHRAYNEX.","check","",1400);}}catch(err){const c=err?.code||'';showToast(c==='auth/invalid-credential'||c==='auth/wrong-password'?"Invalid email or password.":c==='auth/user-not-found'?"No account found with this email.":c==='auth/email-already-in-use'?"Email already registered. Please Login.":(err?.message||"Authentication failed.").replace('Firebase: ',''));}finally{b.innerText=orig;b.disabled=false;}};
 window.handlePasswordReset=async(e)=>{e.preventDefault();const em=(document.getElementById('resetEmail')?.value||'').trim();if(!em)return showToast("Please enter your registered email address.");const b=document.getElementById('sendResetBtn'),o=b.innerHTML;b.innerHTML='<div class="spinner white"></div>';b.disabled=true;try{await sendPasswordResetEmail(auth,em);document.getElementById('authEmail').value=em;window.closeForgotPasswordView();window.showSuccessPopup("Reset Link Sent!",`Password reset link has been sent to ${em}. Please check your Inbox or Spam folder to set a new password.`,"check");}catch(err){const c=err?.code||'';showToast(c==='auth/user-not-found'?"No account found with this email address.":c==='auth/invalid-email'?"Please enter a valid email address.":c==='auth/too-many-requests'?"Too many attempts. Please try again later.":(err?.message||"Failed to send reset link.").replace('Firebase: ',''));}finally{b.innerHTML=o;b.disabled=false;}};
 // Locked & idempotent user initialization so onAuthStateChanged never races signup referral crediting
 async function initUserDoc(u,e={}){
@@ -793,7 +791,7 @@ up.joiningBonusPaid=true;
 up.walletBalance=increment(50);
 up.totalEarnings=increment(50);
 up.lifetimeEarnings=increment(50);
-await setDoc(doc(db,ORDERS_COL,bonusDocId),{orderId:bonusDocId,productName:"Joining Gift 🎁",profit:50,status:"delivered",paidToWallet:true,resellerId:u.uid,resellerName:un,selectedVariant:"Bonus",createdAt:serverTimestamp(),isBonus:true});
+try{await setDoc(doc(db,ORDERS_COL,bonusDocId),{orderId:bonusDocId,productName:"Joining Gift 🎁",profit:50,status:"delivered",paidToWallet:true,resellerId:u.uid,resellerName:un,selectedVariant:"Bonus",createdAt:serverTimestamp(),isBonus:true});}catch(err){}
 }else{
 up.joiningBonusPaid=true;
 }
@@ -802,9 +800,13 @@ if(e.name){const sl=window.makeReferralSlug(e.name);up.name=e.name;up.referralSl
 else if(!ex.referralSlug&&ex.name){const sl=window.makeReferralSlug(ex.name);up.referralSlug=sl;up.referralSlugLower=sl.toLowerCase();}
 else if(ex.referralSlug&&!ex.referralSlugLower){up.referralSlugLower=String(ex.referralSlug).toLowerCase();}
 if(e.phone)up.phone=e.phone;
+else if(!ex.phone&&ex.mobile)up.phone=ex.mobile;
+if(!ex.email&&u.email)up.email=u.email.toLowerCase();
+if(!ex.name&&u.displayName)up.name=u.displayName;
 await setDoc(r,up,{merge:true});
 // Automatic referral linking if not yet referred and a pending ref link/input exists, OR if referredBy exists but bonus was never paid
 let mergedData={...ex,...up};
+try{
 if(ex.referredBy&&!ex.referralBonusPaid){
 const refSnap=await getDoc(doc(db,USERS_COL,ex.referredBy));
 if(refSnap.exists()){
@@ -822,6 +824,7 @@ mergedData.referralBonusPaid=true;
 window.clearPendingRef();
 }
 }
+}catch(refErr){}
 userData=mergedData;
 saveUserCache(mergedData);
 }
@@ -829,7 +832,61 @@ saveUserCache(mergedData);
 initUserLockMap.set(u.uid,task);
 try{await task;}finally{initUserLockMap.delete(u.uid);}
 }
-window.handleLogout=async()=>{clearUserCache();activeSubUid=null;if(unsubUser){unsubUser();unsubUser=null;}if(unsubOrders){unsubOrders();unsubOrders=null;}if(unsubWithdraws){unsubWithdraws();unsubWithdraws=null;}await signOut(auth);window.showSuccessPopup("Logged Out","You have successfully logged out.","check");switchTab('Feed');};
+function detachUserListeners(){
+activeSubUid=null;
+if(unsubUser){try{unsubUser();}catch(e){}unsubUser=null;}
+if(unsubOrders){try{unsubOrders();}catch(e){}unsubOrders=null;}
+if(unsubWithdraws){try{unsubWithdraws();}catch(e){}unsubWithdraws=null;}
+}
+function attachUserListeners(u){
+if(!u||!u.uid||activeSubUid===u.uid)return;
+detachUserListeners();
+activeSubUid=u.uid;
+unsubUser=onSnapshot(doc(db,USERS_COL,u.uid),(d)=>{
+if(d.exists()){
+const raw=d.data()||{};
+userData={
+...raw,
+uid:raw.uid||u.uid,
+name:raw.name||raw.fullName||u.displayName||"Reseller",
+phone:raw.phone||raw.mobile||u.phoneNumber||"",
+email:raw.email||u.email||""
+};
+saveUserCache(userData,u.uid);
+updateProfileUI();
+reportDirty=true;
+if(isTabVisible('tabReport')&&typeof window.renderReportUI==='function')window.renderReportUI();
+if(userData.status==='suspended'&&userData.role!=='admin'){
+detachUserListeners();clearUserCache();signOut(auth).catch(()=>{});showToast("Account Suspended.");
+}
+}else{
+// Even if doc is being created right now, keep showing auth profile info cleanly
+if(!userData)userData={uid:u.uid,name:u.displayName||"Reseller",phone:u.phoneNumber||"",email:u.email||"",status:"approved",walletBalance:0};
+updateProfileUI();
+}
+},()=>{
+if(!userData)userData={uid:u.uid,name:u.displayName||"Reseller",phone:u.phoneNumber||"",email:u.email||"",status:"approved",walletBalance:0};
+updateProfileUI();
+});
+loadOrders();
+loadUserWithdrawals();
+}
+window.handleLogout=async()=>{
+try{
+detachUserListeners();
+clearUserCache();
+currentUser=null;
+userData=null;
+userOrdersList=[];
+userWithdrawalsList=[];
+updateProfileUI();
+switchTab('Feed',true);
+await signOut(auth);
+window.showSuccessPopup("Logged Out","You have successfully logged out.","check","",1200);
+}catch(e){
+showToast("Logout completed.");
+}
+};
 onAuthStateChanged(auth,async(u)=>{
 currentUser=u;
 if(!window.isAdminMode&&!window._initialPublicDataLoaded){
@@ -838,36 +895,15 @@ Promise.allSettled([loadShraynexApiConfig(),loadBrands(),typeof window.loadToday
 }
 if(u){
 if(!window.isAdminMode){
-try{
-await initUserDoc(u);
-if(activeSubUid!==u.uid){
-activeSubUid=u.uid;
-if(unsubUser)unsubUser();
-unsubUser=onSnapshot(doc(db,USERS_COL,u.uid),(d)=>{
-if(d.exists()){
-userData=d.data();
-saveUserCache(userData);
+// 1. Immediately attach live Firestore listeners & render profile (never blocked by initUserDoc!)
+attachUserListeners(u);
 updateProfileUI();
-reportDirty=true;
-if(isTabVisible('tabReport')&&typeof window.renderReportUI==='function')window.renderReportUI();
-if(userData.status==='suspended'&&userData.role!=='admin'){
-clearUserCache();signOut(auth);showToast("Account Suspended.");
-}
-}
-});
-loadOrders();
-loadUserWithdrawals();
-}else{
-updateProfileUI();
-}
-}catch(e){}
+// 2. Safely initialize/repair user doc, joining bonus & referral bonus in background
+initUserDoc(u).then(()=>{updateProfileUI();}).catch(()=>{updateProfileUI();});
 }
 }else{
-activeSubUid=null;
+detachUserListeners();
 clearUserCache();
-if(unsubUser){unsubUser();unsubUser=null;}
-if(unsubOrders){unsubOrders();unsubOrders=null;}
-if(unsubWithdraws){unsubWithdraws();unsubWithdraws=null;}
 userData=null;
 userOrdersList=[];
 userWithdrawalsList=[];
@@ -879,8 +915,46 @@ if(typeof window.checkAndRoute==='function')window.checkAndRoute();
 });
 window.checkAndRoute=()=>{if(window.splashFinished){const s=document.getElementById('splashScreen');if(s&&s.style.display!=='none'){s.classList.add('opacity-0');setTimeout(()=>{s.style.display='none';},180);}if(!window.isAdminMode){document.getElementById('landingPage').classList.remove('active');document.getElementById('appPage').classList.add('active');if(!document.querySelector('.tab-content:not(.hidden)'))switchTab('Feed',true);}}};
 (()=>{try{const cb=JSON.parse(localStorage.getItem("shraynex_cache_brands")||"null");if(cb&&Array.isArray(cb.list)&&cb.list.length){window.exploreBrands=cb.list.filter(b=>!['meesho',atob('YW1hem9u')].includes(String(b.title||'').trim().toLowerCase()));if(cb.layoutMode==="grid"||cb.layoutMode==="list")window.partnerLayoutMode=cb.layoutMode;}const cd=JSON.parse(localStorage.getItem("shraynex_cache_deals")||"null");if(cd&&Array.isArray(cd.list)){window.todayDeals=cd.list;if(cd.layoutMode==="large"||cd.layoutMode==="grid")window.todayDealsLayout=cd.layoutMode;}}catch(e){}try{if(typeof window.renderTodayBestDealsUI==="function")window.renderTodayBestDealsUI();}catch(e){}try{renderExploreBrandsUI();}catch(e){}})();
-window.switchTab=(t,skip=false)=>{if((t==='MakeLinks'||t==='Claims'||t==='Report'||t==='Profile')&&!currentUser){openModal('authModal');return showToast("Please login or sign up to continue.");}if(t!=='Feed'&&!skip){try{if(!history.state||history.state.tab!==t)history.pushState({tab:t},"");}catch(e){}}['Feed','MakeLinks','Claims','Report','Profile'].forEach(x=>{document.getElementById(`tab${x}`)?.classList.add('hidden');const n=document.getElementById(`navBtn${x}`);if(n){n.classList.remove('text-primary','text-gray-800');n.classList.add('text-gray-400');}});document.getElementById(`tab${t}`)?.classList.remove('hidden');try{window.scrollTo({top:0,behavior:'instant'});}catch(e){window.scrollTo(0,0);}const a=document.getElementById(`navBtn${t}`);if(a){a.classList.remove('text-gray-400');a.classList.add('text-primary');}if(t==='Claims')updateClaimProfitPreview();if(t==='Report'&&reportDirty)window.renderReportUI();};
-function updateProfileUI(){const b=document.getElementById('headerLoginBtn'),sh=document.getElementById('headerShareApp'),rc=document.getElementById('claimReferralCard');if(!currentUser){['headerUserName','profileName'].forEach(id=>{const e=document.getElementById(id);if(e)e.innerText=id==='profileName'?"Guest User":"Guest";});['profilePhone','profileEmail'].forEach(id=>{const e=document.getElementById(id);if(e)e.innerText="-";});['walletBalance','pendingEarnings'].forEach(id=>{const e=document.getElementById(id);if(e)e.innerText="₹0";});const sb=document.getElementById('profileStatusBadge');if(sb)sb.className="hidden";document.getElementById('approvalBanner')?.classList.add('hidden');rc?.classList.add('hidden');b?.classList.remove('hidden');if(sh){sh.classList.add('hidden');sh.classList.remove('flex');}return;}b?.classList.add('hidden');if(sh){sh.classList.remove('hidden');sh.classList.add('flex');}if(!userData)return;const n=userData.name||"Reseller";document.getElementById('headerUserName').innerText=n.split(' ')[0];document.getElementById('profileName').innerText=n;document.getElementById('epName').value=n;document.getElementById('profilePhone').innerText=userData.phone||"-";document.getElementById('epPhone').value=userData.phone||"";document.getElementById('profileEmail').innerText=userData.email||"-";document.getElementById('epEmail').value=userData.email||"";document.getElementById('walletBalance').innerText=`₹${money(userData.walletBalance)}`;const s=document.getElementById('profileStatusBadge');s.innerText=userData.status;if(userData.status==='approved'){s.className="hidden";document.getElementById('approvalBanner').classList.add('hidden');}else{s.className="inline-block mt-2 px-2.5 py-1 rounded-md text-[10px] font-black bg-amber-100 text-amber-700 uppercase tracking-widest border border-amber-200 shadow-sm";document.getElementById('approvalBanner').classList.remove('hidden');}if(rc)rc.classList.toggle('hidden',!(!userData.referredBy&&!userData.referralBonusPaid));}
+window.switchTab=(t,skip=false)=>{if((t==='MakeLinks'||t==='Claims'||t==='Report'||t==='Profile')&&!currentUser){openModal('authModal');return showToast("Please login or sign up to continue.");}if(t!=='Feed'&&!skip){try{if(!history.state||history.state.tab!==t)history.pushState({tab:t},"");}catch(e){}}['Feed','MakeLinks','Claims','Report','Profile'].forEach(x=>{document.getElementById(`tab${x}`)?.classList.add('hidden');const n=document.getElementById(`navBtn${x}`);if(n){n.classList.remove('text-primary','text-gray-800');n.classList.add('text-gray-400');}});document.getElementById(`tab${t}`)?.classList.remove('hidden');try{window.scrollTo({top:0,behavior:'instant'});}catch(e){window.scrollTo(0,0);}const a=document.getElementById(`navBtn${t}`);if(a){a.classList.remove('text-gray-400');a.classList.add('text-primary');}if(t==='Profile')updateProfileUI();if(t==='Claims')updateClaimProfitPreview();if(t==='Report'&&reportDirty)window.renderReportUI();};
+function updateProfileUI(){
+const b=document.getElementById('headerLoginBtn'),sh=document.getElementById('headerShareApp'),rc=document.getElementById('claimReferralCard');
+if(!currentUser){
+['headerUserName','profileName'].forEach(id=>{const e=document.getElementById(id);if(e)e.innerText=id==='profileName'?"Guest User":"Guest";});
+['profilePhone','profileEmail'].forEach(id=>{const e=document.getElementById(id);if(e)e.innerText="-";});
+['epName','epPhone','epEmail'].forEach(id=>{const e=document.getElementById(id);if(e)e.value="";});
+['walletBalance','pendingEarnings'].forEach(id=>{const e=document.getElementById(id);if(e)e.innerText="₹0";});
+const sb=document.getElementById('profileStatusBadge');if(sb)sb.className="hidden";
+document.getElementById('approvalBanner')?.classList.add('hidden');
+rc?.classList.add('hidden');
+b?.classList.remove('hidden');
+if(sh){sh.classList.add('hidden');sh.classList.remove('flex');}
+return;
+}
+b?.classList.add('hidden');
+if(sh){sh.classList.remove('hidden');sh.classList.add('flex');}
+const d=userData||{};
+const n=d.name||d.fullName||currentUser.displayName||"Reseller";
+const ph=d.phone||d.mobile||currentUser.phoneNumber||"-";
+const em=d.email||currentUser.email||"-";
+const wb=Number(d.walletBalance)||0;
+const st=d.status||"approved";
+const hUn=document.getElementById('headerUserName');if(hUn)hUn.innerText=n.split(' ')[0];
+const pName=document.getElementById('profileName');if(pName)pName.innerText=n;
+const epN=document.getElementById('epName');if(epN)epN.value=n;
+const pPhone=document.getElementById('profilePhone');if(pPhone)pPhone.innerText=ph;
+const epP=document.getElementById('epPhone');if(epP)epP.value=ph==="-"?"":ph;
+const pEmail=document.getElementById('profileEmail');if(pEmail)pEmail.innerText=em;
+const epE=document.getElementById('epEmail');if(epE)epE.value=em==="-"?"":em;
+const wEl=document.getElementById('walletBalance');if(wEl)wEl.innerText=`₹${money(wb)}`;
+const s=document.getElementById('profileStatusBadge');
+const ab=document.getElementById('approvalBanner');
+if(s){
+s.innerText=st;
+if(st==='approved'){s.className="hidden";ab?.classList.add('hidden');}
+else{s.className="inline-block mt-2 px-2.5 py-1 rounded-md text-[10px] font-black bg-amber-100 text-amber-700 uppercase tracking-widest border border-amber-200 shadow-sm";ab?.classList.remove('hidden');}
+}
+if(rc)rc.classList.toggle('hidden',!(!d.referredBy&&!d.referralBonusPaid));
+}
 function loadOrders(){if(!currentUser)return;if(unsubOrders)unsubOrders();unsubOrders=onSnapshot(query(collection(db,ORDERS_COL),where("resellerId","==",currentUser.uid)),(s)=>{const o=[];s.forEach(d=>o.push({id:d.id,...d.data()}));o.sort((a,b)=>(b.createdAt?.toMillis()||0)-(a.createdAt?.toMillis()||0));userOrdersList=o;let pa=0;o.forEach(x=>{if(x.status==='pending'||(x.status!=='delivered'&&x.status!=='cancelled'&&x.status!=='returned'))pa+=(Number(x.profit)||0);});const pe=document.getElementById('pendingEarnings');if(pe)pe.innerText=`₹${money(pa)}`;renderPaymentHistory();reportDirty=true;if(isTabVisible('tabReport')&&typeof window.renderReportUI==='function')window.renderReportUI();});}
 function loadUserWithdrawals(){if(!currentUser)return;if(unsubWithdraws)unsubWithdraws();unsubWithdraws=onSnapshot(query(collection(db,WITHDRAW_COL),where("userId","==",currentUser.uid)),(s)=>{userWithdrawalsList=[];s.forEach(d=>userWithdrawalsList.push({id:d.id,...d.data()}));userWithdrawalsList.sort((a,b)=>(b.createdAt?.toMillis()||0)-(a.createdAt?.toMillis()||0));renderPaymentHistory();});}
 window.renderPaymentHistory=()=>{
